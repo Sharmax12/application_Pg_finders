@@ -152,6 +152,11 @@ export default function ProfileScreen() {
           onPress={() => router.push("/(root)/(tabs)/saved")}
         />
         <MenuItem
+          icon="business-outline"
+          label="Habirove Owner"
+          onPress={() => router.push("/(root)/owner")}
+        />
+        <MenuItem
           icon="notifications-outline"
           label="Notifications"
           onPress={() =>
