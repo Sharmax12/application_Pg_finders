@@ -1,3 +1,4 @@
+import CompareTray from "../../../../components/CompareTray";
 import {
   View,
   Text,
@@ -287,6 +288,7 @@ export default function SearchScreen() {
         }
       />
 
+      <CompareTray />
       <FilterModal
         visible={showFilters}
         onClose={() => setShowFilters(false)}

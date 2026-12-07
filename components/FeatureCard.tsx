@@ -1,3 +1,4 @@
+import CompareToggle from "./CompareToggle";
 import { useRouter } from "expo-router";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { SymbolView } from "expo-symbols";
@@ -8,9 +9,10 @@ export default function FeaturedCard({ property }: { property: Property }) {
   const router = useRouter();
 
   return (
+    <View className="w-72 mr-4">
     <TouchableOpacity
       onPress={() => router.push(`/(root)/property/${property.id}`)}
-      className="w-72 mr-4 rounded-3xl overflow-hidden bg-white"
+      className="rounded-3xl overflow-hidden bg-white"
       style={{
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -96,5 +98,7 @@ export default function FeaturedCard({ property }: { property: Property }) {
         </Text>
       </View>
     </TouchableOpacity>
+    <View className="mt-2"><CompareToggle property={property} /></View>
+    </View>
   );
 }

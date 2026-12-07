@@ -1,3 +1,4 @@
+import CompareTray from "../../../../components/CompareTray";
 import FeaturedCard from "../../../../components/FeatureCard";
 import PropertyCard from "../../../../components/PropertyCard";
 import { useFilterStore } from "../../../../store/filterStore";
@@ -272,6 +273,7 @@ export default function HomeScreen() {
             : undefined
         }
       />
+      <CompareTray />
     </SafeAreaView>
   );
 }

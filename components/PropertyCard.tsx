@@ -1,3 +1,4 @@
+import CompareToggle from "./CompareToggle";
 import { useSavedProperty } from "../hooks/useSavedProperty";
 import { useAuth } from "@clerk/expo";
 import { formatPrice } from "../lib/utils";
@@ -118,13 +119,15 @@ export default function PropertyCard({
         </View>
       </TouchableOpacity>
 
+      <View className="w-20 justify-center gap-1 p-1">
+        <CompareToggle property={property} />
       {showSave && (
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={isSaved ? "Remove saved property" : "Save property"}
           onPress={handleToggleSave}
           disabled={saveLoading}
-          className="w-12 items-center justify-center"
+          className="min-h-11 items-center justify-center"
         >
           <Ionicons
             name={isSaved ? "heart" : "heart-outline"}
@@ -133,6 +136,7 @@ export default function PropertyCard({
           />
         </TouchableOpacity>
       )}
+      </View>
     </View>
   );
 }
