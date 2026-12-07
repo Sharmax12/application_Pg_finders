@@ -1,3 +1,4 @@
+import CompareToggle from "./CompareToggle";
 import { useRouter } from "expo-router";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { SymbolView } from "expo-symbols";
@@ -8,9 +9,10 @@ export default function FeaturedCard({ property }: { property: Property }) {
   const router = useRouter();
 
   return (
+    <View className="w-72 mr-4">
     <TouchableOpacity
       onPress={() => router.push(`/(root)/property/${property.id}`)}
-      className="w-72 mr-4 rounded-3xl overflow-hidden bg-white"
+      className="rounded-3xl overflow-hidden bg-white"
       style={{
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -35,14 +37,14 @@ export default function FeaturedCard({ property }: { property: Property }) {
 
       {/* Badge */}
       <View className="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full">
-        <Text className="text-xs font-semibold text-blue-600 capitalize">
-          {property.room_type.replace(/_/g, " ")}
+        <Text className="text-xs font-semibold text-[#173d32] capitalize">
+          {(property.room_type || "Room type not set").replace(/_/g, " ")}
         </Text>
       </View>
 
       {property.is_sold && (
         <View className="absolute top-3 right-3 bg-red-500 px-3 py-1 rounded-full">
-          <Text className="text-xs font-semibold text-white">Sold</Text>
+          <Text className="text-xs font-semibold text-white">Unavailable</Text>
         </View>
       )}
 
@@ -67,7 +69,7 @@ export default function FeaturedCard({ property }: { property: Property }) {
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-blue-600 font-bold text-base">
+          <Text className="text-[#173d32] font-bold text-base">
             {typeof property.monthly_rent === "number" ? `${formatPrice(property.monthly_rent)}/mo` : "Rent not set"}
           </Text>
           <View className="flex-row items-center gap-3">
@@ -91,7 +93,12 @@ export default function FeaturedCard({ property }: { property: Property }) {
             </View>
           </View>
         </View>
+        <Text className="mt-2 text-xs text-gray-600">
+          {property.food_included === true ? "Food included" : property.food_included === false ? "Food not included" : "Food not specified"} · Deposit: {typeof property.security_deposit === "number" ? formatPrice(property.security_deposit) : "Not specified"}
+        </Text>
       </View>
     </TouchableOpacity>
+    <View className="mt-2"><CompareToggle property={property} /></View>
+    </View>
   );
 }

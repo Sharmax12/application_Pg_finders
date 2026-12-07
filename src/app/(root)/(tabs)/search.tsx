@@ -1,3 +1,4 @@
+import CompareTray from "../../../../components/CompareTray";
 import {
   View,
   Text,
@@ -105,15 +106,15 @@ export default function SearchScreen() {
   const showChip = (label: string, onRemove: () => void) => (
     <View
       key={label}
-      className="flex-row items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 py-1"
+      className="flex-row items-center gap-1 rounded-full border border-[#d7bc85] bg-[#f4efe0] px-3 py-1"
     >
-      <Text className="text-xs font-semibold text-blue-700">{label}</Text>
+      <Text className="text-xs font-semibold text-[#173d32]">{label}</Text>
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={`Remove ${label} filter`}
         onPress={onRemove}
       >
-        <Ionicons name="close" size={12} color="#1D4ED8" />
+        <Ionicons name="close" size={12} color="#173d32" />
       </TouchableOpacity>
     </View>
   );
@@ -164,7 +165,7 @@ export default function SearchScreen() {
             accessibilityLabel="Open filters"
             onPress={() => setShowFilters(true)}
             className={`h-12 w-12 items-center justify-center rounded-2xl ${
-              activeFilterCount > 0 ? "bg-blue-600" : "bg-white"
+              activeFilterCount > 0 ? "bg-[#173d32]" : "bg-white"
             }`}
             style={{
               shadowColor: "#000",
@@ -254,7 +255,7 @@ export default function SearchScreen() {
                   <Text className="mt-4 text-center text-red-600">{error}</Text>
                   <TouchableOpacity
                     onPress={retry}
-                    className="mt-3 rounded-xl bg-blue-600 px-4 py-2"
+                    className="mt-3 rounded-xl bg-[#173d32] px-4 py-2"
                   >
                     <Text className="font-semibold text-white">Try again</Text>
                   </TouchableOpacity>
@@ -270,23 +271,24 @@ export default function SearchScreen() {
               )}
             </View>
           ) : (
-            <ActivityIndicator size="large" color="#2563EB" className="py-20" />
+            <ActivityIndicator size="large" color="#173d32" className="py-20" />
           )
         }
         ListFooterComponent={
           loadingMore ? (
-            <ActivityIndicator size="small" color="#2563EB" className="py-5" />
+            <ActivityIndicator size="small" color="#173d32" className="py-5" />
           ) : error && results.length > 0 ? (
             <View className="items-center py-5">
               <Text className="text-sm text-red-600">{error}</Text>
               <TouchableOpacity onPress={retry} className="mt-2 px-3 py-2">
-                <Text className="font-semibold text-blue-600">Search again</Text>
+                <Text className="font-semibold text-[#173d32]">Search again</Text>
               </TouchableOpacity>
             </View>
           ) : undefined
         }
       />
 
+      <CompareTray />
       <FilterModal
         visible={showFilters}
         onClose={() => setShowFilters(false)}

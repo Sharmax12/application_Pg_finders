@@ -169,6 +169,20 @@ describe("HomeScreen", () => {
     expect(await screen.findByText("No PGs found yet")).toBeTruthy();
   });
 
+  it("applies the food and budget presets without retaining stale filters", async () => {
+    useFilterStore.getState().setType("shared_room");
+    enqueueResult({ data: [], error: null });
+    enqueueResult({ data: [], error: null });
+    const screen = await renderScreen(<HomeScreen />);
+    await screen.findByText("No PGs found yet");
+    await completeEvent(fireEvent.press(screen.getByLabelText("Food included")));
+    expect(useFilterStore.getState().foodIncluded).toBe(true);
+    expect(useFilterStore.getState().type).toBeNull();
+    await completeEvent(fireEvent.press(screen.getByLabelText("Up to ₹10,000")));
+    expect(useFilterStore.getState().maxPrice).toBe(10000);
+    expect(useFilterStore.getState().foodIncluded).toBeNull();
+  });
+
   it("surfaces home fetch failures and allows retry", async () => {
     enqueueResult(Promise.reject(new Error("Network unavailable")));
     enqueueResult({ data: [], error: null });

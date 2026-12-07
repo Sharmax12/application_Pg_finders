@@ -1,3 +1,4 @@
+import CompareTray from "../../../../components/CompareTray";
 import { useAuth } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -174,6 +175,7 @@ export default function Saved() {
           )
         }
       />
+      <CompareTray />
     </SafeAreaView>
   );
 }

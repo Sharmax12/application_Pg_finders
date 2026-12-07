@@ -58,7 +58,7 @@ const SORT_OPTIONS: { label: string; value: PropertySort }[] = [
 
 const chip = (active: boolean) =>
   `px-4 py-2 rounded-full border ${
-    active ? "bg-blue-600 border-blue-600" : "bg-white border-gray-200"
+    active ? "bg-[#173d32] border-[#d7bc85]" : "bg-white border-gray-200"
   }`;
 
 const chipText = (active: boolean) =>
@@ -236,7 +236,7 @@ export default function FilterModal({
           </TouchableOpacity>
           <Text className="text-lg font-bold text-gray-900">Filters</Text>
           <TouchableOpacity onPress={handleReset}>
-            <Text className="text-blue-600 font-semibold text-sm">Reset</Text>
+            <Text className="text-[#173d32] font-semibold text-sm">Reset</Text>
           </TouchableOpacity>
         </View>
 
@@ -277,7 +277,7 @@ export default function FilterModal({
                 onPress={() => updateFacetDraft({ bedrooms: item.value })}
                 className={`flex-1 items-center py-3 rounded-2xl border ${
                   currentFacetDraft.bedrooms === item.value
-                    ? "bg-blue-600 border-blue-600"
+                    ? "bg-[#173d32] border-[#d7bc85]"
                     : "bg-white border-gray-200"
                 }`}
                 style={shadow}
@@ -393,13 +393,13 @@ export default function FilterModal({
                   }}
                   className={`px-3 py-1.5 rounded-full border ${
                     active
-                      ? "bg-blue-50 border-blue-300"
+                      ? "bg-[#f4efe0] border-[#d7bc85]"
                       : "bg-white border-gray-200"
                   }`}
                 >
                   <Text
                     className={`text-xs font-medium ${
-                      active ? "text-blue-600" : "text-gray-500"
+                      active ? "text-[#173d32]" : "text-gray-500"
                     }`}
                   >
                     {p.label}
@@ -433,9 +433,9 @@ export default function FilterModal({
         <View className="px-5 pb-8 pt-4 bg-white border-t border-gray-100">
           <TouchableOpacity
             onPress={handleApply}
-            className="bg-blue-600 rounded-2xl py-4 items-center"
+            className="bg-[#173d32] rounded-2xl py-4 items-center"
             style={{
-              shadowColor: "#2563EB",
+              shadowColor: "#173d32",
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,
               shadowRadius: 8,
