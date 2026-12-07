@@ -1,5 +1,6 @@
 import FeaturedCard from "../../../../components/FeatureCard";
 import PropertyCard from "../../../../components/PropertyCard";
+import { useFilterStore } from "../../../../store/filterStore";
 import { supabase } from "../../../../lib/superbase";
 import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
 import { useUser } from "@clerk/expo";
@@ -100,6 +101,16 @@ export default function HomeScreen() {
     }, [retryCount])
   );
 
+  const openPreset = (preset: "budget" | "food" | "private" | "shared" | "all") => {
+    const filters = useFilterStore.getState();
+    filters.resetFilters();
+    if (preset === "budget") filters.setMaxPrice(10000);
+    if (preset === "food") filters.setFoodIncluded(true);
+    if (preset === "private") filters.setType("private_room");
+    if (preset === "shared") filters.setType("shared_room");
+    router.push("/(root)/(tabs)/search");
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <FlatList
@@ -131,6 +142,12 @@ export default function HomeScreen() {
                   <Text className="font-semibold text-[#173d32]">Sign in</Text>
                 </TouchableOpacity>
               )}
+            </View>
+
+            <View className="mx-5 mb-4 rounded-3xl bg-[#173d32] p-5">
+              <Text className="text-xs font-semibold uppercase tracking-widest text-[#d7bc85]">A better way to live</Text>
+              <Text className="mt-2 text-3xl font-bold text-[#f4efe0]">Find a place to call home.</Text>
+              <Text className="mt-2 text-sm leading-5 text-[#f4efe0]">Compare rent, room options and meals before you make your move.</Text>
             </View>
 
             {/* Search Bar */}
@@ -165,6 +182,28 @@ export default function HomeScreen() {
               >
                 <Ionicons name="options-outline" size={15} color="white" />
               </TouchableOpacity>
+            </View>
+
+            <View className="mx-5 mb-6">
+              <Text className="mb-3 text-base font-bold text-gray-900">Explore by preference</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {([
+                  { key: "budget", label: "Up to ₹10,000" },
+                  { key: "food", label: "Food included" },
+                  { key: "private", label: "Private rooms" },
+                  { key: "shared", label: "Shared rooms" },
+                ] as const).map((item) => (
+                  <TouchableOpacity
+                    key={item.key}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.label}
+                    onPress={() => openPreset(item.key)}
+                    className="rounded-full border border-[#d7bc85] bg-[#f4efe0] px-4 py-3"
+                  >
+                    <Text className="text-sm font-semibold text-[#173d32]">{item.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
 
             {/* Featured Section */}
@@ -209,9 +248,12 @@ export default function HomeScreen() {
             </View>
 
             {/* Recommended Header */}
-            <Text className="text-gray-900 text-lg font-bold px-5 mb-4">
-              Recommended PGs
-            </Text>
+            <View className="mx-5 mb-4 flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-gray-900">Recommended PGs</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={() => openPreset("all")}>
+                <Text className="font-semibold text-[#173d32]">Browse all</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         }
         renderItem={({ item }) => (
@@ -224,6 +266,7 @@ export default function HomeScreen() {
             ? () => (
                 <View className="items-center py-10">
                   <Text className="text-gray-400">No PGs found yet</Text>
+                  <Text className="mt-2 px-6 text-center text-sm text-gray-500">Explore all listings or try a different preference.</Text>
                 </View>
               )
             : undefined

@@ -92,34 +92,28 @@ export default function PropertyCard({
             <View className="flex-row items-center gap-1">
               <Ionicons name="location-outline" size={11} color="#6B7280" />
               <Text className="text-xs text-gray-500" numberOfLines={1}>
-                {property.city}
+                {[property.address, property.city].filter(Boolean).join(", ")}
               </Text>
             </View>
           </View>
 
-          <View className="flex-row items-center justify-between">
-            <Text className="text-blue-600 font-bold text-sm">
+          <View className="mt-2 gap-1">
+            <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="text-[#173d32] font-bold text-sm">
               {typeof property.monthly_rent === "number" ? `${formatPrice(property.monthly_rent)}/mo` : "Rent not set"}
             </Text>
             {property.is_sold && (
               <View className="bg-red-50 px-2 py-0.5 rounded-full">
-                <Text className="text-red-500 text-xs font-semibold">Sold</Text>
+                <Text className="text-red-500 text-xs font-semibold">Unavailable</Text>
               </View>
             )}
-            <View className="flex-row gap-3">
-              <View className="flex-row items-center gap-1">
-                <Ionicons name="bed-outline" size={11} color="#6B7280" />
-                <Text className="text-xs text-gray-500">
-                  {property.bedrooms} bd
-                </Text>
-              </View>
-              <View className="flex-row items-center gap-1">
-                <Ionicons name="expand-outline" size={11} color="#6B7280" />
-                <Text className="text-xs text-gray-500">
-                  {typeof property.area_sqft === "number" && property.area_sqft > 0 ? `${property.area_sqft} ft²` : "Area n/a"}
-                </Text>
-              </View>
             </View>
+            <Text className="text-xs text-gray-600 capitalize" numberOfLines={1}>
+              {(property.room_type || "Room type not set").replace(/_/g, " ")} · {property.food_included === true ? "Food included" : property.food_included === false ? "Food not included" : "Food not specified"}
+            </Text>
+            <Text className="text-xs text-gray-600" numberOfLines={1}>
+              Deposit: {typeof property.security_deposit === "number" ? formatPrice(property.security_deposit) : "Not specified"}
+            </Text>
           </View>
         </View>
       </TouchableOpacity>
