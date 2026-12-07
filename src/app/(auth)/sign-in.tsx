@@ -184,8 +184,8 @@ export default function SignInScreen() {
   if (verificationMethod) {
     return (
       <View className="flex-1 justify-center items-center bg-white px-6">
-        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-blue-600">
-          PGFinders
+        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-[#173d32]">
+          Habirove
         </Text>
         <Text className="text-2xl font-bold text-gray-800 mb-2">
           Verify your account
@@ -209,7 +209,7 @@ export default function SignInScreen() {
         <TouchableOpacity
           onPress={onVerifyPress}
           disabled={isLoading}
-          className="w-full bg-blue-600 py-4 rounded-xl items-center mb-4"
+          className="w-full bg-[#173d32] py-4 rounded-xl items-center mb-4"
         >
           {isLoading ? (
             <ActivityIndicator color="white" />
@@ -222,7 +222,7 @@ export default function SignInScreen() {
           onPress={onResendCode}
           className="py-2 mb-2"
         >
-          <Text className="text-blue-600">I need a new code</Text>
+          <Text className="text-[#173d32]">I need a new code</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -234,7 +234,7 @@ export default function SignInScreen() {
           }}
           className="py-2"
         >
-          <Text className="text-blue-600">Start over</Text>
+          <Text className="text-[#173d32]">Start over</Text>
         </TouchableOpacity>
       </View>
     );
@@ -247,8 +247,8 @@ export default function SignInScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-1 justify-center px-6 py-12">
-        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-blue-600">
-          PGFinders
+        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-[#173d32]">
+          Habirove
         </Text>
         <Text className="text-3xl font-bold text-gray-800 mb-2">
           Welcome back
@@ -288,7 +288,7 @@ export default function SignInScreen() {
         <TouchableOpacity
           onPress={onSignInPress}
           disabled={isLoading}
-          className="w-full bg-blue-600 py-4 rounded-xl items-center mb-4"
+          className="w-full bg-[#173d32] py-4 rounded-xl items-center mb-4"
         >
           {isLoading ? (
             <ActivityIndicator color="white" />
@@ -300,17 +300,17 @@ export default function SignInScreen() {
         <View className="flex-row justify-center">
           <Text className="text-gray-500">Don&apos;t have an account? </Text>
           <Link href="/sign-up">
-            <Text className="text-blue-600 font-semibold">Sign Up</Text>
+            <Text className="text-[#173d32] font-semibold">Sign Up</Text>
           </Link>
         </View>
         <View className="mt-6 flex-row flex-wrap items-center justify-center">
           <Text className="text-center text-xs leading-5 text-gray-400">By signing in, you agree to our </Text>
           <Link href="/terms-of-use">
-            <Text className="text-xs font-semibold text-blue-600">Terms of Use</Text>
+            <Text className="text-xs font-semibold text-[#173d32]">Terms of Use</Text>
           </Link>
           <Text className="text-xs text-gray-400"> and </Text>
           <Link href="/privacy-policy">
-            <Text className="text-xs font-semibold text-blue-600">Privacy Policy</Text>
+            <Text className="text-xs font-semibold text-[#173d32]">Privacy Policy</Text>
           </Link>
           <Text className="text-xs text-gray-400">.</Text>
         </View>
