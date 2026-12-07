@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "PGFinders",
+    "name": "Habirove",
     "slug": "pgfinders",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/pgfinders-icon.png",
+    "icon": "./assets/images/habirove-icon.png",
     "scheme": "pgfinders",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -16,8 +16,8 @@
     "android": {
       "package": "com.pgfinders.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FDFBF5",
-        "foregroundImage": "./assets/images/pgfinders-icon.png"
+        "backgroundColor": "#173d32",
+        "foregroundImage": "./assets/images/habirove-adaptive.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -27,7 +27,7 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/pgfinders-favicon.png"
+      "favicon": "./assets/images/habirove-favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -41,7 +41,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "PGFinders uses your photos to add listing and profile images.",
+          "photosPermission": "Habirove uses your photos to add listing and profile images.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -49,8 +49,8 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FDFBF5",
-          "image": "./assets/images/pgfinders-splash.png",
+          "backgroundColor": "#173d32",
+          "image": "./assets/images/habirove-splash.png",
           "imageWidth": 160
         }
       ],

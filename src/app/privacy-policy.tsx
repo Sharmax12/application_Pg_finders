@@ -4,7 +4,7 @@ const sections: LegalSection[] = [
   {
     heading: "1. Who this policy covers",
     paragraphs: [
-      "This Privacy Policy explains how PGFinders handles information when you use the app to discover, compare, and save paying-guest accommodation. It describes the app's current intended practices and should be read together with our Terms of Use.",
+      "This Privacy Policy explains how Habirove (formerly PGFinders) handles information when you use the app to discover, compare, and save paying-guest accommodation. It describes the app's current intended practices and should be read together with our Terms of Use.",
     ],
   },
   {
@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
     heading: "3. How we use information",
     paragraphs: [
       "We use information to create and secure accounts, authenticate users, show accommodation listings, remember saved places, respond to support requests, maintain the service, and investigate suspected abuse or technical issues.",
-      "PGFinders does not currently provide in-app booking or payment processing. Do not treat saving a listing as a reservation or payment.",
+      "Habirove does not currently provide in-app booking or payment processing. Do not treat saving a listing as a reservation or payment.",
     ],
   },
   {
@@ -52,7 +52,7 @@ const sections: LegalSection[] = [
   {
     heading: "8. Children and changes to this policy",
     paragraphs: [
-      "PGFinders is a general accommodation-discovery service and is not intended to collect information from children in violation of applicable law. If you believe a child has provided personal information unlawfully, contact us.",
+      "Habirove is a general accommodation-discovery service and is not intended to collect information from children in violation of applicable law. If you believe a child has provided personal information unlawfully, contact us.",
       "We may update this policy as the product or applicable requirements change. We will update the date at the top of this page when we make a revision. Continued use after an update is subject to applicable law and the updated policy.",
     ],
   },
@@ -62,7 +62,7 @@ export default function PrivacyPolicyScreen() {
   return (
     <LegalDocumentScreen
       title="Privacy Policy"
-      intro="Your information matters. This policy describes the information PGFinders currently handles, why it is used, and the choices available to you."
+      intro="Your information matters. This policy describes the information Habirove currently handles, why it is used, and the choices available to you."
       sections={sections}
     />
   );

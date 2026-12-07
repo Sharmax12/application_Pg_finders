@@ -111,12 +111,10 @@ export default function HomeScreen() {
           <View>
             {/* Header */}
             <View className="flex-row items-center justify-between px-5 pt-4 pb-5">
-              <Image
-                source={require("../../../../assets/images/pgfinders-logo.png")}
-                className="h-10 w-36"
-                resizeMode="contain"
-                accessibilityLabel="PGFinders"
-              />
+              <View className="flex-row items-center gap-2">
+                <Image source={require("../../../../assets/images/habirove-icon.png")} className="h-10 w-10 rounded-xl" accessibilityLabel="Habirove logo" />
+                <Text className="text-xl font-extrabold text-[#173d32]">Habirove</Text>
+              </View>
               {user ? (
                 <View className="items-end">
                   <Text className="text-gray-500 text-xs">Find your next PG 👋</Text>
@@ -128,9 +126,9 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => router.push("/sign-in")}
-                  className="rounded-xl bg-blue-50 px-4 py-2"
+                  className="rounded-xl bg-[#f4efe0] px-4 py-2"
                 >
-                  <Text className="font-semibold text-blue-700">Sign in</Text>
+                  <Text className="font-semibold text-[#173d32]">Sign in</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -163,7 +161,7 @@ export default function HomeScreen() {
                 onPress={() =>
                   router.push("/(root)/(tabs)/search?openFilters=true")
                 }
-                className="w-8 h-8 bg-blue-600 rounded-xl items-center justify-center"
+                className="w-8 h-8 bg-[#173d32] rounded-xl items-center justify-center"
               >
                 <Ionicons name="options-outline" size={15} color="white" />
               </TouchableOpacity>
@@ -178,7 +176,7 @@ export default function HomeScreen() {
               {loading ? (
                 <ActivityIndicator
                   size="small"
-                  color="#2563EB"
+                  color="#173d32"
                   className="py-10"
                 />
               ) : error ? (
@@ -188,7 +186,7 @@ export default function HomeScreen() {
                     onPress={() => {
                       setRetryCount((count) => count + 1);
                     }}
-                    className="mt-3 rounded-xl bg-blue-600 px-4 py-2"
+                    className="mt-3 rounded-xl bg-[#173d32] px-4 py-2"
                   >
                     <Text className="font-semibold text-white">Try again</Text>
                   </TouchableOpacity>

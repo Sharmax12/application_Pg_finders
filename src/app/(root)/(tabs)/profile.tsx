@@ -87,8 +87,8 @@ export default function ProfileScreen() {
     return (
       <SafeAreaView className="flex-1 bg-white px-6">
         <View className="flex-1 items-center justify-center">
-          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-blue-50">
-            <Ionicons name="person-outline" size={38} color="#2563EB" />
+          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-[#f4efe0]">
+            <Ionicons name="person-outline" size={38} color="#173d32" />
           </View>
           <Text className="mt-5 text-2xl font-bold text-gray-900">
             Make your shortlist yours
@@ -99,16 +99,16 @@ export default function ProfileScreen() {
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => router.push("/sign-in")}
-            className="mt-7 w-full items-center rounded-2xl bg-blue-600 py-4"
+            className="mt-7 w-full items-center rounded-2xl bg-[#173d32] py-4"
           >
             <Text className="font-bold text-white">Sign in</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => router.push("/sign-up")}
-            className="mt-3 w-full items-center rounded-2xl border border-blue-200 bg-white py-4"
+            className="mt-3 w-full items-center rounded-2xl border border-[#d7bc85] bg-white py-4"
           >
-            <Text className="font-bold text-blue-700">Create an account</Text>
+            <Text className="font-bold text-[#173d32]">Create an account</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -127,7 +127,7 @@ export default function ProfileScreen() {
           <TouchableOpacity
             onPress={handleUpdateProfileImage}
             disabled={isUpdating}
-            className="absolute bottom-3 right-0 bg-blue-600 rounded-full p-2"
+            className="absolute bottom-3 right-0 bg-[#173d32] rounded-full p-2"
           >
             {isUpdating ? (
               <ActivityIndicator size="small" color="white" />
@@ -168,7 +168,7 @@ export default function ProfileScreen() {
           label="Help & Support"
           onPress={() =>
             Linking.openURL(
-              "mailto:aniruddhsharma669@gmail.com?subject=Help%20%26%20Support%20-%20PGFinders"
+              "mailto:aniruddhsharma669@gmail.com?subject=Help%20%26%20Support%20-%20Habirove"
             )
           }
         />

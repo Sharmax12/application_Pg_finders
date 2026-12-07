@@ -23,7 +23,7 @@ export default function SettingsScreen() {
   const [signingOut, setSigningOut] = useState(false);
 
   const confirmSignOut = () => {
-    Alert.alert("Sign out of PGFinders?", "You can sign back in at any time.", [
+    Alert.alert("Sign out of Habirove?", "You can sign back in at any time.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",
@@ -47,13 +47,13 @@ export default function SettingsScreen() {
   if (!isLoaded) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-slate-50">
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#173d32" />
       </SafeAreaView>
     );
   }
 
   const fullName =
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "PGFinders member";
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Habirove member";
   const email = user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? "No email address";
 
   return (
@@ -81,8 +81,8 @@ export default function SettingsScreen() {
           {user?.imageUrl ? (
             <Image source={{ uri: user.imageUrl }} className="h-14 w-14 rounded-full" />
           ) : (
-            <View className="h-14 w-14 items-center justify-center rounded-full bg-blue-50">
-              <Ionicons name="person-outline" size={24} color="#2563EB" />
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-[#f4efe0]">
+              <Ionicons name="person-outline" size={24} color="#173d32" />
             </View>
           )}
           <View className="ml-3 flex-1">
@@ -121,7 +121,7 @@ export default function SettingsScreen() {
             description={SUPPORT_EMAIL}
             onPress={() =>
               Linking.openURL(
-                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("PGFinders support")}`
+                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Habirove support")}`
               )
             }
           />
@@ -137,7 +137,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="document-text-outline"
             title="Terms of Use"
-            description="Rules for using PGFinders"
+            description="Rules for using Habirove"
             onPress={() => router.push("/terms-of-use")}
           />
         </SettingsSection>
@@ -158,7 +158,7 @@ export default function SettingsScreen() {
           </Text>
         </TouchableOpacity>
 
-        <Text className="mt-6 text-center text-xs text-slate-400">PGFinders · Version 1.0.0</Text>
+        <Text className="mt-6 text-center text-xs text-slate-400">Habirove · Version 1.0.0</Text>
       </ScrollView>
     </SafeAreaView>
   );

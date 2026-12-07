@@ -1,8 +1,8 @@
-# PGFinders — Mobile App
+# Habirove — Mobile App
 
 **Find a place to stay with more confidence.**
 
-PGFinders is a mobile-first product designed to make finding and comparing paying-guest (PG) accommodation easier for students and young professionals. The goal is to bring important information—such as rent, location, amenities, food options, and house rules—into one place so people can make better-informed decisions.
+Habirove (formerly PGFinders) is a mobile-first product designed to make finding and comparing paying-guest (PG) accommodation easier for students and young professionals. The goal is to bring important information—such as rent, location, amenities, food options, and house rules—into one place so people can make better-informed decisions.
 
 > **Project Status:** Active development. The app includes Clerk sign-in, guest listing discovery, PG search and filters, saved listings, detail pages, and administrator listing creation. Apply every migration in `supabase/migrations/` to the target Supabase project before deploying the matching app build. Existing sale-oriented rows are deliberately not treated as monthly rent.
 
@@ -14,7 +14,7 @@ The public `pgfinders.com` homepage is currently a marketing and early-access si
 
 Searching for a PG can involve scattered information, unclear pricing, uncertain amenities, and limited visibility into everyday living conditions.
 
-PGFinders aims to make accommodation discovery more structured, transparent, and convenient.
+Habirove aims to make accommodation discovery more structured, transparent, and convenient.
 
 ### Planned Features
 
@@ -264,7 +264,7 @@ Security is essential when handling accommodation listings and user enquiries.
 - Treat the client-side admin state as display logic only; the database policies are the authorization boundary.
 - Validate listing data in the app and enforce critical access rules again in Postgres.
 - Collect only the personal information required by the product.
-- Have a verified per-listing owner/manager enquiry workflow before launch; the current WhatsApp contact is global PGFinders support, not an owner contact.
+- Have a verified per-listing owner/manager enquiry workflow before launch; the current WhatsApp contact is global Habirove support, not an owner contact.
 
 ---
 
@@ -286,4 +286,4 @@ This repository includes an MIT license. See [`LICENSE`](./LICENSE) for the term
 
 ---
 
-**PGFinders — Making the PG search process clearer, safer, and less stressful.**
+**Habirove — Making the PG search process clearer, safer, and less stressful.**
