@@ -106,7 +106,7 @@ export default function SearchScreen() {
   const showChip = (label: string, onRemove: () => void) => (
     <View
       key={label}
-      className="flex-row items-center gap-1 rounded-full border border-[#d7bc85] bg-[#f4efe0] px-3 py-1"
+      className="flex-row items-center gap-1 rounded-full border border-[#E2DBCD] bg-[#F5F0E6] px-3 py-1"
     >
       <Text className="text-xs font-semibold text-[#173d32]">{label}</Text>
       <TouchableOpacity
@@ -120,16 +120,17 @@ export default function SearchScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <View className="px-5 pt-4 pb-3">
-        <Text className="mb-1 text-2xl font-bold text-gray-900">Find PGs</Text>
-        <Text className="mb-4 text-sm text-gray-500">
-          Compare monthly rent, rooms, food and location.
+        <Text className="mb-2 text-xs font-bold tracking-widest text-[#65716A]">HABIROVE DISCOVER</Text>
+        <Text className="mb-1 text-2xl font-bold text-[#162D26]">Find PGs</Text>
+        <Text className="mb-4 text-sm text-[#65716A]">
+          Compare rent, deposits, meals and location before you decide.
         </Text>
 
         <View className="flex-row items-center gap-3">
           <View
-            className="flex-1 flex-row items-center gap-3 rounded-2xl bg-white px-4"
+            className="flex-1 flex-row items-center gap-3 rounded-2xl bg-[#FFFDF8] px-4"
             style={{
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 1 },
@@ -138,11 +139,11 @@ export default function SearchScreen() {
               elevation: 2,
             }}
           >
-            <Ionicons name="search-outline" size={18} color="#9CA3AF" />
+            <Ionicons name="search-outline" size={18} color="#65716A" />
             <TextInput
               className="flex-1 py-3 text-gray-800"
               placeholder="Search PGs, localities, colleges..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#65716A"
               value={search}
               onChangeText={setSearch}
               autoCapitalize="none"
@@ -155,7 +156,7 @@ export default function SearchScreen() {
                 accessibilityLabel="Clear search"
                 onPress={() => setSearch("")}
               >
-                <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                <Ionicons name="close-circle" size={18} color="#65716A" />
               </TouchableOpacity>
             )}
           </View>
@@ -165,7 +166,7 @@ export default function SearchScreen() {
             accessibilityLabel="Open filters"
             onPress={() => setShowFilters(true)}
             className={`h-12 w-12 items-center justify-center rounded-2xl ${
-              activeFilterCount > 0 ? "bg-[#173d32]" : "bg-white"
+              activeFilterCount > 0 ? "bg-[#173d32]" : "bg-[#FFFDF8]"
             }`}
             style={{
               shadowColor: "#000",
@@ -181,7 +182,7 @@ export default function SearchScreen() {
               color={activeFilterCount > 0 ? "#fff" : "#374151"}
             />
             {activeFilterCount > 0 && (
-              <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-red-500">
+              <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-[#173D32]">
                 <Text className="text-[9px] font-bold text-white">
                   {activeFilterCount}
                 </Text>
@@ -220,7 +221,7 @@ export default function SearchScreen() {
               onPress={resetFacets}
               className="px-1 py-1"
             >
-              <Text className="text-xs font-semibold text-gray-500">Clear filters</Text>
+              <Text className="text-xs font-semibold text-[#65716A]">Clear filters</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -239,7 +240,7 @@ export default function SearchScreen() {
         onEndReachedThreshold={0.35}
         ListHeaderComponent={
           <View className="mb-4">
-            <Text className="text-sm text-gray-500">
+            <Text className="text-sm text-[#65716A]">
               {loading
                 ? "Searching..."
                 : `Showing ${results.length} PG${results.length === 1 ? "" : "s"}`}
@@ -251,7 +252,7 @@ export default function SearchScreen() {
             <View className="items-center py-20">
               {error ? (
                 <>
-                  <Ionicons name="cloud-offline-outline" size={44} color="#9CA3AF" />
+                  <Ionicons name="cloud-offline-outline" size={44} color="#65716A" />
                   <Text className="mt-4 text-center text-red-600">{error}</Text>
                   <TouchableOpacity
                     onPress={retry}
@@ -263,8 +264,8 @@ export default function SearchScreen() {
               ) : (
                 <>
                   <Ionicons name="search-outline" size={48} color="#D1D5DB" />
-                  <Text className="mt-4 text-base text-gray-500">No PGs found</Text>
-                  <Text className="mt-1 text-center text-sm text-gray-400">
+                  <Text className="mt-4 text-base text-[#65716A]">No PGs found</Text>
+                  <Text className="mt-1 text-center text-sm text-[#65716A]">
                     Try another locality or clear a few filters.
                   </Text>
                 </>

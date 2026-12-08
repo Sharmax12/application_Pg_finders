@@ -4,7 +4,7 @@ const sections: LegalSection[] = [
   {
     heading: "1. Using Habirove",
     paragraphs: [
-      "Habirove (formerly PGFinders) helps people discover, compare, and save paying-guest accommodation listings. By accessing the app, you agree to these Terms of Use. If you do not agree, please do not use the service.",
+      "Habirove helps people discover, compare, and save paying-guest accommodation listings. By accessing the app, you agree to these Terms of Use. If you do not agree, please do not use the service.",
       "You must be legally able to accept these terms where you live. If you use the app on behalf of someone else or an organisation, you are responsible for having permission to do so.",
     ],
   },

@@ -104,7 +104,7 @@ export default function Saved() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <FlatList
         data={properties}
         keyExtractor={(item) => item.id}
@@ -123,30 +123,30 @@ export default function Saved() {
         )}
         ListHeaderComponent={
           <View className="mb-5">
-            <Text className="text-2xl font-bold text-gray-900">Saved places</Text>
-            <Text className="text-sm text-gray-500 mt-1">
-              Keep your shortlist in one place.
+            <Text className="text-2xl font-bold text-[#162D26]">Saved places</Text>
+            <Text className="text-sm text-[#65716A] mt-1">
+              Keep your favourite places together and compare them when you are ready.
             </Text>
           </View>
         }
         ListEmptyComponent={
           loading ? (
             <View className="flex-1 items-center justify-center py-16">
-              <ActivityIndicator size="large" color="#2563EB" />
-              <Text className="text-gray-500 mt-3">Loading saved places…</Text>
+              <ActivityIndicator size="large" color="#173D32" />
+              <Text className="text-[#65716A] mt-3">Loading saved places…</Text>
             </View>
           ) : !userId ? (
             <View className="items-center justify-center py-16">
               <Ionicons name="heart-outline" size={42} color="#9CA3AF" />
-              <Text className="mt-3 text-lg font-semibold text-gray-900">
+              <Text className="mt-3 text-lg font-semibold text-[#162D26]">
                 Sign in to save PGs
               </Text>
-              <Text className="mt-1 max-w-xs text-center text-gray-500">
+              <Text className="mt-1 max-w-xs text-center text-[#65716A]">
                 Browse freely, then sign in when you are ready to keep a shortlist.
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/sign-in")}
-                className="mt-4 rounded-xl bg-blue-600 px-5 py-3"
+                className="mt-4 rounded-xl bg-[#173D32] px-5 py-3"
               >
                 <Text className="font-semibold text-white">Sign in</Text>
               </TouchableOpacity>
@@ -157,7 +157,7 @@ export default function Saved() {
               <Text className="text-center text-red-600 mt-3">{error}</Text>
               <TouchableOpacity
                 onPress={() => setRetryCount((count) => count + 1)}
-                className="mt-3 bg-blue-600 rounded-xl px-4 py-2"
+                className="mt-3 bg-[#173D32] rounded-xl px-4 py-2"
               >
                 <Text className="text-white font-semibold">Try again</Text>
               </TouchableOpacity>
@@ -165,11 +165,11 @@ export default function Saved() {
           ) : (
             <View className="items-center justify-center py-16">
               <Ionicons name="heart-outline" size={40} color="#9CA3AF" />
-              <Text className="text-gray-900 font-semibold mt-3">
+              <Text className="text-[#162D26] font-semibold mt-3">
                 No saved places yet
               </Text>
-              <Text className="text-gray-500 text-center mt-1">
-                Save interesting places from search to compare them later.
+              <Text className="text-[#65716A] text-center mt-1">
+                Open a listing and save interesting places to compare later.
               </Text>
             </View>
           )

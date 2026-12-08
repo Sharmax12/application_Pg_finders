@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { brand } from "../src/brand";
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { comparisonCosts, money, parseEstimate, COMPARE_LIMIT, type ExtraCost } from "../lib/comparison";
@@ -33,6 +35,15 @@ export default function CompareTray() {
   const setEstimate = useCompareStore((state) => state.setEstimate);
   const [visible, setVisible] = useState(false);
   const close = () => setVisible(false);
+  const totals = entries.map(entry => ({
+    id: entry.property.id,
+    title: entry.property.title,
+    costs: comparisonCosts(entry.property, entry.estimates),
+    completed: extraFields.filter(({ key }) => parseEstimate(entry.estimates[key]) !== null).length,
+  }));
+  // Only rank when every selected stay has a complete monthly estimate.
+  const allComplete = totals.length >= 2 && totals.every(item => item.costs.monthly !== null);
+  const lowestMonthly = allComplete ? Math.min(...totals.map(item => item.costs.monthly!)) : null;
   if (entries.length === 0 && !visible) return null;
 
   return (
@@ -40,38 +51,61 @@ export default function CompareTray() {
       {entries.length > 0 && (
         <View className="mx-4 mb-2 flex-row items-center gap-2 rounded-2xl bg-[#173d32] p-3">
           <View className="flex-1">
-            <Text className="font-bold text-white">Compare stays · {entries.length}/{COMPARE_LIMIT}</Text>
-            <Text className="mt-1 text-xs text-[#f4efe0]">{entries.length < 2 ? "Select one more stay" : "See rent, deposits and living costs"}</Text>
+            <Text className="font-bold text-white">Habirove Compare · {entries.length}/{COMPARE_LIMIT}</Text>
+            <Text className="mt-1 text-xs text-[#F5F0E6]">{entries.length < 2 ? "Select one more stay" : "See estimated monthly and upfront costs"}</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear comparison" onPress={clear} className="px-2 py-3">
-            <Text className="text-xs font-semibold text-[#f4efe0]">Clear</Text>
+            <Text className="text-xs font-semibold text-[#F5F0E6]">Clear</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" disabled={entries.length < 2} onPress={() => setVisible(true)} className={`rounded-xl bg-[#f4efe0] px-3 py-3 ${entries.length < 2 ? "opacity-50" : ""}`}>
+          <TouchableOpacity accessibilityRole="button" disabled={entries.length < 2} onPress={() => setVisible(true)} className={`rounded-xl bg-[#F5F0E6] px-3 py-3 ${entries.length < 2 ? "opacity-50" : ""}`}>
             <Text className="font-bold text-[#173d32]">Compare</Text>
           </TouchableOpacity>
         </View>
       )}
       <Modal visible={visible} animationType="slide" onRequestClose={close}>
-        <SafeAreaView className="flex-1 bg-white">
-          <View className="flex-row items-center justify-between border-b border-gray-200 px-4 py-3">
+        <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+          <View className="flex-row items-center justify-between border-b border-[#E2DBCD] px-4 py-3">
             <View className="flex-1">
               <Text className="text-xl font-bold text-[#173d32]">Habirove Compare</Text>
-              <Text className="text-xs text-gray-600">{entries.length} shortlisted stays</Text>
+              <Text className="text-xs text-[#65716A]">{entries.length} shortlisted stays</Text>
             </View>
-            <TouchableOpacity accessibilityRole="button" onPress={close} className="rounded-lg bg-[#f4efe0] p-3">
+            <TouchableOpacity accessibilityRole="button" onPress={close} className="rounded-lg bg-[#F5F0E6] p-3">
               <Text className="font-semibold text-[#173d32]">Done</Text>
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
-            <Text className="mb-3 text-sm leading-5 text-gray-600">
-              Compare listing information captured when selected. Confirm prices and availability with the property manager. Swipe sideways to see every stay.
+            <Text className="mb-3 text-sm leading-5 text-[#46564D]">
+              See the estimated cost of living, not just the advertised rent. Listing details are captured when selected; confirm them with the property manager.
             </Text>
+            {entries.length > 0 && (
+              <View className="mb-5 gap-3 rounded-3xl bg-[#173D32] p-5">
+                <Text className="text-xs font-bold tracking-widest text-[#E6C37B]">COST OF LIVING</Text>
+                <Text accessibilityRole="header" className="text-2xl font-bold text-[#FFFDF8]">Know your real budget.</Text>
+                <Text className="text-sm leading-5 text-[#F5F0E6]">Enter your expected monthly extras below. Blank means unknown; enter 0 only when a charge is included or does not apply.</Text>
+                {totals.map(item => (
+                  <View key={item.id} className="gap-2 rounded-2xl bg-[#FFFDF8] p-4">
+                    <Text className="text-base font-bold text-[#162D26]" numberOfLines={2}>{item.title}</Text>
+                    {lowestMonthly !== null && item.costs.monthly === lowestMonthly && (
+                      <View className="flex-row items-center gap-1"><Ionicons name="checkmark-circle-outline" color={brand.colors.forest} size={16} /><Text className="text-xs font-semibold text-[#173D32]">Lowest estimated monthly cost{totals.filter(t => t.costs.monthly === lowestMonthly).length > 1 ? " (tie)" : ""}</Text></View>
+                    )}
+                    <View className="flex-row gap-2">
+                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">Estimated monthly</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{item.costs.monthly === null ? "Incomplete" : money(item.costs.monthly)}</Text></View>
+                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">First month + deposit</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{item.costs.firstMonth === null ? "Incomplete" : money(item.costs.firstMonth)}</Text></View>
+                    </View>
+                    <Text className="text-xs text-[#65716A]">{item.completed}/{extraFields.length} monthly extras entered · {item.costs.deposit === null ? "Deposit unknown" : "Deposit: " + money(item.costs.deposit)}</Text>
+                  </View>
+                ))}
+                {!allComplete && totals.length >= 2 && <Text className="text-xs leading-5 text-[#F5F0E6]">Complete all monthly estimates to identify the lowest estimated monthly cost.</Text>}
+              </View>
+            )}
+            <Text className="mb-2 text-lg font-bold text-[#162D26]">Side-by-side details</Text>
+            <Text className="mb-3 text-xs text-[#65716A]">Swipe horizontally to view every selected stay and edit costs.</Text>
             {entries.length === 0 ? (
-              <Text className="py-8 text-center text-gray-600">No stays selected. Close and add listings to compare.</Text>
+              <Text className="py-8 text-center text-[#46564D]">No stays selected. Close and add listings to compare.</Text>
             ) : (
               <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator>
                 <View>
-                  <View className="flex-row bg-[#f4efe0]">
+                  <View className="flex-row bg-[#F5F0E6]">
                     <View className="w-32 p-3"><Text className="font-bold text-[#173d32]">Listing details</Text></View>
                     {entries.map(({ property }) => (
                       <View key={property.id} className="w-40 border-l border-white p-3">
@@ -83,40 +117,41 @@ export default function CompareTray() {
                     ))}
                   </View>
                   {labels.map((label, i) => (
-                    <View key={label} className={`flex-row border-b border-gray-100 ${i % 2 === 0 ? "bg-gray-50" : "bg-white"}`}>
+                    <View key={label} className={`flex-row border-b border-[#E2DBCD] ${i % 2 === 0 ? "bg-[#FBF9F4]" : "bg-[#FFFDF8]"}`}>
                       <View className="w-32 p-3"><Text className="text-xs font-semibold text-gray-700">{label}</Text></View>
                       {entries.map((entry) => (
-                        <View key={entry.property.id} className="w-40 border-l border-gray-100 p-3">
-                          <Text className="text-sm text-gray-900">{comparisonRows(entry)[i]}</Text>
+                        <View key={entry.property.id} className="w-40 border-l border-[#E2DBCD] p-3">
+                          <Text className="text-sm text-[#162D26]">{comparisonRows(entry)[i]}</Text>
                         </View>
                       ))}
                     </View>
                   ))}
                   <View className="bg-[#173d32] p-3"><Text className="font-bold text-white">Your estimated monthly extras (₹)</Text></View>
                   {extraFields.map(({ key, label }) => (
-                    <View key={key} className="flex-row border-b border-gray-100">
+                    <View key={key} className="flex-row border-b border-[#E2DBCD]">
                       <View className="w-32 p-3"><Text className="text-xs font-semibold text-gray-700">{label}</Text></View>
                       {entries.map(({ property, estimates }) => {
                         const invalid = estimates[key].trim() !== "" && parseEstimate(estimates[key]) === null;
                         return (
-                          <View key={property.id} className="w-40 border-l border-gray-100 p-2">
+                          <View key={property.id} className="w-40 border-l border-[#E2DBCD] p-2">
                             <TextInput
                               accessibilityLabel={`${label} for ${property.title}`}
                               value={estimates[key]}
                               onChangeText={(value) => setEstimate(property.id, key, value)}
                               placeholder="Unknown"
+                              placeholderTextColor="#65716A"
                               keyboardType="decimal-pad"
                               maxLength={12}
-                              className={`rounded-lg border p-2 text-gray-900 ${invalid ? "border-red-500" : "border-gray-300"}`}
+                              className={`rounded-lg border p-2 text-[#162D26] ${invalid ? "border-red-500" : "border-gray-300"}`}
                             />
-                            {invalid && <Text className="text-xs text-red-700">Enter a valid non-negative amount.</Text>}
+                            {invalid && <Text className="text-xs text-red-700">Enter ₹0–₹1 crore, up to 2 decimals.</Text>}
                           </View>
                         );
                       })}
                     </View>
                   ))}
                   {(["monthly", "firstMonth"] as const).map((key) => (
-                    <View key={key} className="flex-row border-b border-white bg-[#f4efe0]">
+                    <View key={key} className="flex-row border-b border-white bg-[#F5F0E6]">
                       <View className="w-32 p-3"><Text className="font-bold text-[#173d32]">{key === "monthly" ? "Estimated monthly" : "Estimated first month"}</Text></View>
                       {entries.map((entry) => {
                         const cost = comparisonCosts(entry.property, entry.estimates)[key];
@@ -127,7 +162,7 @@ export default function CompareTray() {
                 </View>
               </ScrollView>
             )}
-            <Text className="mt-4 text-xs leading-5 text-gray-600">
+            <Text className="mt-4 text-xs leading-5 text-[#46564D]">
               Rent + deposit is only the known upfront subtotal. Enter 0 for costs that are included or do not apply; blank means unknown. Estimates exclude unentered charges, brokerage and other one-time fees. First-month estimate includes the deposit, which may be refundable.
             </Text>
           </ScrollView>

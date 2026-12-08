@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export type LegalSection = {
@@ -12,11 +12,12 @@ type Props = {
   title: string;
   intro: string;
   sections: LegalSection[];
+  updated?: string;
 };
 
 const SUPPORT_EMAIL = "aniruddhsharma669@gmail.com";
 
-export default function LegalDocumentScreen({ title, intro, sections }: Props) {
+export default function LegalDocumentScreen({ title, intro, sections, updated = "8 December 2026" }: Props) {
   const router = useRouter();
 
   const goBack = () => {
@@ -28,21 +29,22 @@ export default function LegalDocumentScreen({ title, intro, sections }: Props) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50">
-      <View className="flex-row items-center border-b border-slate-200 bg-white px-5 py-3">
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+      <View className="flex-row items-center border-b border-[#E2DBCD] bg-[#FFFDF8] px-5 py-3">
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={goBack}
-          className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-slate-100"
+          className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-[#F5F0E6]"
         >
-          <Ionicons name="arrow-back" size={21} color="#0F172A" />
+          <Ionicons name="arrow-back" size={21} color="#173D32" />
         </TouchableOpacity>
+        <Image source={require("../assets/images/habirove-icon.png")} className="mr-3 h-10 w-10 rounded-xl" accessibilityLabel="Habirove logo" />
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-widest text-blue-600">
-            PGFinders
+          <Text className="text-xs font-semibold uppercase tracking-widest text-[#173D32]">
+            Habirove
           </Text>
-          <Text className="text-base font-bold text-slate-900">{title}</Text>
+          <Text className="text-base font-bold text-[#162D26]">{title}</Text>
         </View>
       </View>
 
@@ -50,17 +52,17 @@ export default function LegalDocumentScreen({ title, intro, sections }: Props) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 26, paddingBottom: 42 }}
       >
-        <Text className="text-3xl font-bold leading-9 text-slate-900">{title}</Text>
-        <Text className="mt-3 text-sm leading-6 text-slate-600">{intro}</Text>
-        <Text className="mt-3 text-xs text-slate-400">Last updated: 28 October 2026</Text>
+        <Text className="text-3xl font-bold leading-9 text-[#162D26]">{title}</Text>
+        <Text className="mt-3 text-sm leading-6 text-[#46564D]">{intro}</Text>
+        <Text className="mt-3 text-xs text-[#65716A]">Last updated: {updated}</Text>
 
         {sections.map((section, index) => (
           <View key={section.heading} className={index === 0 ? "mt-8" : "mt-6"}>
-            <Text className="mb-2 text-lg font-bold text-slate-900">{section.heading}</Text>
+            <Text className="mb-2 text-lg font-bold text-[#162D26]">{section.heading}</Text>
             {section.paragraphs.map((paragraph, paragraphIndex) => (
               <Text
                 key={paragraphIndex}
-                className="mb-3 text-sm leading-6 text-slate-600"
+                className="mb-3 text-sm leading-6 text-[#46564D]"
               >
                 {paragraph}
               </Text>
@@ -68,10 +70,10 @@ export default function LegalDocumentScreen({ title, intro, sections }: Props) {
           </View>
         ))}
 
-        <View className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
-          <Text className="text-sm font-semibold text-slate-900">Questions or requests?</Text>
-          <Text className="mt-1 text-sm leading-5 text-slate-600">
-            Contact the PGFinders team at {SUPPORT_EMAIL}.
+        <View className="mt-6 rounded-2xl border border-[#E2DBCD] bg-[#FFFDF8] p-4">
+          <Text className="text-sm font-semibold text-[#162D26]">Questions or requests?</Text>
+          <Text className="mt-1 text-sm leading-5 text-[#46564D]">
+            Contact the Habirove team at {SUPPORT_EMAIL}.
           </Text>
           <TouchableOpacity
             accessibilityRole="button"
@@ -82,8 +84,8 @@ export default function LegalDocumentScreen({ title, intro, sections }: Props) {
             }
             className="mt-3 flex-row items-center"
           >
-            <Text className="text-sm font-semibold text-blue-600">Email support</Text>
-            <Ionicons name="arrow-forward" size={15} color="#2563EB" style={{ marginLeft: 6 }} />
+            <Text className="text-sm font-semibold text-[#173D32]">Email support</Text>
+            <Ionicons name="arrow-forward" size={15} color="#173D32" style={{ marginLeft: 6 }} />
           </TouchableOpacity>
         </View>
       </ScrollView>

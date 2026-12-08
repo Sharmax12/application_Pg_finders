@@ -113,7 +113,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <FlatList
         data={recommended}
         keyExtractor={(item) => item.id}
@@ -129,8 +129,8 @@ export default function HomeScreen() {
               </View>
               {user ? (
                 <View className="items-end">
-                  <Text className="text-gray-500 text-xs">Find your next PG 👋</Text>
-                  <Text className="text-gray-900 text-base font-bold">
+                  <Text className="text-[#65716A] text-xs">Find your next PG 👋</Text>
+                  <Text className="text-[#162D26] text-base font-bold">
                     {user.firstName ?? "Welcome"}
                   </Text>
                 </View>
@@ -138,22 +138,22 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => router.push("/sign-in")}
-                  className="rounded-xl bg-[#f4efe0] px-4 py-2"
+                  className="rounded-xl bg-[#F5F0E6] px-4 py-2"
                 >
                   <Text className="font-semibold text-[#173d32]">Sign in</Text>
                 </TouchableOpacity>
               )}
             </View>
 
-            <View className="mx-5 mb-4 rounded-3xl bg-[#173d32] p-5">
-              <Text className="text-xs font-semibold uppercase tracking-widest text-[#d7bc85]">A better way to live</Text>
-              <Text className="mt-2 text-3xl font-bold text-[#f4efe0]">Find a place to call home.</Text>
-              <Text className="mt-2 text-sm leading-5 text-[#f4efe0]">Compare rent, room options and meals before you make your move.</Text>
+            <View className="mx-5 mb-4 rounded-3xl bg-[#173d32] p-6">
+              <Text className="text-xs font-semibold uppercase tracking-widest text-[#E6C37B]">HABIROVE DISCOVER</Text>
+              <Text className="mt-2 text-3xl font-bold text-[#F5F0E6]">Find your place. Live better.</Text>
+              <Text className="mt-2 text-sm leading-5 text-[#F5F0E6]">Explore PGs and shared stays with clearer rent, deposit and meal information.</Text>
             </View>
 
             {/* Search Bar */}
             <View
-              className="mx-5 mb-6 flex-row items-center gap-3 rounded-2xl bg-white px-3 py-2"
+              className="mx-5 mb-6 flex-row items-center gap-3 rounded-2xl bg-[#FFFDF8] px-3 py-2"
               style={{
                 shadowColor: "#000",
                 shadowOffset: { width: 0, height: 1 },
@@ -169,7 +169,7 @@ export default function HomeScreen() {
                 className="flex-1 flex-row items-center gap-3 px-1 py-2"
               >
                 <Ionicons name="search-outline" size={18} color="#9CA3AF" />
-                <Text className="flex-1 text-sm text-gray-400">
+                <Text className="flex-1 text-sm text-[#65716A]">
                   Search PGs, neighbourhoods...
                 </Text>
               </TouchableOpacity>
@@ -179,14 +179,14 @@ export default function HomeScreen() {
                 onPress={() =>
                   router.push("/(root)/(tabs)/search?openFilters=true")
                 }
-                className="w-8 h-8 bg-[#173d32] rounded-xl items-center justify-center"
+                className="w-11 h-11 bg-[#173d32] rounded-xl items-center justify-center"
               >
                 <Ionicons name="options-outline" size={15} color="white" />
               </TouchableOpacity>
             </View>
 
             <View className="mx-5 mb-6">
-              <Text className="mb-3 text-base font-bold text-gray-900">Explore by preference</Text>
+              <Text className="mb-3 text-base font-bold text-[#162D26]">What matters to you?</Text>
               <View className="flex-row flex-wrap gap-2">
                 {([
                   { key: "budget", label: "Up to ₹10,000" },
@@ -199,7 +199,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={item.label}
                     onPress={() => openPreset(item.key)}
-                    className="rounded-full border border-[#d7bc85] bg-[#f4efe0] px-4 py-3"
+                    className="rounded-full border border-[#E2DBCD] bg-[#F5F0E6] px-4 py-3"
                   >
                     <Text className="text-sm font-semibold text-[#173d32]">{item.label}</Text>
                   </TouchableOpacity>
@@ -209,7 +209,7 @@ export default function HomeScreen() {
 
             {/* Featured Section */}
             <View className="mb-6">
-              <Text className="text-gray-900 text-lg font-bold px-5 mb-4">
+              <Text className="text-[#162D26] text-lg font-bold px-5 mb-4">
                 Featured PGs
               </Text>
 
@@ -240,7 +240,7 @@ export default function HomeScreen() {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={{ paddingHorizontal: 20 }}
                   ListEmptyComponent={
-                    <Text className="px-5 py-6 text-sm text-gray-400">
+                    <Text className="px-5 py-6 text-sm text-[#65716A]">
                       New featured PGs will appear here.
                     </Text>
                   }
@@ -250,7 +250,7 @@ export default function HomeScreen() {
 
             {/* Recommended Header */}
             <View className="mx-5 mb-4 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-gray-900">Recommended PGs</Text>
+              <Text className="text-lg font-bold text-[#162D26]">More places to explore</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => openPreset("all")}>
                 <Text className="font-semibold text-[#173d32]">Browse all</Text>
               </TouchableOpacity>
@@ -266,8 +266,8 @@ export default function HomeScreen() {
           !loading && !error
             ? () => (
                 <View className="items-center py-10">
-                  <Text className="text-gray-400">No PGs found yet</Text>
-                  <Text className="mt-2 px-6 text-center text-sm text-gray-500">Explore all listings or try a different preference.</Text>
+                  <Text className="text-[#65716A]">No PGs found yet</Text>
+                  <Text className="mt-2 px-6 text-center text-sm text-[#65716A]">Explore all listings or try a different preference.</Text>
                 </View>
               )
             : undefined
