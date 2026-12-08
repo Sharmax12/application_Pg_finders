@@ -8,7 +8,7 @@ import { useUserStore } from "../../../../store/userStore";
 import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -39,6 +39,8 @@ export default function PropertyDetailScreen() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
+  const [openingContact, setOpeningContact] = useState(false);
+  const contactPending = useRef(false);
 
   const { isSaved, saveLoading, toggleSave } = useSavedProperty(id ?? "");
   const authSupabase = useSupabase();
@@ -139,31 +141,24 @@ export default function PropertyDetailScreen() {
     ]);
   };
 
-  const handleContact = () => {
-    const supportWhatsApp = (process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(
-      /\D/g,
-      ""
-    );
+  const supportWhatsApp = (process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/\D/g, "");
+  const contactConfigured = /^[1-9]\d{9,14}$/.test(supportWhatsApp);
 
-    // Do not route users to a placeholder number. This is a global PGFinders
-    // support contact, not a verified per-listing owner number.
-    if (supportWhatsApp.length < 10 || supportWhatsApp.length > 15) {
-      Alert.alert(
-        "Contact not available yet",
-        "The PGFinders contact number has not been configured. Please try again later."
-      );
-      return;
+  const handleContact = async () => {
+    if (contactPending.current || !property || !contactConfigured || property.is_sold) return;
+    contactPending.current = true;
+    setOpeningContact(true);
+    const listingTitle = property.title ?? "a PG listing";
+    const message = `Hi Habirove team, I'm interested in "${listingTitle}". Could you connect me with the owner or manager?`;
+    const url = `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent(message)}`;
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert("Could not open WhatsApp", "Check your connection or try again. No booking or payment has been made.");
+    } finally {
+      contactPending.current = false;
+      setOpeningContact(false);
     }
-
-    const listingTitle = property?.title ?? "a PG listing";
-    const message = `Hi PGFinders team, I'm interested in "${listingTitle}". Could you connect me with the owner or manager?`;
-    const url = `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent(
-      message
-    )}`;
-    void Linking.openURL(url).catch((error) => {
-      console.error("Failed to open WhatsApp contact:", error);
-      Alert.alert("Unable to open WhatsApp", "Please try again.");
-    });
   };
 
   const handleToggleSave = () => {
@@ -480,16 +475,26 @@ export default function PropertyDetailScreen() {
             </View>
           )}
 
-          {/* Contact Button */}
-          <TouchableOpacity
-            onPress={handleContact}
-            className="flex-row items-center justify-center gap-2 bg-blue-600 py-4 rounded-2xl mb-4"
-          >
-            <Ionicons name="logo-whatsapp" size={20} color="white" />
-            <Text className="text-white font-bold text-base">
-              Contact PGFinders
+          {/* Enquiry only — no booking or payment is processed. */}
+          <View className="mb-5">
+            <Text className="mb-2 text-sm leading-5 text-[#53645A]">
+              Contact Habirove support about this listing. Confirm availability, rent and deposit directly before making any payment.
             </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ disabled: openingContact || !contactConfigured || Boolean(property.is_sold), busy: openingContact }}
+              onPress={() => void handleContact()}
+              disabled={openingContact || !contactConfigured || Boolean(property.is_sold)}
+              className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl px-4 py-4 ${openingContact || !contactConfigured || property.is_sold ? "bg-[#E2DBCD]" : "bg-[#173D32]"}`}
+            >
+              {openingContact ? <ActivityIndicator color="#173D32" /> : <Ionicons name="logo-whatsapp" size={20} color={contactConfigured && !property.is_sold ? "white" : "#53645A"} />}
+              <Text className={`flex-shrink text-center text-base font-semibold ${openingContact || !contactConfigured || property.is_sold ? "text-[#53645A]" : "text-white"}`}>
+                {openingContact ? "Opening WhatsApp…" : property.is_sold ? "Listing unavailable" : !contactConfigured ? "Contact not available yet" : "Enquire on WhatsApp"}
+              </Text>
+            </TouchableOpacity>
+            {!contactConfigured && !property.is_sold && <Text className="mt-2 text-sm text-[#53645A]">Support contact is not configured yet. Please check back later.</Text>}
+            <Text className="mt-2 text-sm text-[#53645A]">This sends an enquiry only. It does not reserve a room or charge you.</Text>
+          </View>
 
           {/* Admin Actions */}
           {isAdmin && (
