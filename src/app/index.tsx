@@ -1,75 +1,93 @@
 import { useAuth } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, Redirect, useRouter } from "expo-router";
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { brand } from "../brand";
+
+const c = brand.colors;
+const pillars = [
+  { icon: "location-outline", title: "Location", detail: "Find a stay near your everyday." },
+  { icon: "list-outline", title: "Clarity", detail: "Explore rent, food and amenities." },
+  { icon: "heart-outline", title: "Shortlist", detail: "Keep your favourite places together." },
+] as const;
 
 export default function WelcomeScreen() {
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
 
   if (!isLoaded) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#173d32" />
-      </View>
-    );
+    return <View style={styles.loading}><ActivityIndicator size="large" color={c.forest} /></View>;
   }
-
-  if (isSignedIn) {
-    return <Redirect href="/(root)/(tabs)" />;
-  }
+  if (isSignedIn) return <Redirect href="/(root)/(tabs)" />;
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <View className="flex-1 justify-between px-6 pb-7 pt-10">
-        <View className="items-center">
-          <Text className="text-3xl font-extrabold tracking-tight text-[#173d32]">
-            Habirove
-          </Text>
-          <Image source={require("../../assets/images/habirove-icon.png")} className="mt-12 h-24 w-24 rounded-[28px]" accessibilityLabel="Habirove logo" />
-          <Text className="mt-8 text-center text-4xl font-bold leading-10 text-slate-900">
-            Find a place{ "\n" }that feels like home.
-          </Text>
-          <Text className="mt-4 max-w-sm text-center text-base leading-7 text-slate-500">
-            Discover PGs, compare the details that matter, and save your favourites for later.
-          </Text>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+        <View style={styles.top}>
+          <Image source={require("../../assets/images/habirove-icon.png")} style={styles.logo} accessibilityLabel="Habirove logo" />
+          <Text style={styles.wordmark}>{brand.name}</Text>
         </View>
-
-        <View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.push("/(root)/(tabs)")}
-            className="flex-row items-center justify-center rounded-2xl bg-[#173d32] py-4"
-          >
-            <Text className="text-base font-bold text-white">Explore PGs</Text>
-            <Ionicons name="arrow-forward" size={18} color="white" style={{ marginLeft: 8 }} />
+        <View style={styles.hero}>
+          <Text style={styles.eyebrow}>A BETTER WAY TO LIVE</Text>
+          <Text accessibilityRole="header" style={styles.headline}>{brand.headline}</Text>
+          <Text style={styles.lede}>Discover PGs and shared stays with the details that matter to you.</Text>
+          <Text style={styles.location}>Starting in Delhi · India</Text>
+        </View>
+        <View style={styles.pillars}>
+          {pillars.map(p => (
+            <View key={p.title} style={styles.pillar}>
+              <View style={styles.icon}><Ionicons name={p.icon} size={21} color={c.forest} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.pillarTitle}>{p.title}</Text>
+                <Text style={styles.pillarDetail}>{p.detail}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+        <View style={styles.actions}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/(root)/(tabs)")} style={styles.primary}>
+            <Text style={styles.primaryText}>Explore PGs</Text>
+            <Ionicons name="arrow-forward" size={20} color={c.white} />
           </TouchableOpacity>
-          <View className="mt-5 flex-row items-center justify-center">
-            <Text className="text-sm text-slate-500">Want to save a shortlist? </Text>
-            <Link href="/sign-up">
-              <Text className="text-sm font-bold text-[#173d32]">Create an account</Text>
-            </Link>
+          <Link href="/sign-up" asChild>
+            <TouchableOpacity accessibilityRole="button" style={styles.secondary}><Text style={styles.secondaryText}>Create an account</Text></TouchableOpacity>
+          </Link>
+          <View style={styles.signIn}>
+            <Text style={styles.detail}>Already have an account? </Text>
+            <Link href="/sign-in" style={styles.link}>Sign in</Link>
           </View>
-          <View className="mt-2 flex-row items-center justify-center">
-            <Text className="text-sm text-slate-500">Already have an account? </Text>
-            <Link href="/sign-in">
-              <Text className="text-sm font-bold text-[#173d32]">Sign in</Text>
-            </Link>
-          </View>
-          <View className="mt-7 flex-row flex-wrap items-center justify-center">
-            <Text className="text-center text-xs leading-5 text-slate-400">By using Habirove, you agree to our </Text>
-            <Link href="/terms-of-use">
-              <Text className="text-xs font-semibold text-slate-600">Terms of Use</Text>
-            </Link>
-            <Text className="text-xs text-slate-400"> and </Text>
-            <Link href="/privacy-policy">
-              <Text className="text-xs font-semibold text-slate-600">Privacy Policy</Text>
-            </Link>
-            <Text className="text-xs text-slate-400">.</Text>
-          </View>
+          <Text style={styles.legal}>By using Habirove, you agree to our <Link href="/terms-of-use" style={styles.link}>Terms of Use</Link> and <Link href="/privacy-policy" style={styles.link}>Privacy Policy</Link>.</Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: c.paper },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: c.paper },
+  page: { flexGrow: 1, width: "100%", maxWidth: 540, alignSelf: "center", padding: 24, gap: 22 },
+  top: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logo: { width: 46, height: 46, borderRadius: 13 },
+  wordmark: { fontSize: 25, fontWeight: "800", letterSpacing: -1, color: c.forest },
+  hero: { padding: 26, backgroundColor: c.forest, borderRadius: brand.radius.card, gap: 14 },
+  eyebrow: { color: c.lightGold, fontSize: 11, letterSpacing: 2, fontWeight: "700" },
+  headline: { color: c.white, fontSize: 36, lineHeight: 43, fontWeight: "700", letterSpacing: -1.5 },
+  lede: { color: c.ivory, fontSize: 15, lineHeight: 23 },
+  location: { color: c.lightGold, fontSize: 12, fontWeight: "600", marginTop: 4 },
+  pillars: { gap: 12 },
+  pillar: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
+  icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: c.ivory, alignItems: "center", justifyContent: "center" },
+  pillarTitle: { fontSize: 15, fontWeight: "700", color: c.ink },
+  pillarDetail: { fontSize: 13, lineHeight: 19, color: c.muted, marginTop: 2 },
+  actions: { marginTop: "auto", gap: 12 },
+  primary: { backgroundColor: c.forest, borderRadius: brand.radius.button, padding: 17, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10 },
+  primaryText: { color: c.white, fontSize: 16, fontWeight: "700" },
+  secondary: { borderWidth: 1, borderColor: c.forest, borderRadius: brand.radius.button, padding: 15, alignItems: "center" },
+  secondaryText: { color: c.forest, fontSize: 15, fontWeight: "700" },
+  signIn: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", minHeight: 30 },
+  detail: { color: c.muted, fontSize: 13 },
+  link: { color: c.forest, fontWeight: "700", textDecorationLine: "underline" },
+  legal: { color: c.muted, fontSize: 12, lineHeight: 19, textAlign: "center" },
+});
