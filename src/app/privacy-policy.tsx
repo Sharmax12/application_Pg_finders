@@ -4,7 +4,7 @@ const sections: LegalSection[] = [
   {
     heading: "1. Who this policy covers",
     paragraphs: [
-      "This Privacy Policy explains how Habirove (formerly PGFinders) handles information when you use the app to discover, compare, and save paying-guest accommodation. It describes the app's current intended practices and should be read together with our Terms of Use.",
+      "This Privacy Policy explains how Habirove handles information when you use the app to discover, compare, and save paying-guest accommodation. It describes the app's current intended practices and should be read together with our Terms of Use.",
     ],
   },
   {
