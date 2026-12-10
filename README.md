@@ -2,11 +2,13 @@
 
 **Find a place to stay with more confidence.**
 
+**Official website:** [habirove.com](https://www.habirove.com/) · [Android preview](https://www.habirove.com/download/) · [Early access](https://www.habirove.com/#early-access)
+
 Habirove (formerly PGFinders) is a mobile-first product designed to make finding and comparing paying-guest (PG) accommodation easier for students and young professionals. The goal is to bring important information—such as rent, location, amenities, food options, and house rules—into one place so people can make better-informed decisions.
 
 > **Project Status:** Active development. The app includes Clerk sign-in, guest listing discovery, PG search and filters, saved listings, detail pages, and administrator listing creation. Apply every migration in `supabase/migrations/` to the target Supabase project before deploying the matching app build. Existing sale-oriented rows are deliberately not treated as monthly rent.
 
-The public `pgfinders.com` homepage is currently a marketing and early-access site. This repository contains the Expo mobile app (with Expo web support), not the source for that landing page.
+The public [Habirove homepage](https://www.habirove.com/) is currently a marketing and early-access site. This repository contains the Expo mobile app (with Expo web support), not the source for that landing page.
 
 ---
 
