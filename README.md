@@ -289,3 +289,7 @@ This repository includes an MIT license. See [`LICENSE`](./LICENSE) for the term
 ---
 
 **Habirove — Making the PG search process clearer, safer, and less stressful.**
+
+The guest journey opens Search directly. Room links use `https://www.habirove.com/property/<id>` and have a browser fallback. A release signed with the published app certificate can handle verified Android App Links after its intent filter ships. Keep the package and signing key when distributing the next APK. Test with a shared room URL on the release-signed build.
+
+Housing and future tiffin interest use the same first-party enquiry form on Android, iOS and the website. Closing the in-app browser returns to the room or search. Enquiries are reviewed in the website's Netlify Blobs store. WhatsApp remains available on a listing when a support number is configured.

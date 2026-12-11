@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { brand } from "../src/brand";
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { comparisonCosts, money, parseEstimate, COMPARE_LIMIT, type ExtraCost } from "../lib/comparison";
+import { comparisonCosts, estimateLabel, money, parseEstimate, COMPARE_LIMIT, type ExtraCost } from "../lib/comparison";
 import { useCompareStore, type CompareEntry } from "../store/compareStore";
 
 const extraFields: { key: ExtraCost; label: string }[] = [
@@ -26,7 +26,7 @@ function comparisonRows(entry: CompareEntry): string[] {
     Array.isArray(property.amenities) && property.amenities.length ? property.amenities.join(", ") : "Not specified",
   ];
 }
-const labels = ["Monthly rent", "Security deposit", "Rent + deposit", "Room type", "Food", "Resident preference", "City", "Available from", "Amenities"];
+const labels = ["Monthly rent", "Security deposit", "Rent + deposit", "Room type", "Meals in rent", "Resident preference", "City", "Available from", "Amenities"];
 
 export default function CompareTray() {
   const entries = useCompareStore((state) => state.entries);
@@ -75,13 +75,13 @@ export default function CompareTray() {
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
             <Text className="mb-3 text-sm leading-5 text-[#46564D]">
-              See the estimated cost of living, not just the advertised rent. Listing details are captured when selected; confirm them with the property manager.
+              Compare the same charges for every room. Confirm the figures with the property manager before you visit.
             </Text>
             {entries.length > 0 && (
               <View className="mb-5 gap-3 rounded-3xl bg-[#173D32] p-5">
                 <Text className="text-xs font-bold tracking-widest text-[#E6C37B]">COST OF LIVING</Text>
-                <Text accessibilityRole="header" className="text-2xl font-bold text-[#FFFDF8]">Know your real budget.</Text>
-                <Text className="text-sm leading-5 text-[#F5F0E6]">Enter your expected monthly extras below. Blank means unknown; enter 0 only when a charge is included or does not apply.</Text>
+                <Text accessibilityRole="header" className="text-2xl font-bold text-[#FFFDF8]">Your move-in budget</Text>
+                <Text className="text-sm leading-5 text-[#F5F0E6]">Enter your expected monthly extras below. Enter 0 for included charges. Blank extras stay outside the subtotal.</Text>
                 {totals.map(item => (
                   <View key={item.id} className="gap-2 rounded-2xl bg-[#FFFDF8] p-4">
                     <Text className="text-base font-bold text-[#162D26]" numberOfLines={2}>{item.title}</Text>
@@ -89,8 +89,8 @@ export default function CompareTray() {
                       <View className="flex-row items-center gap-1"><Ionicons name="checkmark-circle-outline" color={brand.colors.forest} size={16} /><Text className="text-xs font-semibold text-[#173D32]">Lowest estimated monthly cost{totals.filter(t => t.costs.monthly === lowestMonthly).length > 1 ? " (tie)" : ""}</Text></View>
                     )}
                     <View className="flex-row gap-2">
-                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">Estimated monthly</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{item.costs.monthly === null ? "Incomplete" : money(item.costs.monthly)}</Text></View>
-                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">First month + deposit</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{item.costs.firstMonth === null ? "Incomplete" : money(item.costs.firstMonth)}</Text></View>
+                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">Estimated monthly</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{estimateLabel(item.costs)}</Text></View>
+                      <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">First month + deposit</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{estimateLabel(item.costs, true)}</Text></View>
                     </View>
                     <Text className="text-xs text-[#65716A]">{item.completed}/{extraFields.length} monthly extras entered · {item.costs.deposit === null ? "Deposit unknown" : "Deposit: " + money(item.costs.deposit)}</Text>
                   </View>
@@ -154,8 +154,8 @@ export default function CompareTray() {
                     <View key={key} className="flex-row border-b border-white bg-[#F5F0E6]">
                       <View className="w-32 p-3"><Text className="font-bold text-[#173d32]">{key === "monthly" ? "Estimated monthly" : "Estimated first month"}</Text></View>
                       {entries.map((entry) => {
-                        const cost = comparisonCosts(entry.property, entry.estimates)[key];
-                        return <View key={entry.property.id} className="w-40 border-l border-white p-3"><Text className="font-bold text-[#173d32]">{cost === null ? "Incomplete" : money(cost)}</Text></View>;
+                        const costs = comparisonCosts(entry.property, entry.estimates);
+                        return <View key={entry.property.id} className="w-40 border-l border-white p-3"><Text className="font-bold text-[#173d32]">{estimateLabel(costs, key === "firstMonth")}</Text></View>;
                       })}
                     </View>
                   ))}

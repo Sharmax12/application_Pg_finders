@@ -1,3 +1,4 @@
+import { openEnquiry } from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import FeaturedCard from "../../../../components/FeatureCard";
 import PropertyCard from "../../../../components/PropertyCard";
@@ -129,7 +130,7 @@ export default function HomeScreen() {
               </View>
               {user ? (
                 <View className="items-end">
-                  <Text className="text-[#65716A] text-xs">Find your next PG 👋</Text>
+                  <Text className="text-[#65716A] text-xs">Signed in as</Text>
                   <Text className="text-[#162D26] text-base font-bold">
                     {user.firstName ?? "Welcome"}
                   </Text>
@@ -138,17 +139,16 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => router.push("/sign-in")}
-                  className="rounded-xl bg-[#F5F0E6] px-4 py-2"
+                  className="min-h-12 justify-center rounded-xl bg-[#F5F0E6] px-4"
                 >
                   <Text className="font-semibold text-[#173d32]">Sign in</Text>
                 </TouchableOpacity>
               )}
             </View>
 
-            <View className="mx-5 mb-4 rounded-3xl bg-[#173d32] p-6">
-              <Text className="text-xs font-semibold uppercase tracking-widest text-[#E6C37B]">HABIROVE DISCOVER</Text>
-              <Text className="mt-2 text-3xl font-bold text-[#F5F0E6]">Find your place. Live better.</Text>
-              <Text className="mt-2 text-sm leading-5 text-[#F5F0E6]">Explore PGs and shared stays with clearer rent, deposit and meal information.</Text>
+            <View className="mx-5 mb-4 border-t border-[#CECBBE] pt-4">
+              <Text accessibilityRole="header" className="text-3xl font-bold text-[#173D32]">Find a PG near campus.</Text>
+              <Text className="mt-2 text-base leading-6 text-[#53645A]">Check rent, deposit and meals before you arrange a visit.</Text>
             </View>
 
             {/* Search Bar */}
@@ -166,7 +166,7 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Search PGs and neighbourhoods"
                 onPress={() => router.push("/(root)/(tabs)/search")}
-                className="flex-1 flex-row items-center gap-3 px-1 py-2"
+                className="min-h-12 flex-1 flex-row items-center gap-3 px-1"
               >
                 <Ionicons name="search-outline" size={18} color="#9CA3AF" />
                 <Text className="flex-1 text-sm text-[#65716A]">
@@ -179,18 +179,18 @@ export default function HomeScreen() {
                 onPress={() =>
                   router.push("/(root)/(tabs)/search?openFilters=true")
                 }
-                className="w-11 h-11 bg-[#173d32] rounded-xl items-center justify-center"
+                className="w-12 h-12 bg-[#173d32] rounded-xl items-center justify-center"
               >
                 <Ionicons name="options-outline" size={15} color="white" />
               </TouchableOpacity>
             </View>
 
             <View className="mx-5 mb-6">
-              <Text className="mb-3 text-base font-bold text-[#162D26]">What matters to you?</Text>
+              <Text className="mb-3 text-base font-bold text-[#162D26]">Browse by preference</Text>
               <View className="flex-row flex-wrap gap-2">
                 {([
                   { key: "budget", label: "Up to ₹10,000" },
-                  { key: "food", label: "Food included" },
+                  { key: "food", label: "Meals included in rent" },
                   { key: "private", label: "Private rooms" },
                   { key: "shared", label: "Shared rooms" },
                 ] as const).map((item) => (
@@ -199,7 +199,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={item.label}
                     onPress={() => openPreset(item.key)}
-                    className="rounded-full border border-[#E2DBCD] bg-[#F5F0E6] px-4 py-3"
+                    className="min-h-12 justify-center rounded-full border border-[#E2DBCD] bg-[#F5F0E6] px-4"
                   >
                     <Text className="text-sm font-semibold text-[#173d32]">{item.label}</Text>
                   </TouchableOpacity>
@@ -208,7 +208,7 @@ export default function HomeScreen() {
             </View>
 
             {/* Featured Section */}
-            <View className="mb-6">
+            {(loading || error || featured.length > 0) && <View className="mb-6">
               <Text className="text-[#162D26] text-lg font-bold px-5 mb-4">
                 Featured PGs
               </Text>
@@ -246,7 +246,7 @@ export default function HomeScreen() {
                   }
                 />
               )}
-            </View>
+            </View>}
 
             {/* Recommended Header */}
             <View className="mx-5 mb-4 flex-row items-center justify-between">
@@ -262,12 +262,14 @@ export default function HomeScreen() {
             <PropertyCard property={item} />
           </View>
         )}
+        ListFooterComponent={<TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("tiffin")} className="mx-5 mt-4 min-h-12 justify-center border-t border-[#CECBBE] py-3"><Text className="text-sm text-[#53645A]">Future dinner service</Text><Text className="font-semibold text-[#173D32] underline">Request tiffin for my building</Text></TouchableOpacity>}
         ListEmptyComponent={
           !loading && !error
             ? () => (
                 <View className="items-center py-10">
                   <Text className="text-[#65716A]">No PGs found yet</Text>
-                  <Text className="mt-2 px-6 text-center text-sm text-[#65716A]">Explore all listings or try a different preference.</Text>
+                  <Text className="mt-2 px-6 text-center text-sm text-[#65716A]">Tell us which area you want and what you can spend.</Text>
+                  <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("housing")} className="mt-2 min-h-12 justify-center px-4"><Text className="font-semibold text-[#173D32] underline">Send a housing enquiry</Text></TouchableOpacity>
                 </View>
               )
             : undefined

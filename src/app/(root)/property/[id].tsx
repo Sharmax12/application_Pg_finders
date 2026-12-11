@@ -1,3 +1,5 @@
+import { openEnquiry, roomLink } from "../../../../lib/housingLinks";
+import { rememberSave, hasSaveIntent, clearSaveIntent } from "../../../../lib/saveIntent";
 import { useSavedProperty } from "../../../../hooks/useSavedProperty";
 import { useAuth } from "@clerk/expo";
 import { useSuperbase as useSupabase } from "../../../../hooks/useSuperbase";
@@ -18,6 +20,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  Share,
   Text,
   TouchableOpacity,
   View,
@@ -29,12 +32,20 @@ import { WebView } from "react-native-webview";
 const { width } = Dimensions.get("window");
 
 export default function PropertyDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, resumeSave } = useLocalSearchParams<{ id: string; resumeSave?: string }>();
+  return <PropertyDetail key={id} id={id} resumeSave={resumeSave} />;
+}
+
+function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string }) {
   const { userId } = useAuth();
   const router = useRouter();
   const isAdmin = useUserStore((state) => state.isAdmin);
 
   const [property, setProperty] = useState<Property | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const savedIntent = useRef<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -42,7 +53,7 @@ export default function PropertyDetailScreen() {
   const [openingContact, setOpeningContact] = useState(false);
   const contactPending = useRef(false);
 
-  const { isSaved, saveLoading, toggleSave } = useSavedProperty(id ?? "");
+  const { isSaved, saveLoading, toggleSave, ensureSaved } = useSavedProperty(id ?? "");
   const authSupabase = useSupabase();
 
   useEffect(() => {
@@ -54,7 +65,7 @@ export default function PropertyDetailScreen() {
           .from("properties")
           .select(PROPERTY_COLUMNS)
           .eq("id", id)
-          .single();
+          .maybeSingle();
 
         if (error) {
           throw error;
@@ -66,6 +77,7 @@ export default function PropertyDetailScreen() {
       } catch (fetchError) {
         console.error("Failed to fetch property details:", fetchError);
         if (isCurrent) {
+          setLoadError(true);
           setProperty(null);
         }
       } finally {
@@ -80,7 +92,25 @@ export default function PropertyDetailScreen() {
     return () => {
       isCurrent = false;
     };
-  }, [id]);
+  }, [id, attempt]);
+
+  useEffect(() => {
+    if (!userId || resumeSave !== "1" || !property || property.id !== id || property.is_sold || savedIntent.current === id) return;
+    savedIntent.current = id;
+    let active = true;
+    void (async () => {
+      if (!await hasSaveIntent(id) || !active) return;
+      try {
+        if (await ensureSaved()) {
+          await clearSaveIntent();
+          if (active) setSaveNotice("Saved to your shortlist.");
+        }
+      } catch {
+        if (active) setSaveNotice("We couldn’t save this room. Tap the heart to retry.");
+      }
+    })();
+    return () => { active = false; savedIntent.current = null; };
+  }, [userId, resumeSave, id, property, ensureSaved]);
 
   const deleteProperty = async () => {
     try {
@@ -168,7 +198,10 @@ export default function PropertyDetailScreen() {
         "Create a free account to keep a shortlist and come back to it later.",
         [
           { text: "Not now", style: "cancel" },
-          { text: "Sign in", onPress: () => router.push("/sign-in") },
+          { text: "Sign in", onPress: async () => {
+            await rememberSave(id);
+            router.push({ pathname: "/sign-in", params: { returnRoom: id } });
+          } },
         ]
       );
       return;
@@ -185,19 +218,25 @@ export default function PropertyDetailScreen() {
     setActiveIndex(index);
   };
 
+  const goBack = () => router.canGoBack() ? router.back() : router.replace("/(root)/(tabs)/search");
+
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator accessibilityLabel="Loading room details" size="large" color="#173D32" />
       </View>
     );
   }
 
   if (!property) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <Text className="text-gray-500">PG listing not found</Text>
-      </View>
+      <SafeAreaView className="flex-1 justify-center bg-[#FBF9F4] px-6">
+        <Text accessibilityRole="header" className="text-2xl font-bold text-[#173D32]">{loadError ? "Room details couldn’t load" : "This room is no longer listed"}</Text>
+        <Text className="mt-2 text-base text-[#53645A]">{loadError ? "Check your connection and try this room again." : "Explore other PGs, or tell us the area and budget you need."}</Text>
+        {loadError && <TouchableOpacity accessibilityRole="button" onPress={() => { setLoading(true); setLoadError(false); setAttempt(v => v + 1); }} className="mt-4 min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Retry room</Text></TouchableOpacity>}
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(root)/(tabs)/search")} className="min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Browse other PGs</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry(loadError ? "listing" : "housing", id)} className="min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Ask Habirove</Text></TouchableOpacity>
+      </SafeAreaView>
     );
   }
 
@@ -257,12 +296,14 @@ export default function PropertyDetailScreen() {
             />
           </View>
 
+          {!safeImages.length && <View className="h-40 items-center justify-end bg-[#F0EDDF] pb-4"><Text className="text-[#53645A]">Room photos haven’t been added.</Text></View>}
+
           {/* Image count badge */}
-          <View className="absolute bottom-3 right-4 bg-black/50 px-3 py-1 rounded-full">
+          {safeImages.length > 0 && <View className="absolute bottom-3 right-4 bg-black/50 px-3 py-1 rounded-full">
             <Text className="text-white text-xs font-medium">
               {activeIndex + 1}/{safeImages.length}
             </Text>
-          </View>
+          </View>}
 
           {/* Dot indicators */}
           {safeImages.length > 1 && (
@@ -282,18 +323,17 @@ export default function PropertyDetailScreen() {
           <SafeAreaView className="absolute top-0 left-0 right-0">
             <View className="flex-row items-center justify-between px-4 pt-2">
               <TouchableOpacity
-                onPress={() => {
-                  router.back();
-                }}
-                className="w-10 h-10 bg-white rounded-full items-center justify-center"
+                accessibilityRole="button" accessibilityLabel="Back to housing" onPress={goBack}
+                className="w-12 h-12 bg-white rounded-full items-center justify-center"
                 style={{ elevation: 3 }}
               >
                 <Ionicons name="arrow-back" size={20} color="#111827" />
               </TouchableOpacity>
               <TouchableOpacity
+                accessibilityRole="button" accessibilityLabel={isSaved ? "Remove from shortlist" : "Save this room"} accessibilityState={{ selected: isSaved, busy: saveLoading }}
                 onPress={handleToggleSave}
                 disabled={saveLoading}
-                className="w-10 h-10 bg-white rounded-full items-center justify-center"
+                className="w-12 h-12 bg-white rounded-full items-center justify-center"
                 style={{ elevation: 3 }}
               >
                 <Ionicons
@@ -313,9 +353,9 @@ export default function PropertyDetailScreen() {
         >
           {/* Badges */}
           <View className="flex-row gap-2 mb-3 flex-wrap">
-            <View className="bg-blue-50 px-3 py-1 rounded-full">
-              <Text className="text-blue-600 text-xs font-semibold capitalize">
-                {property.room_type.replace(/_/g, " ")}
+            <View className="bg-[#F5F0E6] px-3 py-1 rounded-full">
+              <Text className="text-[#173D32] text-xs font-semibold capitalize">
+                {(property.room_type || "Room").replace(/_/g, " ")}
               </Text>
             </View>
             {property.is_featured && (
@@ -336,9 +376,15 @@ export default function PropertyDetailScreen() {
           <Text className="text-2xl font-bold text-gray-900 mb-1">
             {property.title}
           </Text>
-          <Text className="text-blue-600 text-xl font-bold mb-4">
+          <Text className="text-[#173D32] text-xl font-bold mb-4">
             {typeof property.monthly_rent === "number" ? `${formatPrice(property.monthly_rent)}/month` : "Rent not set"}
           </Text>
+
+          {saveNotice ? <Text accessibilityLiveRegion="polite" className="mb-2 text-sm text-[#173D32]">{saveNotice}</Text> : null}
+          <View className="mb-4 flex-row flex-wrap items-center gap-3">
+            {!property.is_sold && <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("listing", id)} className="min-h-12 justify-center rounded-xl bg-[#173D32] px-4"><Text className="font-semibold text-white">Enquire about this room</Text></TouchableOpacity>}
+            <TouchableOpacity accessibilityRole="button" onPress={() => void Share.share({ message: roomLink(id) }).catch(() => Alert.alert("Couldn’t share the room", "Try again from this screen."))} className="min-h-12 justify-center px-2"><Text className="font-semibold text-[#173D32] underline">Share room</Text></TouchableOpacity>
+          </View>
 
           {/* Specs Row */}
           <View className="flex-row justify-between bg-gray-50 rounded-2xl p-4 mb-5">
@@ -357,12 +403,12 @@ export default function PropertyDetailScreen() {
               label="Area"
               value={typeof property.area_sqft === "number" && property.area_sqft > 0 ? `${property.area_sqft} ft²` : "—"}
             />
-            <SpecItem icon="home-outline" label="Room type" value={property.room_type.replace(/_/g, " ")} />
+            <SpecItem icon="home-outline" label="Room type" value={(property.room_type || "Room").replace(/_/g, " ")} />
           </View>
 
           <View className="flex-row flex-wrap gap-2 mb-5">
             <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-gray-400">Security deposit</Text>
+              <Text className="text-xs text-[#53645A]">Security deposit</Text>
               <Text className="text-sm font-semibold text-gray-800">
                 {typeof property.security_deposit === "number"
                   ? formatPrice(property.security_deposit)
@@ -370,15 +416,15 @@ export default function PropertyDetailScreen() {
               </Text>
             </View>
             <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-gray-400">Preference</Text>
+              <Text className="text-xs text-[#53645A]">Preference</Text>
               <Text className="text-sm font-semibold text-gray-800 capitalize">
                 {property.gender_preference === "any" ? "Any" : property.gender_preference}
               </Text>
             </View>
             <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-gray-400">Food</Text>
+              <Text className="text-xs text-[#53645A]">Meals in rent</Text>
               <Text className="text-sm font-semibold text-gray-800">
-                {property.food_included ? "Included" : "Not included"}
+                {property.food_included === true ? "Included" : property.food_included === false ? "Separate" : "Ask the manager"}
               </Text>
             </View>
           </View>
@@ -397,8 +443,8 @@ export default function PropertyDetailScreen() {
               <Text className="text-base font-bold text-gray-900 mb-2">Amenities</Text>
               <View className="flex-row flex-wrap gap-2">
                 {property.amenities.map((amenity) => (
-                  <View key={amenity} className="bg-blue-50 px-3 py-1.5 rounded-full">
-                    <Text className="text-xs font-medium text-blue-700">{amenity}</Text>
+                  <View key={amenity} className="bg-[#F5F0E6] px-3 py-1.5 rounded-full">
+                    <Text className="text-xs font-medium text-[#173D32]">{amenity}</Text>
                   </View>
                 ))}
               </View>
@@ -418,7 +464,7 @@ export default function PropertyDetailScreen() {
                 setExpanded(!expanded);
               }}
             >
-              <Text className="text-blue-600 text-sm font-medium mb-5">
+              <Text className="text-[#173D32] text-sm font-medium mb-5">
                 {expanded ? "Show less" : "Read more"}
               </Text>
             </TouchableOpacity>
@@ -475,26 +521,11 @@ export default function PropertyDetailScreen() {
             </View>
           )}
 
-          {/* Enquiry only — no booking or payment is processed. */}
-          <View className="mb-5">
-            <Text className="mb-2 text-sm leading-5 text-[#53645A]">
-              Contact Habirove support about this listing. Confirm availability, rent and deposit directly before making any payment.
-            </Text>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={{ disabled: openingContact || !contactConfigured || Boolean(property.is_sold), busy: openingContact }}
-              onPress={() => void handleContact()}
-              disabled={openingContact || !contactConfigured || Boolean(property.is_sold)}
-              className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl px-4 py-4 ${openingContact || !contactConfigured || property.is_sold ? "bg-[#E2DBCD]" : "bg-[#173D32]"}`}
-            >
-              {openingContact ? <ActivityIndicator color="#173D32" /> : <Ionicons name="logo-whatsapp" size={20} color={contactConfigured && !property.is_sold ? "white" : "#53645A"} />}
-              <Text className={`flex-shrink text-center text-base font-semibold ${openingContact || !contactConfigured || property.is_sold ? "text-[#53645A]" : "text-white"}`}>
-                {openingContact ? "Opening WhatsApp…" : property.is_sold ? "Listing unavailable" : !contactConfigured ? "Contact not available yet" : "Enquire on WhatsApp"}
-              </Text>
+          {contactConfigured && !property.is_sold && (
+            <TouchableOpacity accessibilityRole="button" disabled={openingContact} onPress={() => void handleContact()} className="mb-4 min-h-12 justify-center">
+              <Text className="font-semibold text-[#173D32] underline">{openingContact ? "Opening WhatsApp…" : "Message Habirove on WhatsApp"}</Text>
             </TouchableOpacity>
-            {!contactConfigured && !property.is_sold && <Text className="mt-2 text-sm text-[#53645A]">Support contact is not configured yet. Please check back later.</Text>}
-            <Text className="mt-2 text-sm text-[#53645A]">This sends an enquiry only. It does not reserve a room or charge you.</Text>
-          </View>
+          )}
 
           {/* Admin Actions */}
           {isAdmin && (
@@ -550,9 +581,9 @@ function SpecItem({
 }) {
   return (
     <View className="items-center gap-1">
-      <Ionicons name={icon} size={20} color="#2563EB" />
+      <Ionicons name={icon} size={20} color="#173D32" />
       <Text className="text-gray-900 font-bold text-sm">{value}</Text>
-      <Text className="text-gray-400 text-xs">{label}</Text>
+      <Text className="text-[#53645A] text-xs">{label}</Text>
     </View>
   );
 }

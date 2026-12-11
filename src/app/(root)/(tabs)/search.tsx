@@ -1,3 +1,4 @@
+import { openEnquiry } from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import {
   View,
@@ -104,25 +105,21 @@ export default function SearchScreen() {
         : null;
 
   const showChip = (label: string, onRemove: () => void) => (
-    <View
+    <TouchableOpacity
       key={label}
-      className="flex-row items-center gap-1 rounded-full border border-[#E2DBCD] bg-[#F5F0E6] px-3 py-1"
+      accessibilityRole="button"
+      accessibilityLabel={`Remove ${label} filter`}
+      onPress={onRemove}
+      className="min-h-12 flex-row items-center gap-2 rounded-full border border-[#CECBBE] bg-[#F5F0E6] px-3"
     >
-      <Text className="text-xs font-semibold text-[#173d32]">{label}</Text>
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={`Remove ${label} filter`}
-        onPress={onRemove}
-      >
-        <Ionicons name="close" size={12} color="#173d32" />
-      </TouchableOpacity>
-    </View>
+      <Text className="text-sm font-semibold text-[#173d32]">{label}</Text>
+      <Ionicons name="close" size={16} color="#173d32" />
+    </TouchableOpacity>
   );
 
   return (
     <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <View className="px-5 pt-4 pb-3">
-        <Text className="mb-2 text-xs font-bold tracking-widest text-[#65716A]">HABIROVE DISCOVER</Text>
         <Text className="mb-1 text-2xl font-bold text-[#162D26]">Find PGs</Text>
         <Text className="mb-4 text-sm text-[#65716A]">
           Compare rent, deposits, meals and location before you decide.
@@ -143,7 +140,7 @@ export default function SearchScreen() {
             <TextInput
               className="flex-1 py-3 text-gray-800"
               placeholder="Search PGs, localities, colleges..."
-              placeholderTextColor="#65716A"
+              placeholderTextColor="#53645A"
               value={search}
               onChangeText={setSearch}
               autoCapitalize="none"
@@ -153,7 +150,7 @@ export default function SearchScreen() {
             {search.length > 0 && (
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="Clear search"
+                accessibilityLabel="Clear search" className="h-12 w-12 items-center justify-center"
                 onPress={() => setSearch("")}
               >
                 <Ionicons name="close-circle" size={18} color="#65716A" />
@@ -207,7 +204,7 @@ export default function SearchScreen() {
               })}
             {foodIncluded !== null &&
               showChip(
-                foodIncluded ? "Food included" : "Food not included",
+                foodIncluded ? "Meals included in rent" : "Meals separate",
                 () => setFoodIncluded(null)
               )}
             {genderPreference &&
@@ -219,7 +216,7 @@ export default function SearchScreen() {
             <TouchableOpacity
               accessibilityRole="button"
               onPress={resetFacets}
-              className="px-1 py-1"
+              className="min-h-12 justify-center px-2"
             >
               <Text className="text-xs font-semibold text-[#65716A]">Clear filters</Text>
             </TouchableOpacity>
@@ -249,7 +246,7 @@ export default function SearchScreen() {
         }
         ListEmptyComponent={
           !loading ? (
-            <View className="items-center py-20">
+            <View className="items-center py-8">
               {error ? (
                 <>
                   <Ionicons name="cloud-offline-outline" size={44} color="#65716A" />
@@ -266,10 +263,12 @@ export default function SearchScreen() {
                   <Ionicons name="search-outline" size={48} color="#D1D5DB" />
                   <Text className="mt-4 text-base text-[#65716A]">No PGs found</Text>
                   <Text className="mt-1 text-center text-sm text-[#65716A]">
-                    Try another locality or clear a few filters.
+                    {activeFilterCount || search.trim() ? "Try another locality or remove filters to see more rooms." : "Tell us the area and budget you need. The housing team can follow up by email."}
                   </Text>
+                  {(activeFilterCount > 0 || Boolean(search.trim())) && <TouchableOpacity accessibilityRole="button" onPress={() => useFilterStore.getState().resetFilters()} className="mt-2 min-h-12 justify-center px-4"><Text className="font-semibold text-[#173D32] underline">Clear search and filters</Text></TouchableOpacity>}
                 </>
               )}
+              <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("housing")} className="mt-2 min-h-12 justify-center rounded-xl bg-[#173D32] px-4"><Text className="font-semibold text-white">Send a housing enquiry</Text></TouchableOpacity>
             </View>
           ) : (
             <ActivityIndicator size="large" color="#173d32" className="py-20" />
@@ -281,8 +280,8 @@ export default function SearchScreen() {
           ) : error && results.length > 0 ? (
             <View className="items-center py-5">
               <Text className="text-sm text-red-600">{error}</Text>
-              <TouchableOpacity onPress={retry} className="mt-2 px-3 py-2">
-                <Text className="font-semibold text-[#173d32]">Search again</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={() => void loadMore()} className="mt-2 min-h-12 justify-center px-3">
+                <Text className="font-semibold text-[#173d32]">Retry more rooms</Text>
               </TouchableOpacity>
             </View>
           ) : undefined

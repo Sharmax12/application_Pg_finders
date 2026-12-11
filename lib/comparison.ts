@@ -20,16 +20,29 @@ export function parseEstimate(value: string): number | null {
 export function comparisonCosts(property: Property, estimates: Estimates) {
   const rent = isKnownCost(property.monthly_rent) ? property.monthly_rent : null;
   const deposit = isKnownCost(property.security_deposit) ? property.security_deposit : null;
-  const extras = Object.values(estimates).map(parseEstimate);
-  const complete = rent !== null && extras.every((value) => value !== null);
-  const monthly = complete ? rent + extras.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null;
+  const values = Object.values(estimates);
+  const extras = values.map(parseEstimate);
+  const unknown = values.filter(value => value.trim() === "").length;
+  const invalid = values.some((value, i) => value.trim() !== "" && extras[i] === null);
+  const extraPaise = extras.reduce<number>((sum, value) => sum + Math.round((value ?? 0) * 100), 0);
+  const knownMonthly = rent === null || invalid ? null : (Math.round(rent * 100) + extraPaise) / 100;
+  const knownFirstMonth = knownMonthly === null || deposit === null ? null :
+    (Math.round(knownMonthly * 100) + Math.round(deposit * 100)) / 100;
   return {
-    rent, deposit,
-    rentAndDeposit: rent !== null && deposit !== null ? rent + deposit : null,
-    monthly,
-    firstMonth: monthly !== null && deposit !== null ? monthly + deposit : null,
+    rent, deposit, unknown, invalid, knownMonthly, knownFirstMonth,
+    rentAndDeposit: rent !== null && deposit !== null ? (Math.round(rent * 100) + Math.round(deposit * 100)) / 100 : null,
+    monthly: unknown === 0 ? knownMonthly : null,
+    firstMonth: unknown === 0 ? knownFirstMonth : null,
   };
 }
 
 export const money = (value: number | null): string =>
   value === null ? "Not specified" : "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+export function estimateLabel(cost: ReturnType<typeof comparisonCosts>, firstMonth = false) {
+  if (cost.invalid) return "Check amounts";
+  if (cost.rent === null) return "Rent unknown";
+  if (firstMonth && cost.deposit === null) return "Deposit unknown";
+  const amount = money(firstMonth ? cost.knownFirstMonth : cost.knownMonthly);
+  return cost.unknown ? amount + " so far" : amount;
+}

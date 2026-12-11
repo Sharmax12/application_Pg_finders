@@ -1,5 +1,6 @@
 import { useSignIn } from "@clerk/expo";
-import { Link, useRouter } from "expo-router";
+import { afterAuthPath } from "../../../lib/saveIntent";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -15,6 +16,7 @@ type VerificationMethod = "first_factor_email" | "mfa_email" | "mfa_phone";
 export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
   const router = useRouter();
+  const { returnRoom } = useLocalSearchParams<{ returnRoom?: string }>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +32,7 @@ export default function SignInScreen() {
           console.log(session.currentTask);
           return;
         }
-        router.replace(decorateUrl("/") as any);
+        router.replace(decorateUrl(afterAuthPath(returnRoom)) as any);
       },
     });
   };
@@ -299,7 +301,7 @@ export default function SignInScreen() {
 
         <View className="flex-row justify-center">
           <Text className="text-gray-500">Don&apos;t have an account? </Text>
-          <Link href="/sign-up">
+          <Link href={{ pathname: "/sign-up", params: returnRoom ? { returnRoom } : {} }}>
             <Text className="text-[#173d32] font-semibold">Sign Up</Text>
           </Link>
         </View>

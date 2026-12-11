@@ -65,9 +65,8 @@ export function usePropertySearch(filters: PropertySearchFilters) {
     };
 
     const delay = filters.search.trim() ? 300 : 0;
-    const timeout = setTimeout(() => {
-      void fetchFirstPage();
-    }, delay);
+    const timeout = delay ? setTimeout(() => void fetchFirstPage(), delay) : undefined;
+    if (!delay) void fetchFirstPage();
 
     return () => {
       isCurrent = false;

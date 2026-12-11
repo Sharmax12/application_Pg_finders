@@ -175,7 +175,7 @@ describe("HomeScreen", () => {
     enqueueResult({ data: [], error: null });
     const screen = await renderScreen(<HomeScreen />);
     await screen.findByText("No PGs found yet");
-    await completeEvent(fireEvent.press(screen.getByLabelText("Food included")));
+    await completeEvent(fireEvent.press(screen.getByLabelText("Meals included in rent")));
     expect(useFilterStore.getState().foodIncluded).toBe(true);
     expect(useFilterStore.getState().type).toBeNull();
     await completeEvent(fireEvent.press(screen.getByLabelText("Up to ₹10,000")));

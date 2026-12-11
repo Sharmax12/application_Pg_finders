@@ -26,7 +26,7 @@ export default function ListingSummary({ property }: { property: Property }) {
   const deposit = amount(property.security_deposit);
   const location = [property.address, property.city].filter(Boolean).join(", ") || "Location not specified";
   const room = property.room_type ? property.room_type.replace(/_/g, " ") : "Room type not set";
-  const food = property.food_included === true ? "Food included" : property.food_included === false ? "Food not included" : "Food not specified";
+  const food = property.food_included === true ? "Included in rent" : property.food_included === false ? "Separate from rent" : "Ask the manager";
   const photo = property.images?.[0];
   return (
     <View>

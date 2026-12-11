@@ -14,7 +14,7 @@ beforeEach(() => useCompareStore.getState().clear());
 
 test("does not treat missing extra costs as zero", () => {
   expect(comparisonCosts(property("a"), emptyEstimates())).toEqual({
-    rent: 8000, deposit: 5000, rentAndDeposit: 13000, monthly: null, firstMonth: null,
+    rent: 8000, deposit: 5000, knownMonthly: 8000, knownFirstMonth: 13000, unknown: 4, invalid: false, rentAndDeposit: 13000, monthly: null, firstMonth: null,
   });
 });
 
@@ -45,4 +45,10 @@ test("allows three distinct available listings and removes selections", () => {
   expect(useCompareStore.getState().entries[0].estimates.food).toBe("200");
   store.clear();
   expect(useCompareStore.getState().entries).toEqual([]);
+});
+
+test("distinguishes an invalid extra from an unknown extra and adds in paise", () => {
+  const room = property("p", { monthly_rent: 8000.10, security_deposit: 8000 });
+  expect(comparisonCosts(room, { ...emptyEstimates(), food: "0.20" })).toMatchObject({ knownMonthly: 8000.30, knownFirstMonth: 16000.30, unknown: 3, monthly: null });
+  expect(comparisonCosts(room, { ...emptyEstimates(), food: "-1" })).toMatchObject({ invalid: true, knownMonthly: null, monthly: null });
 });

@@ -1,3 +1,4 @@
+import { rememberSave } from "../lib/saveIntent";
 import CompareToggle from "./CompareToggle";
 import ListingSummary from "./ListingSummary";
 import { useSavedProperty } from "../hooks/useSavedProperty";
@@ -34,7 +35,10 @@ export default function PropertyCard({
         "Create a free account to keep your shortlist.",
         [
           { text: "Not now", style: "cancel" },
-          { text: "Sign in", onPress: () => router.push("/sign-in") },
+          { text: "Sign in", onPress: async () => {
+            await rememberSave(property.id);
+            router.push({ pathname: "/sign-in", params: { returnRoom: property.id } });
+          } },
         ]
       );
       return;

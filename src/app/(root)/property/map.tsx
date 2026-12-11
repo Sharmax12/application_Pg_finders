@@ -36,8 +36,9 @@ export default function MapScreen() {
       {/* Header */}
       <View className="flex-row items-center justify-between px-4 py-3 border-b border-gray-100">
         <TouchableOpacity
-          onPress={() => router.back()}
-          className="w-9 h-9 items-center justify-center rounded-full bg-gray-100"
+          accessibilityRole="button" accessibilityLabel="Back to room"
+          onPress={() => router.canGoBack() ? router.back() : router.replace("/(root)/(tabs)/search")}
+          className="w-12 h-12 items-center justify-center rounded-full bg-gray-100"
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </TouchableOpacity>
@@ -49,12 +50,13 @@ export default function MapScreen() {
           >
             {title}
           </Text>
-          <Text className="text-gray-400 text-xs" numberOfLines={1}>
+          <Text className="text-[#53645A] text-xs" numberOfLines={1}>
             {address}
           </Text>
         </View>
 
         <TouchableOpacity
+          accessibilityRole="button" accessibilityLabel="Open directions in Google Maps"
           disabled={!hasCoordinates}
           onPress={() => {
             if (!hasCoordinates) return;
@@ -65,10 +67,10 @@ export default function MapScreen() {
               Alert.alert("Unable to open Google Maps", "Please try again.");
             });
           }}
-          className="flex-row items-center gap-1 bg-blue-50 px-3 py-2 rounded-full"
+          className="min-h-12 flex-row items-center gap-1 bg-[#F5F0E6] px-3 py-2 rounded-full"
         >
-          <Ionicons name="navigate-outline" size={14} color="#2563EB" />
-          <Text className="text-blue-600 text-xs font-semibold">
+          <Ionicons name="navigate-outline" size={14} color="#173D32" />
+          <Text className="text-[#173D32] text-xs font-semibold">
             Google Maps
           </Text>
         </TouchableOpacity>

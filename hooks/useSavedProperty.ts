@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/expo";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSuperbase } from "./useSuperbase";
 
 function isJwtVerificationError(error: unknown): boolean {
@@ -15,6 +15,8 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
   const { userId } = useAuth();
   const authSupabase = useSuperbase();
 
+  const generation = useRef(0);
+  const writing = useRef(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [savedLookup, setSavedLookup] = useState<{
     key: string;
@@ -29,6 +31,7 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
 
   useEffect(() => {
     let isCurrent = true;
+    const readGeneration = generation.current;
 
     if (!userId || !propertyId) {
       return undefined;
@@ -45,7 +48,7 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
 
         if (error) throw error;
 
-        if (isCurrent) {
+        if (isCurrent && generation.current === readGeneration) {
           setSavedLookup({
             key: lookupKey,
             isSaved: Boolean(data),
@@ -62,7 +65,7 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
         } else {
           console.error("Failed to check saved property:", error);
         }
-        if (isCurrent) {
+        if (isCurrent && generation.current === readGeneration) {
           setSavedLookup((current) => ({
             key: lookupKey,
             isSaved:
@@ -82,6 +85,27 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
     };
   }, [authSupabase, lookupKey, propertyId, userId]);
 
+  const ensureSaved = useCallback(async () => {
+    if (!userId || !propertyId || writing.current) return false;
+    generation.current += 1;
+    writing.current = true;
+    setSaveLoading(true);
+    try {
+      const { data, error } = await authSupabase.from("saved_properties").select("id")
+        .eq("user_clerk_id", userId).eq("property_id", propertyId).limit(1).maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        const result = await authSupabase.from("saved_properties").insert({ user_clerk_id: userId, property_id: propertyId });
+        if (result.error && result.error.code !== "23505") throw result.error;
+      }
+      setSavedLookup({ key: lookupKey, isSaved: true, error: null });
+      return true;
+    } finally {
+      writing.current = false;
+      setSaveLoading(false);
+    }
+  }, [authSupabase, lookupKey, propertyId, userId]);
+
   const toggleSave = async () => {
     if (!userId) {
       throw new Error("Sign in to save properties.");
@@ -89,28 +113,16 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
     if (!propertyId) {
       throw new Error("A property ID is required to save a property.");
     }
-    if (saveLoading) return;
-
+    if (writing.current) return;
+    if (!isSaved) { await ensureSaved(); return; }
+    generation.current += 1;
+    writing.current = true;
     setSaveLoading(true);
     try {
-      if (isSaved) {
-        const { error } = await authSupabase
-          .from("saved_properties")
-          .delete()
-          .eq("user_clerk_id", userId)
-          .eq("property_id", propertyId);
-
-        if (error) throw error;
-
-        onUnsave?.();
-      } else {
-        const { error } = await authSupabase
-          .from("saved_properties")
-          .insert({ user_clerk_id: userId, property_id: propertyId });
-
-        if (error) throw error;
-
-      }
+      const { error } = await authSupabase.from("saved_properties").delete()
+        .eq("user_clerk_id", userId).eq("property_id", propertyId);
+      if (error) throw error;
+      onUnsave?.();
 
       setSavedLookup({ key: lookupKey, isSaved: !isSaved, error: null });
     } catch (error) {
@@ -121,9 +133,10 @@ export function useSavedProperty(propertyId: string, onUnsave?: () => void) {
       }));
       throw error;
     } finally {
+      writing.current = false;
       setSaveLoading(false);
     }
   };
 
-  return { isSaved, saveLoading, savedLookupError, toggleSave };
+  return { isSaved, saveLoading, savedLookupError, toggleSave, ensureSaved };
 }
