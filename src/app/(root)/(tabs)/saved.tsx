@@ -1,6 +1,7 @@
+import {hidden,useHidden} from "../../../../store/hiddenListings";
 import CompareTray from "../../../../components/CompareTray";
 import { useAuth } from "@clerk/expo";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -16,6 +17,7 @@ import { useSuperbase } from "../../../../hooks/useSuperbase";
 import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
 
 export default function Saved() {
+  const exclusions = useHidden(state=>state.keys);
   const { userId } = useAuth();
   const router = useRouter();
   const authSupabase = useSuperbase();
@@ -106,7 +108,7 @@ export default function Saved() {
   return (
     <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <FlatList
-        data={properties}
+        data={properties.filter(row=>!hidden(row,exclusions))}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 20, paddingBottom: 100, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}

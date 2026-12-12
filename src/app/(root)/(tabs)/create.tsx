@@ -1,5 +1,6 @@
+import {isDelhiCity} from "../../../../lib/delhi";
 import { useSuperbase } from "../../../../hooks/useSuperbase";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
@@ -91,11 +92,11 @@ function Toggle({
       accessibilityState={{ checked: value }}
       accessibilityLabel={label}
       className={`flex-row items-center justify-between p-4 rounded-2xl border ${
-        value ? "bg-blue-50 border-blue-200" : "bg-white border-gray-200"
+        value ? "bg-[#E7EEE7] border-[#A6BAAD]" : "bg-white border-gray-200"
       }`}
     >
       <View className="flex-1 mr-3">
-        <Text className={`font-semibold ${value ? "text-blue-700" : "text-gray-700"}`}>
+        <Text className={`font-semibold ${value ? "text-[#173D32]" : "text-gray-700"}`}>
           {label}
         </Text>
         {description && (
@@ -104,7 +105,7 @@ function Toggle({
       </View>
       <View
         className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
-          value ? "bg-blue-600 border-blue-600" : "border-gray-300"
+          value ? "bg-[#173D32] border-[#173D32]" : "border-gray-300"
         }`}
       >
         {value && <Ionicons name="checkmark" size={14} color="white" />}
@@ -128,6 +129,8 @@ interface FormState {
   areaSqft: string;
   address: string;
   city: string;
+  publisherKey: string;
+  editorial: boolean;
   latitude: string;
   longitude: string;
   isFeatured: boolean;
@@ -149,7 +152,9 @@ const INITIAL_FORM: FormState = {
   bathrooms: 1,
   areaSqft: "",
   address: "",
-  city: "",
+  city: "Delhi",
+  publisherKey: "",
+  editorial: false,
   latitude: "",
   longitude: "",
   isFeatured: false,
@@ -192,15 +197,6 @@ export default function CreatePropertyScreen() {
     const remainingSlots = Math.max(0, 6 - form.images.length);
     if (remainingSlots === 0) {
       Alert.alert("Photo limit reached", "Choose up to six photos per listing.");
-      return;
-    }
-
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(
-        "Permission Required",
-        "Please allow access to your photo library."
-      );
       return;
     }
 
@@ -334,18 +330,20 @@ export default function CreatePropertyScreen() {
 
     if (!form.address.trim())
       return Alert.alert("Validation", "Address is required.");
-    if (!form.city.trim())
-      return Alert.alert("Validation", "City is required.");
+    if (!form.editorial && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(form.publisherKey.trim()))
+      return Alert.alert("Check publisher code", "Use the same assigned public UUID for every listing from this publisher.");
+    if (!isDelhiCity(form.city))
+      return Alert.alert("Check the city", "Use Delhi or New Delhi for this launch. Put the neighbourhood in the address.");
     if (form.images.length === 0)
       return Alert.alert("Validation", "Please upload at least one image.");
     if (form.images.length > 6)
       return Alert.alert("Validation", "A listing can have no more than six photos.");
 
-    const depositNum = form.securityDeposit.trim() ? Number(form.securityDeposit) : 0;
+    const depositNum = form.securityDeposit.trim() ? Number(form.securityDeposit) : null;
     if (
-      !Number.isFinite(depositNum) ||
+      depositNum !== null && (!Number.isFinite(depositNum) ||
       depositNum < 0 ||
-      depositNum > MAX_PRICE
+      depositNum > MAX_PRICE)
     ) {
       return Alert.alert("Validation", "Security deposit must be a valid non-negative amount.");
     }
@@ -395,6 +393,7 @@ export default function CreatePropertyScreen() {
         area_sqft: areaNum,
         address: form.address.trim(),
         city: form.city.trim(),
+        publisher_key: form.editorial ? null : form.publisherKey.trim(),
         latitude: latitudeNum,
         longitude: longitudeNum,
         images: form.images,
@@ -426,7 +425,7 @@ export default function CreatePropertyScreen() {
   if (!isAdminLoaded) {
     return (
       <SafeAreaView className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#173D32" />
       </SafeAreaView>
     );
   }
@@ -437,11 +436,11 @@ export default function CreatePropertyScreen() {
         <Ionicons name="shield-checkmark-outline" size={42} color="#6B7280" />
         <Text className="mt-4 text-lg font-bold text-gray-900">Administrator access required</Text>
         <Text className="mt-2 text-center text-sm text-gray-500">
-          Listing creation is restricted to authorized PGFinders administrators.
+          Listing creation is restricted to authorised Habirove administrators.
         </Text>
         <TouchableOpacity
           onPress={() => router.replace("/(root)/(tabs)")}
-          className="mt-6 rounded-xl bg-blue-600 px-5 py-3"
+          className="mt-6 rounded-xl bg-[#173D32] px-5 py-3"
         >
           <Text className="font-semibold text-white">Back to home</Text>
         </TouchableOpacity>
@@ -483,7 +482,7 @@ export default function CreatePropertyScreen() {
                     resizeMode="cover"
                   />
                   {index === 0 && (
-                    <View className="absolute top-1 left-1 bg-blue-600 px-1.5 py-0.5 rounded-full">
+                    <View className="absolute top-1 left-1 bg-[#173D32] px-1.5 py-0.5 rounded-full">
                       <Text className="text-white text-[9px] font-bold">
                         COVER
                       </Text>
@@ -505,7 +504,7 @@ export default function CreatePropertyScreen() {
                   className="w-24 h-24 rounded-2xl bg-white border-2 border-dashed border-gray-300 items-center justify-center"
                 >
                   {uploadingImages ? (
-                    <ActivityIndicator size="small" color="#2563EB" />
+                    <ActivityIndicator size="small" color="#173D32" />
                   ) : (
                     <>
                       <Ionicons
@@ -566,7 +565,7 @@ export default function CreatePropertyScreen() {
             <Text className={labelClass}>Security deposit (₹)</Text>
             <TextInput
               className={inputClass}
-              placeholder="e.g. 10000 (optional)"
+              placeholder="Blank if unknown, 0 if waived"
               placeholderTextColor="#9CA3AF"
               value={form.securityDeposit}
               onChangeText={(v) => updateForm({ securityDeposit: v })}
@@ -584,7 +583,7 @@ export default function CreatePropertyScreen() {
                   onPress={() => updateForm({ type: t })}
                   className={`px-4 py-2 rounded-full border ${
                     form.type === t
-                      ? "bg-blue-600 border-blue-600"
+                      ? "bg-[#173D32] border-[#173D32]"
                       : "bg-white border-gray-200"
                   }`}
                 >
@@ -609,7 +608,7 @@ export default function CreatePropertyScreen() {
                   onPress={() => updateForm({ genderPreference: preference })}
                   className={`px-4 py-2 rounded-full border ${
                     form.genderPreference === preference
-                      ? "bg-blue-600 border-blue-600"
+                      ? "bg-[#173D32] border-[#173D32]"
                       : "bg-white border-gray-200"
                   }`}
                 >
@@ -698,13 +697,24 @@ export default function CreatePropertyScreen() {
             <Text className={labelClass}>City</Text>
             <TextInput
               className={inputClass}
-              placeholder="e.g. Mumbai"
+              placeholder="Delhi or New Delhi"
               placeholderTextColor="#9CA3AF"
               value={form.city}
               onChangeText={(v) => updateForm({ city: v })}
             />
           </View>
 
+          <View className={sectionClass}>
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{checked:form.editorial}}
+              className="min-h-12 justify-center" onPress={()=>updateForm({editorial:!form.editorial})}>
+              <Text className="text-base font-semibold text-[#173D32]">{form.editorial?"✓ ":"○ "}Habirove editorial listing</Text>
+            </TouchableOpacity>
+            {form.editorial?<Text>Only choose this for content produced by Habirove. Owner listings require a publisher code.</Text>:<>
+            <Text className={labelClass}>Public publisher code</Text>
+            <TextInput accessibilityLabel="Public publisher code" className={inputClass} value={form.publisherKey}
+              onChangeText={publisherKey=>updateForm({publisherKey})} autoCapitalize="none" placeholder="Assigned UUID for owner listings"/>
+            <Text className="mt-2 text-sm text-[#46564D]">Reuse the same random code for the same owner. Never paste an account ID.</Text></>}
+          </View>
           {/* Coordinates */}
           <View className={sectionClass}>
             <View className="flex-row items-center justify-between mb-1.5">
@@ -712,14 +722,14 @@ export default function CreatePropertyScreen() {
               <TouchableOpacity
                 onPress={handleDetectLocation}
                 disabled={detectingLocation}
-                className="flex-row items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-full"
+                className="flex-row items-center gap-1 bg-[#E7EEE7] px-3 py-1.5 rounded-full"
               >
                 {detectingLocation ? (
-                  <ActivityIndicator size="small" color="#2563EB" />
+                  <ActivityIndicator size="small" color="#173D32" />
                 ) : (
-                  <Ionicons name="locate-outline" size={13} color="#2563EB" />
+                  <Ionicons name="locate-outline" size={13} color="#173D32" />
                 )}
-                <Text className="text-blue-600 text-xs font-semibold">
+                <Text className="text-[#173D32] text-xs font-semibold">
                   {detectingLocation ? "Detecting..." : "Use current location"}
                 </Text>
               </TouchableOpacity>
@@ -764,9 +774,9 @@ export default function CreatePropertyScreen() {
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={submitting || uploadingImages}
-            className="bg-blue-600 rounded-2xl py-4 items-center"
+            className="bg-[#173D32] rounded-2xl py-4 items-center"
             style={{
-              shadowColor: "#2563EB",
+              shadowColor: "#173D32",
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,
               shadowRadius: 8,

@@ -4,7 +4,7 @@ import ListingSummary from "./ListingSummary";
 import { useSavedProperty } from "../hooks/useSavedProperty";
 import { useAuth } from "@clerk/expo";
 import type { Property } from "../types/types";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import {
   Alert,

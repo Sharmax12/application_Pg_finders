@@ -78,3 +78,11 @@ test("a shared link cannot create a save action, and return routes stay inside t
   expect(afterAuthPath("//other.example")).toBe("/");
   expect(afterAuthPath("room-7")).toBe("/property/room-7?resumeSave=1");
 });
+
+test("dinner interest keeps the public room reference and does not create a plan", async () => {
+  mockRead.mockResolvedValueOnce({ data: { ...room, food_included: true } });
+  const screen = await render(<PropertyDetailScreen />);
+  await fireEvent.press(await screen.findByText("Request tiffin updates for this PG"));
+  expect(mockBrowser).toHaveBeenCalledWith("https://www.habirove.com/enquire/?kind=tiffin&listing=room-7", expect.anything());
+  expect(screen.getByText(/Check which nights/)).toBeTruthy();
+});

@@ -11,7 +11,7 @@ export function roomLink(id: string) {
 
 export async function openEnquiry(kind: "housing" | "listing" | "tiffin", listing?: string) {
   const params = new URLSearchParams({ kind });
-  if (kind === "listing" && isRoomId(listing)) params.set("listing", listing);
+  if ((kind === "listing" || kind === "tiffin") && isRoomId(listing)) params.set("listing", listing);
   try {
     await openBrowserAsync(site + "/enquire/?" + params.toString(), { toolbarColor: "#173D32" });
   } catch {

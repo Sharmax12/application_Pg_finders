@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform } from "react-native";
@@ -11,7 +11,8 @@ function AndroidTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: "#fff" },
+        tabBarStyle: { backgroundColor: "#FFFDF8" },
+        tabBarActiveTintColor: "#173D32", tabBarInactiveTintColor: "#596960",
       }}
     >
       <Tabs.Screen
@@ -32,17 +33,11 @@ function AndroidTabs() {
           ),
         }}
       />
-      {isAdmin && (
-        <Tabs.Screen
-          name="create"
-          options={{
-            title: "Create Property",
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="add-circle" color={color} size={24} />
-            ),
-          }}
-        />
-      )}
+      <Tabs.Screen name="create" options={{
+        href: isAdmin ? "/create" : null,
+        title:"List PG",
+        tabBarIcon:({color})=><Ionicons name="add-circle" color={color} size={24} />
+      }}/>
       <Tabs.Screen
         name="saved"
         options={{
@@ -69,7 +64,7 @@ function IosTabBar() {
   const isAdmin = useUserStore((state) => state.isAdmin);
 
   return (
-    <NativeTabs>
+    <NativeTabs tintColor="#173D32">
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
@@ -80,7 +75,7 @@ function IosTabBar() {
       </NativeTabs.Trigger>
       {isAdmin && (
         <NativeTabs.Trigger name="create">
-          <NativeTabs.Trigger.Label>Create Property</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>List PG</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add" />
         </NativeTabs.Trigger>
       )}

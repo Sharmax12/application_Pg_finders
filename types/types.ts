@@ -1,5 +1,5 @@
 export const PROPERTY_COLUMNS =
-  "id,title,description,room_type,monthly_rent,security_deposit,gender_preference,food_included,amenities,available_from,bedrooms,bathrooms,area_sqft,address,city,latitude,longitude,images,is_featured,is_sold,created_at";
+  "id,publisher_key,title,description,room_type,monthly_rent,security_deposit,gender_preference,food_included,amenities,available_from,bedrooms,bathrooms,area_sqft,address,city,latitude,longitude,images,is_featured,is_sold,created_at";
 
 export type PgRoomType =
   | "single_room"
@@ -9,6 +9,7 @@ export type PgRoomType =
 
 export interface Property {
   id: string;
+  publisher_key?: string | null;
   title: string;
   description: string;
   // Legacy sale-schema columns remain in the database during migration.

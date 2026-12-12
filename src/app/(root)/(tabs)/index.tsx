@@ -1,3 +1,6 @@
+import {hidden,useHidden} from "../../../../store/hiddenListings";
+import DelhiPicker from "../../../../components/DelhiPicker";
+import {cityFilter} from "../../../../lib/delhi";
 import { openEnquiry } from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import FeaturedCard from "../../../../components/FeatureCard";
@@ -6,7 +9,7 @@ import { useFilterStore } from "../../../../store/filterStore";
 import { supabase } from "../../../../lib/superbase";
 import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
 import { useUser } from "@clerk/expo";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -32,6 +35,7 @@ async function firstHomePage(query: unknown): Promise<HomeQueryResult> {
 }
 
 export default function HomeScreen() {
+  const exclusions = useHidden(state=>state.keys);
   const { user } = useUser();
   const router = useRouter();
 
@@ -55,6 +59,7 @@ export default function HomeScreen() {
               .select(PROPERTY_COLUMNS)
               .eq("is_featured", true)
               .eq("is_sold", false)
+              .or(cityFilter)
               .not("monthly_rent", "is", null)
               .order("created_at", { ascending: false });
           const recommendedQuery = supabase
@@ -62,6 +67,7 @@ export default function HomeScreen() {
               .select(PROPERTY_COLUMNS)
               .eq("is_featured", false)
               .eq("is_sold", false)
+              .or(cityFilter)
               .not("monthly_rent", "is", null)
               .order("created_at", { ascending: false });
           const [featuredResult, recommendedResult] = await Promise.all([
@@ -116,7 +122,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <FlatList
-        data={recommended}
+        data={recommended.filter(row=>!hidden(row,exclusions))}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
@@ -125,13 +131,13 @@ export default function HomeScreen() {
             {/* Header */}
             <View className="flex-row items-center justify-between px-5 pt-4 pb-5">
               <View className="flex-row items-center gap-2">
-                <Image source={require("../../../../assets/images/habirove-icon.png")} className="h-10 w-10 rounded-xl" accessibilityLabel="Habirove logo" />
+                <Image source={require("../../../../assets/images/habirove-icon.png")} style={{ width: 40, height: 40, borderRadius: 12 }} accessibilityLabel="Habirove logo" />
                 <Text className="text-xl font-extrabold text-[#173d32]">Habirove</Text>
               </View>
               {user ? (
-                <View className="items-end">
+                <View className="min-w-0 flex-1 items-end">
                   <Text className="text-[#65716A] text-xs">Signed in as</Text>
-                  <Text className="text-[#162D26] text-base font-bold">
+                  <Text className="text-[#162D26] text-base font-bold" numberOfLines={1}>
                     {user.firstName ?? "Welcome"}
                   </Text>
                 </View>
@@ -147,7 +153,7 @@ export default function HomeScreen() {
             </View>
 
             <View className="mx-5 mb-4 border-t border-[#CECBBE] pt-4">
-              <Text accessibilityRole="header" className="text-3xl font-bold text-[#173D32]">Find a PG near campus.</Text>
+              <Text accessibilityRole="header" className="text-3xl font-bold text-[#173D32]">Find a PG in Delhi</Text>
               <Text className="mt-2 text-base leading-6 text-[#53645A]">Check rent, deposit and meals before you arrange a visit.</Text>
             </View>
 
@@ -207,8 +213,18 @@ export default function HomeScreen() {
               </View>
             </View>
 
+            <View className="mx-5">
+              <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/budget")} className="mb-3 min-h-12 justify-center">
+                <Text className="text-base font-bold text-[#173D32] underline">Compare two rent quotes</Text>
+              </TouchableOpacity>
+              <DelhiPicker onChoose={area=>{
+                const store=useFilterStore.getState();
+                store.resetFilters();store.setSearch(area);router.push("/(root)/(tabs)/search");
+              }}/>
+            </View>
+
             {/* Featured Section */}
-            {(loading || error || featured.length > 0) && <View className="mb-6">
+            {(loading || error || featured.some(row=>!hidden(row,exclusions))) && <View className="mb-6">
               <Text className="text-[#162D26] text-lg font-bold px-5 mb-4">
                 Featured PGs
               </Text>
@@ -233,7 +249,7 @@ export default function HomeScreen() {
                 </View>
               ) : (
                 <FlatList
-                  data={featured}
+                  data={featured.filter(row=>!hidden(row,exclusions))}
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => <FeaturedCard property={item} />}
                   horizontal
@@ -249,8 +265,8 @@ export default function HomeScreen() {
             </View>}
 
             {/* Recommended Header */}
-            <View className="mx-5 mb-4 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-[#162D26]">More places to explore</Text>
+            <View className="mx-5 mb-4 flex-row flex-wrap items-center justify-between">
+              <Text className="text-lg font-bold text-[#162D26]">Delhi listings</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => openPreset("all")}>
                 <Text className="font-semibold text-[#173d32]">Browse all</Text>
               </TouchableOpacity>
@@ -262,9 +278,9 @@ export default function HomeScreen() {
             <PropertyCard property={item} />
           </View>
         )}
-        ListFooterComponent={<TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("tiffin")} className="mx-5 mt-4 min-h-12 justify-center border-t border-[#CECBBE] py-3"><Text className="text-sm text-[#53645A]">Future dinner service</Text><Text className="font-semibold text-[#173D32] underline">Request tiffin for my building</Text></TouchableOpacity>}
+        ListFooterComponent={<TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("tiffin")} className="mx-5 mt-4 min-h-12 justify-center border-t border-[#CECBBE] py-3"><Text className="text-sm text-[#53645A]">Future dinner service</Text><Text className="font-semibold text-[#173D32] underline">Request tiffin updates</Text></TouchableOpacity>}
         ListEmptyComponent={
-          !loading && !error
+          !loading && !error && !featured.some(row=>!hidden(row,exclusions))
             ? () => (
                 <View className="items-center py-10">
                   <Text className="text-[#65716A]">No PGs found yet</Text>

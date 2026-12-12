@@ -1,3 +1,5 @@
+import ListingActions from "../../../../components/ListingActions";
+import {hidden,useHidden} from "../../../../store/hiddenListings";
 import { openEnquiry, roomLink } from "../../../../lib/housingLinks";
 import { rememberSave, hasSaveIntent, clearSaveIntent } from "../../../../lib/saveIntent";
 import { useSavedProperty } from "../../../../hooks/useSavedProperty";
@@ -8,7 +10,7 @@ import { formatPrice } from "../../../../lib/utils";
 import { supabase } from "../../../../lib/superbase";
 import { useUserStore } from "../../../../store/userStore";
 import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -37,6 +39,7 @@ export default function PropertyDetailScreen() {
 }
 
 function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string }) {
+  const exclusions = useHidden(state=>state.keys);
   const { userId } = useAuth();
   const router = useRouter();
   const isAdmin = useUserStore((state) => state.isAdmin);
@@ -95,7 +98,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
   }, [id, attempt]);
 
   useEffect(() => {
-    if (!userId || resumeSave !== "1" || !property || property.id !== id || property.is_sold || savedIntent.current === id) return;
+    if ((property&&hidden(property,exclusions)) || !userId || resumeSave !== "1" || !property || property.id !== id || property.is_sold || savedIntent.current === id) return;
     savedIntent.current = id;
     let active = true;
     void (async () => {
@@ -110,7 +113,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
       }
     })();
     return () => { active = false; savedIntent.current = null; };
-  }, [userId, resumeSave, id, property, ensureSaved]);
+  }, [userId, resumeSave, id, property, ensureSaved, exclusions]);
 
   const deleteProperty = async () => {
     try {
@@ -228,6 +231,13 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
     );
   }
 
+  if (property && hidden(property,exclusions)) return (
+    <SafeAreaView className="flex-1 justify-center bg-[#FBF9F4] px-6">
+      <Text accessibilityRole="header" className="text-2xl font-bold text-[#173D32]">This room is hidden</Text>
+      <Text className="mt-2 text-base text-[#46564D]">You can restore hidden rooms and publishers in Profile.</Text>
+      <TouchableOpacity accessibilityRole="button" className="min-h-12 justify-center" onPress={goBack}><Text className="font-semibold text-[#173D32] underline">Back to housing</Text></TouchableOpacity>
+    </SafeAreaView>
+  );
   if (!property) {
     return (
       <SafeAreaView className="flex-1 justify-center bg-[#FBF9F4] px-6">
@@ -429,6 +439,24 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
             </View>
           </View>
 
+          {!property.is_sold && (
+            <View className="mb-5 border-y border-[#CDCFC5] py-4">
+              <Text accessibilityRole="header" className="text-base font-bold text-[#173D32]">What about dinner?</Text>
+              <Text className="mt-1 text-sm leading-5 text-[#46564D]">
+                {property.food_included === true
+                  ? "Check which nights are covered and whether declining a meal changes the rent."
+                  : property.food_included === false
+                    ? "Budget separately for food. Include breakfast, lunch and weekends too."
+                    : "Ask the manager which meals are included before estimating food costs."}
+              </Text>
+              <TouchableOpacity accessibilityRole="link" accessibilityHint="Opens a building interest form with the room reference. No subscription."
+                onPress={() => void openEnquiry("tiffin", id)} className="min-h-12 justify-center">
+                <Text className="font-semibold text-[#173D32] underline">Request tiffin updates for this PG</Text>
+              </TouchableOpacity>
+              <Text className="text-sm leading-5 text-[#46564D]">Future service only. We’ll include the room reference in the form.</Text>
+            </View>
+          )}
+
           {property.available_from && (
             <View className="flex-row items-center gap-2 mb-5">
               <Ionicons name="calendar-outline" size={16} color="#6B7280" />
@@ -482,6 +510,8 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
               {property.address}, {property.city}
             </Text>
           </View>
+
+          {!property.is_sold&&<ListingActions property={property}/>}
 
           {/* Map Preview */}
           {hasCoordinates && mapUrl ? (

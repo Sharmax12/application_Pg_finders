@@ -1,3 +1,4 @@
+import { cityFilter, queryFor } from "./delhi";
 import { supabase } from "./superbase";
 import { PROPERTY_COLUMNS, type Property } from "../types/types";
 import type { PropertySort, PropertyType } from "../store/filterStore";
@@ -30,10 +31,6 @@ type QueryResult = {
   error: unknown;
 };
 
-function escapePostgrestValue(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-}
-
 export async function searchPropertyPage(
   filters: PropertySearchFilters,
   page: number
@@ -44,13 +41,10 @@ export async function searchPropertyPage(
     .eq("is_sold", false)
     .not("monthly_rent", "is", null);
 
-  const searchTerm = filters.search.trim();
-  if (searchTerm) {
-    const escapedSearch = escapePostgrestValue(searchTerm);
-    query = query.or(
-      `title.ilike."%${escapedSearch}%",city.ilike."%${escapedSearch}%",address.ilike."%${escapedSearch}%",description.ilike."%${escapedSearch}%"`
-    );
-  }
+  const expression = queryFor(filters.search);
+  if (expression) query = query.or(expression);
+  // Separate PostgREST OR groups are ANDed. Keep the Delhi city scope with every facet.
+  query = query.or(cityFilter);
 
   if (filters.type) query = query.eq("room_type", filters.type);
 
