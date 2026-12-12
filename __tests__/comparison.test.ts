@@ -1,4 +1,4 @@
-import { comparisonCosts, emptyEstimates, parseEstimate } from "../lib/comparison";
+import { quoteDecision, comparisonCosts, emptyEstimates, parseEstimate } from "../lib/comparison";
 import { useCompareStore } from "../store/compareStore";
 import type { Property } from "../types/types";
 
@@ -51,4 +51,14 @@ test("distinguishes an invalid extra from an unknown extra and adds in paise", (
   const room = property("p", { monthly_rent: 8000.10, security_deposit: 8000 });
   expect(comparisonCosts(room, { ...emptyEstimates(), food: "0.20" })).toMatchObject({ knownMonthly: 8000.30, knownFirstMonth: 16000.30, unknown: 3, monthly: null });
   expect(comparisonCosts(room, { ...emptyEstimates(), food: "-1" })).toMatchObject({ invalid: true, knownMonthly: null, monthly: null });
+});
+
+test("a lower monthly total can require more in month one", () => {
+  const a = { title: "Single", costs: comparisonCosts(property("a", { monthly_rent: 8000, security_deposit: 8000 }), {food:"0", electricity:"600", laundry:"0", other:"0"}) };
+  const b = { title: "Shared", costs: comparisonCosts(property("b", { monthly_rent: 6500, security_deposit: 6500 }), {food:"2400", electricity:"0", laundry:"0", other:"0"}) };
+  expect(quoteDecision([a, b])).toBe("Single costs ₹300 less per month. Shared costs ₹1,200 less in the first month including deposit.");
+  expect(quoteDecision([a, { ...b, costs: { ...b.costs, firstMonth: null } }])).toContain("Check both deposits");
+  expect(quoteDecision([a, { ...b, costs: { ...b.costs, monthly: null } }])).toBe("");
+  expect(quoteDecision([a, a])).toContain("same per month");
+  expect(quoteDecision([a, b, a])).toBe("");
 });

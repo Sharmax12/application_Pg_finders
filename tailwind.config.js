@@ -8,14 +8,9 @@ module.exports = {
     theme: {
     extend: {
       colors: {
-        primary: "#0E4D92",
-        accent: "#F59E0B",
-        card: "#1A1A2E",
-      },
-      fontFamily: {
-        sans: ["Rubik_400Regular"],
-        medium: ["Rubik_500Medium"],
-        bold: ["Rubik_700Bold"],
+        primary: "#173D32",
+        accent: "#80591E",
+        card: "#FFFDF8",
       },
     },
   },

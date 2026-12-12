@@ -2,8 +2,8 @@ import { jest as jestGlobals } from "@jest/globals";
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
-jestGlobals.mock("@expo/vector-icons", () => ({
-  Ionicons: () => null,
+jestGlobals.mock("@expo/vector-icons/Ionicons", () => ({
+  __esModule: true, default: () => null,
 }));
 
 jestGlobals.mock("react-native/Libraries/Modal/Modal", () => {

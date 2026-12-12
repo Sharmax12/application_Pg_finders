@@ -12,7 +12,9 @@ const sections: LegalSection[] = [
     paragraphs: [
       "Account information: when you create or use an account, our authentication provider, Clerk, processes account details such as your name, email address, profile image, and account identifier.",
       "Saved places: when you save a property, the app stores the property identifier and your account identifier in our database provider, Supabase, so your saved list can be retrieved for your account.",
-      "Information you choose to provide: if you contact support, the team receives the message and contact details you include. If you use a feature that asks for device-location permission and grant it, the app may use your location to help show nearby places. You can deny or revoke location permission in your device settings and continue using manual search where available.",
+      "Search terms and filters go to Supabase to retrieve listings. Budget quotes stay in memory. Your hidden rooms and blocked publishers are stored on the device. If you report a listing, we store its reference, its publisher code where available, your reason and the time for moderation.",
+      "Support receives what you send. Housing and tiffin requests open the Habirove website. Netlify stores your reply email, place or room reference, optional preferences and message. No payment or subscription is created.",
+      "A student can search without location access. Administrators may choose to use their current location at a property to populate its public map coordinates. You can use manual entry instead. Selected profile images go to Clerk. Administrators can upload listing photos for public display.",
       "The app may also process basic technical information needed by the authentication, hosting, database, and mobile-platform services that support it. Do not send passwords, payment card details, or other sensitive information to support.",
     ],
   },
@@ -26,6 +28,7 @@ const sections: LegalSection[] = [
   {
     heading: "4. Service providers and sharing",
     paragraphs: [
+      "Owner submissions are stored in Supabase for review. Published listing information is visible to visitors. Maps can load OpenStreetMap and directions can open Google Maps. These services receive the map location and standard connection information.",
       "We rely on third-party service providers, including Clerk for authentication and Supabase for database services. They process information as needed to provide their services and under their own applicable terms and privacy notices. Device operating systems and app-distribution or hosting services may also process technical information.",
       "We do not make your account details public simply because you create an account. We may disclose information when reasonably necessary to protect users or the service, comply with law, enforce our terms, or respond to a valid legal request. We do not sell personal information as a product.",
     ],
@@ -40,7 +43,7 @@ const sections: LegalSection[] = [
     heading: "6. Retention and account requests",
     paragraphs: [
       "We keep information for as long as reasonably needed to operate the service, maintain saved places, resolve support issues, meet legal obligations, and protect the service. Retention periods can vary by data type and provider.",
-      "To request account or personal-data deletion, email the support address shown below from the email associated with your account. We may ask you to verify account ownership before acting. Some information may need to be retained where required by law or for legitimate security and dispute-resolution purposes.",
+      "In Profile, open Settings, choose Delete account and confirm permanent deletion. Without the app, use www.habirove.com/delete-account/. We verify requests, remove the account and linked personal data, and email a completion notice. A request receipt is not confirmation of completed deletion. We may retain records required by law.",
     ],
   },
   {

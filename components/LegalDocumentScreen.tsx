@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ type Props = {
 
 const SUPPORT_EMAIL = "aniruddhsharma669@gmail.com";
 
-export default function LegalDocumentScreen({ title, intro, sections, updated = "8 December 2026" }: Props) {
+export default function LegalDocumentScreen({ title, intro, sections, updated = "12 December 2026" }: Props) {
   const router = useRouter();
 
   const goBack = () => {
@@ -35,11 +35,11 @@ export default function LegalDocumentScreen({ title, intro, sections, updated = 
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={goBack}
-          className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-[#F5F0E6]"
+          className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-[#F5F0E6]"
         >
           <Ionicons name="arrow-back" size={21} color="#173D32" />
         </TouchableOpacity>
-        <Image source={require("../assets/images/habirove-icon.png")} className="mr-3 h-10 w-10 rounded-xl" accessibilityLabel="Habirove logo" />
+        <Image source={require("../assets/images/habirove-icon.png")} style={{ width: 40, height: 40, borderRadius: 12, marginRight: 12 }} accessibilityLabel="Habirove logo" />
         <View className="flex-1">
           <Text className="text-xs font-semibold uppercase tracking-widest text-[#173D32]">
             Habirove

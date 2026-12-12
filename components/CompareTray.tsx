@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { brand } from "../src/brand";
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { comparisonCosts, estimateLabel, money, parseEstimate, COMPARE_LIMIT, type ExtraCost } from "../lib/comparison";
+import { quoteDecision, comparisonCosts, estimateLabel, money, parseEstimate, COMPARE_LIMIT, type ExtraCost } from "../lib/comparison";
 import { useCompareStore, type CompareEntry } from "../store/compareStore";
 
 const extraFields: { key: ExtraCost; label: string }[] = [
   { key: "food", label: "Extra food / month" },
   { key: "electricity", label: "Electricity / month" },
   { key: "laundry", label: "Laundry / month" },
-  { key: "other", label: "Other recurring costs" },
+  { key: "other", label: "Travel and other costs" },
 ];
 
 function comparisonRows(entry: CompareEntry): string[] {
@@ -39,9 +39,10 @@ export default function CompareTray() {
     id: entry.property.id,
     title: entry.property.title,
     costs: comparisonCosts(entry.property, entry.estimates),
-    completed: extraFields.filter(({ key }) => parseEstimate(entry.estimates[key]) !== null).length,
+    missing: extraFields.filter(({ key }) => !entry.estimates[key].trim()).map(({ label }) => label.replace(" / month", "").toLowerCase()),
   }));
   // Only rank when every selected stay has a complete monthly estimate.
+  const decision = quoteDecision(totals);
   const allComplete = totals.length >= 2 && totals.every(item => item.costs.monthly !== null);
   const lowestMonthly = allComplete ? Math.min(...totals.map(item => item.costs.monthly!)) : null;
   if (entries.length === 0 && !visible) return null;
@@ -54,10 +55,10 @@ export default function CompareTray() {
             <Text className="font-bold text-white">Habirove Compare · {entries.length}/{COMPARE_LIMIT}</Text>
             <Text className="mt-1 text-xs text-[#F5F0E6]">{entries.length < 2 ? "Select one more stay" : "See estimated monthly and upfront costs"}</Text>
           </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear comparison" onPress={clear} className="px-2 py-3">
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear comparison" onPress={clear} className="min-h-12 min-w-12 justify-center px-2 py-3">
             <Text className="text-xs font-semibold text-[#F5F0E6]">Clear</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" disabled={entries.length < 2} onPress={() => setVisible(true)} className={`rounded-xl bg-[#F5F0E6] px-3 py-3 ${entries.length < 2 ? "opacity-50" : ""}`}>
+          <TouchableOpacity accessibilityRole="button" disabled={entries.length < 2} onPress={() => setVisible(true)} className={`min-h-12 justify-center rounded-xl bg-[#F5F0E6] px-3 py-3 ${entries.length < 2 ? "opacity-50" : ""}`}>
             <Text className="font-bold text-[#173d32]">Compare</Text>
           </TouchableOpacity>
         </View>
@@ -69,7 +70,7 @@ export default function CompareTray() {
               <Text className="text-xl font-bold text-[#173d32]">Habirove Compare</Text>
               <Text className="text-xs text-[#65716A]">{entries.length} shortlisted stays</Text>
             </View>
-            <TouchableOpacity accessibilityRole="button" onPress={close} className="rounded-lg bg-[#F5F0E6] p-3">
+            <TouchableOpacity accessibilityRole="button" onPress={close} className="min-h-12 justify-center rounded-lg bg-[#F5F0E6] p-3">
               <Text className="font-semibold text-[#173d32]">Done</Text>
             </TouchableOpacity>
           </View>
@@ -81,18 +82,22 @@ export default function CompareTray() {
               <View className="mb-5 gap-3 rounded-3xl bg-[#173D32] p-5">
                 <Text className="text-xs font-bold tracking-widest text-[#E6C37B]">COST OF LIVING</Text>
                 <Text accessibilityRole="header" className="text-2xl font-bold text-[#FFFDF8]">Your move-in budget</Text>
-                <Text className="text-sm leading-5 text-[#F5F0E6]">Enter your expected monthly extras below. Enter 0 for included charges. Blank extras stay outside the subtotal.</Text>
+                <Text className="text-sm leading-5 text-[#F5F0E6]">Use 0 for included charges. Leave unknowns blank. Add your return fare to the campus gate under travel.</Text>
+                {!!decision && <Text accessibilityLiveRegion="polite" className="text-base font-semibold leading-6 text-white">{decision}</Text>}
                 {totals.map(item => (
                   <View key={item.id} className="gap-2 rounded-2xl bg-[#FFFDF8] p-4">
                     <Text className="text-base font-bold text-[#162D26]" numberOfLines={2}>{item.title}</Text>
-                    {lowestMonthly !== null && item.costs.monthly === lowestMonthly && (
+                    {!decision && lowestMonthly !== null && item.costs.monthly === lowestMonthly && (
                       <View className="flex-row items-center gap-1"><Ionicons name="checkmark-circle-outline" color={brand.colors.forest} size={16} /><Text className="text-xs font-semibold text-[#173D32]">Lowest estimated monthly cost{totals.filter(t => t.costs.monthly === lowestMonthly).length > 1 ? " (tie)" : ""}</Text></View>
                     )}
                     <View className="flex-row gap-2">
                       <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">Estimated monthly</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{estimateLabel(item.costs)}</Text></View>
                       <View className="flex-1 rounded-xl bg-[#F5F0E6] p-3"><Text className="text-xs text-[#65716A]">First month + deposit</Text><Text className="mt-1 text-lg font-bold text-[#173D32]">{estimateLabel(item.costs, true)}</Text></View>
                     </View>
-                    <Text className="text-xs text-[#65716A]">{item.completed}/{extraFields.length} monthly extras entered · {item.costs.deposit === null ? "Deposit unknown" : "Deposit: " + money(item.costs.deposit)}</Text>
+                    <Text className="text-sm leading-5 text-[#46564D]">
+                      {item.costs.invalid ? "Check the highlighted amounts." : item.missing.length ? "Still to check — " + item.missing.join(", ") + "." : "Monthly extras entered."}
+                      {item.costs.deposit === null ? " Deposit unknown." : " Deposit " + money(item.costs.deposit) + "."}
+                    </Text>
                   </View>
                 ))}
                 {!allComplete && totals.length >= 2 && <Text className="text-xs leading-5 text-[#F5F0E6]">Complete all monthly estimates to identify the lowest estimated monthly cost.</Text>}
@@ -142,7 +147,7 @@ export default function CompareTray() {
                               placeholderTextColor="#65716A"
                               keyboardType="decimal-pad"
                               maxLength={12}
-                              className={`rounded-lg border p-2 text-[#162D26] ${invalid ? "border-red-500" : "border-gray-300"}`}
+                              className={`min-h-12 rounded-lg border p-2 text-[#162D26] ${invalid ? "border-red-500" : "border-gray-300"}`}
                             />
                             {invalid && <Text className="text-xs text-red-700">Enter ₹0–₹1 crore, up to 2 decimals.</Text>}
                           </View>

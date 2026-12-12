@@ -1,5 +1,9 @@
+import {clearSaveIntent} from "../../../../lib/saveIntent";
+import {useCompareStore} from "../../../../store/compareStore";
+import HiddenReset from "../../../../components/HiddenReset";
+import {clearQuotes} from "../../../../store/localQuotes";
 import { useAuth, useUser } from "@clerk/expo";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -8,6 +12,7 @@ import {
   Alert,
   Image,
   Linking,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -23,6 +28,7 @@ export default function ProfileScreen() {
   const handleSignOut = async () => {
     try {
       await signOut();
+      clearQuotes();useCompareStore.getState().clear();await clearSaveIntent();
       router.replace("/");
     } catch (error) {
       console.error("Error signing out:", error);
@@ -31,17 +37,6 @@ export default function ProfileScreen() {
 
   const handleUpdateProfileImage = async () => {
     try {
-      const permissionResult =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (!permissionResult.granted) {
-        Alert.alert(
-          "Permission Required",
-          "Please allow access to your photo library to update your profile picture."
-        );
-        return;
-      }
-
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: "images",
         allowsEditing: true,
@@ -78,7 +73,7 @@ export default function ProfileScreen() {
   if (!isLoaded) {
     return (
       <SafeAreaView className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color="#173D32" />
       </SafeAreaView>
     );
   }
@@ -86,7 +81,7 @@ export default function ProfileScreen() {
   if (!user) {
     return (
       <SafeAreaView className="flex-1 bg-white px-6">
-        <View className="flex-1 items-center justify-center">
+        <ScrollView contentContainerStyle={{flexGrow:1,alignItems:"center",justifyContent:"center",paddingVertical:18}}>
           <View className="h-20 w-20 items-center justify-center rounded-3xl bg-[#f4efe0]">
             <Ionicons name="person-outline" size={38} color="#173d32" />
           </View>
@@ -110,13 +105,15 @@ export default function ProfileScreen() {
           >
             <Text className="font-bold text-[#173d32]">Create an account</Text>
           </TouchableOpacity>
-        </View>
+          <HiddenReset/>
+          <TouchableOpacity accessibilityRole="link" onPress={()=>router.push("/privacy-policy")} className="min-h-12 justify-center"><Text className="font-semibold text-[#173D32] underline">Privacy and support</Text></TouchableOpacity>
+        </ScrollView>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white mb-10">
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]"><ScrollView contentContainerStyle={{paddingBottom:28}}>
       {/* Avatar + Name */}
       <View className="items-center py-8">
         <View className="relative">
@@ -125,9 +122,10 @@ export default function ProfileScreen() {
             className="w-24 h-24 rounded-full mb-4"
           />
           <TouchableOpacity
+            accessibilityRole="button" accessibilityLabel="Choose a profile photo"
             onPress={handleUpdateProfileImage}
             disabled={isUpdating}
-            className="absolute bottom-3 right-0 bg-[#173d32] rounded-full p-2"
+            className="absolute bottom-3 right-0 h-12 w-12 items-center justify-center bg-[#173d32] rounded-full"
           >
             {isUpdating ? (
               <ActivityIndicator size="small" color="white" />
@@ -156,13 +154,8 @@ export default function ProfileScreen() {
           label="Habirove Owner"
           onPress={() => router.push("/(root)/owner")}
         />
-        <MenuItem
-          icon="notifications-outline"
-          label="Notifications"
-          onPress={() =>
-            Alert.alert("Coming Soon", "Notifications coming soon!")
-          }
-        />
+        <HiddenReset/>
+        <MenuItem icon="calculator-outline" label="Compare rent quotes" onPress={()=>router.push("/budget")} />
         <MenuItem
           icon="settings-outline"
           label="Settings"
@@ -174,7 +167,7 @@ export default function ProfileScreen() {
           onPress={() =>
             Linking.openURL(
               "mailto:aniruddhsharma669@gmail.com?subject=Help%20%26%20Support%20-%20Habirove"
-            )
+            ).catch(()=>Alert.alert("Contact Habirove","Email aniruddhsharma669@gmail.com for help."))
           }
         />
       </View>
@@ -183,13 +176,13 @@ export default function ProfileScreen() {
       <View className="px-6 mt-auto mb-8">
         <TouchableOpacity
           onPress={handleSignOut}
-          className="flex-row items-center justify-center gap-2 bg-red-50 py-4 rounded-2xl border border-red-100"
+          className="flex-row items-center justify-center gap-2 py-4 mt-3"
         >
           <Ionicons name="log-out-outline" size={20} color="#EF4444" />
-          <Text className="text-red-500 font-semibold text-base">Sign Out</Text>
+          <Text className="text-red-800 font-semibold text-base">Sign Out</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </ScrollView></SafeAreaView>
   );
 }
 
@@ -204,8 +197,8 @@ function MenuItem({
 }) {
   return (
     <TouchableOpacity
-      onPress={onPress}
-      className="flex-row items-center gap-4 bg-gray-50 px-4 py-4 rounded-2xl"
+      accessibilityRole="button" onPress={onPress}
+      className="flex-row items-center gap-4 border-b border-[#D7D7CB] px-1 py-4"
     >
       <Ionicons name={icon} size={22} color="#6B7280" />
       <Text className="flex-1 text-gray-700 font-medium text-base">

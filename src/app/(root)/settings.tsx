@@ -1,5 +1,10 @@
+import Constants from "expo-constants";
+import AccountDeletion from "../../../components/AccountDeletion";
+import {clearQuotes} from "../../../store/localQuotes";
+import {clearSaveIntent} from "../../../lib/saveIntent";
+import {useCompareStore} from "../../../store/compareStore";
 import { useAuth, useUser } from "@clerk/expo";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { Children, isValidElement, cloneElement, useRef, useState, type ReactNode, type ReactElement } from "react";
 import {
@@ -45,6 +50,7 @@ export default function SettingsScreen() {
           setSigningOut(true);
           try {
             await signOut();
+            clearQuotes();useCompareStore.getState().clear();await clearSaveIntent();
             router.replace("/");
           } catch (error) {
             console.error("Sign out failed:", error);
@@ -163,7 +169,8 @@ export default function SettingsScreen() {
           </Text>
         </TouchableOpacity>
 
-        <Text className="mt-6 text-center text-xs text-[#65716A]">Habirove · Version 1.0.0</Text>
+        {user&&<AccountDeletion key={user.id}/>}
+        <Text className="mt-6 text-center text-xs text-[#65716A]">Habirove · Version {Constants.expoConfig?.version}</Text>
       </ScrollView>
     </SafeAreaView>
   );

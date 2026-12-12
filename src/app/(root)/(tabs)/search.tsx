@@ -1,3 +1,5 @@
+import {hidden,useHidden} from "../../../../store/hiddenListings";
+import {termsFor} from "../../../../lib/delhi";
 import { openEnquiry } from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import {
@@ -9,7 +11,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { formatPrice } from "../../../../lib/utils";
@@ -19,6 +21,7 @@ import PropertyCard from "../../../../components/PropertyCard";
 import FilterModal from "../../../../components/FilterModal";
 
 export default function SearchScreen() {
+  const exclusions = useHidden(state=>state.keys);
   const { openFilters } = useLocalSearchParams<{ openFilters?: string }>();
   const [showFilters, setShowFilters] = useState(openFilters === "true");
   const [lastOpenFiltersParam, setLastOpenFiltersParam] = useState(openFilters);
@@ -78,6 +81,7 @@ export default function SearchScreen() {
     retry,
   } = usePropertySearch(filters);
 
+  const visible=results.filter(row=>!hidden(row,exclusions));
   const activeFilterCount = [
     type !== null,
     bedrooms !== null,
@@ -120,7 +124,7 @@ export default function SearchScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <View className="px-5 pt-4 pb-3">
-        <Text className="mb-1 text-2xl font-bold text-[#162D26]">Find PGs</Text>
+        <Text className="mb-1 text-2xl font-bold text-[#162D26]">Search Delhi</Text>
         <Text className="mb-4 text-sm text-[#65716A]">
           Compare rent, deposits, meals and location before you decide.
         </Text>
@@ -142,6 +146,7 @@ export default function SearchScreen() {
               placeholder="Search PGs, localities, colleges..."
               placeholderTextColor="#53645A"
               value={search}
+              maxLength={80}
               onChangeText={setSearch}
               autoCapitalize="none"
               returnKeyType="search"
@@ -225,7 +230,7 @@ export default function SearchScreen() {
       </View>
 
       <FlatList
-        data={results}
+        data={visible}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
@@ -237,10 +242,11 @@ export default function SearchScreen() {
         onEndReachedThreshold={0.35}
         ListHeaderComponent={
           <View className="mb-4">
-            <Text className="text-sm text-[#65716A]">
+            {termsFor(search).length>1&&<Text className="mb-2 text-sm leading-5 text-[#46564D]">Searching for {termsFor(search).join(", ")}. Confirm the route to your gate.</Text>}
+            <Text accessibilityLiveRegion="polite" className="text-sm text-[#53645A]">
               {loading
                 ? "Searching..."
-                : `Showing ${results.length} PG${results.length === 1 ? "" : "s"}`}
+                : error && results.length===0 ? "Search interrupted" : `Showing ${visible.length} PG${visible.length === 1 ? "" : "s"}`}
             </Text>
           </View>
         }
@@ -253,7 +259,7 @@ export default function SearchScreen() {
                   <Text className="mt-4 text-center text-red-600">{error}</Text>
                   <TouchableOpacity
                     onPress={retry}
-                    className="mt-3 rounded-xl bg-[#173d32] px-4 py-2"
+                    accessibilityRole="button" className="mt-3 min-h-12 justify-center rounded-xl bg-[#173d32] px-4 py-2"
                   >
                     <Text className="font-semibold text-white">Try again</Text>
                   </TouchableOpacity>
@@ -261,7 +267,8 @@ export default function SearchScreen() {
               ) : (
                 <>
                   <Ionicons name="search-outline" size={48} color="#D1D5DB" />
-                  <Text className="mt-4 text-base text-[#65716A]">No PGs found</Text>
+                  <Text className="mt-4 text-base text-[#65716A]">{results.length?"These rooms are hidden":"No PGs found"}</Text>
+                  {results.length>0&&<Text className="text-center text-sm text-[#46564D]">Open Profile to restore rooms or publishers hidden on this device.</Text>}
                   <Text className="mt-1 text-center text-sm text-[#65716A]">
                     {activeFilterCount || search.trim() ? "Try another locality or remove filters to see more rooms." : "Tell us the area and budget you need. The housing team can follow up by email."}
                   </Text>
