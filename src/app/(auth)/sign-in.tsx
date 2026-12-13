@@ -16,7 +16,10 @@ type VerificationMethod = "first_factor_email" | "mfa_email" | "mfa_phone";
 export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
   const router = useRouter();
-  const { returnRoom } = useLocalSearchParams<{ returnRoom?: string }>();
+  const { returnRoom, returnSaved } = useLocalSearchParams<{
+    returnRoom?: string;
+    returnSaved?: string | string[];
+  }>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,7 +35,7 @@ export default function SignInScreen() {
           console.log(session.currentTask);
           return;
         }
-        router.replace(decorateUrl(afterAuthPath(returnRoom)) as any);
+        router.replace(decorateUrl(afterAuthPath(returnRoom, returnSaved)) as any);
       },
     });
   };
@@ -301,7 +304,7 @@ export default function SignInScreen() {
 
         <View className="flex-row justify-center">
           <Text className="text-gray-500">Don&apos;t have an account? </Text>
-          <Link href={{ pathname: "/sign-up", params: returnRoom ? { returnRoom } : {} }}>
+          <Link href={{ pathname: "/sign-up", params: { ...(returnRoom ? { returnRoom } : {}), ...(returnSaved ? { returnSaved } : {}) } }}>
             <Text className="text-[#173d32] font-semibold">Sign Up</Text>
           </Link>
         </View>

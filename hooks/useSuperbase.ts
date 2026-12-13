@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { createSupabaseClient } from "../lib/superbase";
 import { useAuth } from "@clerk/expo";
 
 export function useSuperbase() {
   const { getToken } = useAuth();
-  const client = useMemo(
-    () => createSupabaseClient(getToken),
-    [getToken]
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+
+  return useMemo(
+    () => createSupabaseClient(() => getTokenRef.current()),
+    [],
   );
-  return client;
 }

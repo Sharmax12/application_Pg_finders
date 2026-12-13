@@ -12,6 +12,8 @@ interface FilterState {
   maxPrice: number | null;
   foodIncluded: boolean | null;
   genderPreference: GenderPreference;
+  acIncluded: boolean;
+  nearMetro: boolean;
   sortBy: PropertySort;
 
   setSearch: (value: string) => void;
@@ -21,6 +23,8 @@ interface FilterState {
   setMaxPrice: (value: number | null) => void;
   setFoodIncluded: (value: boolean | null) => void;
   setGenderPreference: (value: GenderPreference) => void;
+  setAcIncluded: (value: boolean) => void;
+  setNearMetro: (value: boolean) => void;
   setSortBy: (value: PropertySort) => void;
   resetFacets: () => void;
   resetFilters: () => void;
@@ -34,6 +38,8 @@ export const useFilterStore = create<FilterState>((set) => ({
   maxPrice: null,
   foodIncluded: null,
   genderPreference: null,
+  acIncluded: false,
+  nearMetro: false,
   sortBy: "newest",
 
   setSearch: (value) => set({ search: value }),
@@ -43,6 +49,8 @@ export const useFilterStore = create<FilterState>((set) => ({
   setMaxPrice: (value) => set({ maxPrice: value }),
   setFoodIncluded: (value) => set({ foodIncluded: value }),
   setGenderPreference: (value) => set({ genderPreference: value }),
+  setAcIncluded: (value) => set({ acIncluded: value }),
+  setNearMetro: (value) => set({ nearMetro: value }),
   setSortBy: (value) => set({ sortBy: value }),
   resetFacets: () =>
     set({
@@ -52,6 +60,8 @@ export const useFilterStore = create<FilterState>((set) => ({
       maxPrice: null,
       foodIncluded: null,
       genderPreference: null,
+      acIncluded: false,
+      nearMetro: false,
       sortBy: "newest",
     }),
   resetFilters: () =>
@@ -63,6 +73,8 @@ export const useFilterStore = create<FilterState>((set) => ({
       maxPrice: null,
       foodIncluded: null,
       genderPreference: null,
+      acIncluded: false,
+      nearMetro: false,
       sortBy: "newest",
     }),
 }));

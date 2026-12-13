@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CONTACT_EMAILS } from "../lib/contactEmails";
 
 export type LegalSection = {
   heading: string;
@@ -12,12 +13,17 @@ type Props = {
   title: string;
   intro: string;
   sections: LegalSection[];
+  contactEmail?: string;
   updated?: string;
 };
 
-const SUPPORT_EMAIL = "aniruddhsharma669@gmail.com";
-
-export default function LegalDocumentScreen({ title, intro, sections, updated = "12 December 2026" }: Props) {
+export default function LegalDocumentScreen({
+  title,
+  intro,
+  sections,
+  contactEmail = CONTACT_EMAILS.support,
+  updated = "12 December 2026",
+}: Props) {
   const router = useRouter();
 
   const goBack = () => {
@@ -73,13 +79,13 @@ export default function LegalDocumentScreen({ title, intro, sections, updated = 
         <View className="mt-6 rounded-2xl border border-[#E2DBCD] bg-[#FFFDF8] p-4">
           <Text className="text-sm font-semibold text-[#162D26]">Questions or requests?</Text>
           <Text className="mt-1 text-sm leading-5 text-[#46564D]">
-            Contact the Habirove team at {SUPPORT_EMAIL}.
+            Contact the Habirove team at {contactEmail}.
           </Text>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() =>
               Linking.openURL(
-                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(title + " question")}`
+                `mailto:${contactEmail}?subject=${encodeURIComponent(title + " question")}`
               )
             }
             className="mt-3 flex-row items-center"

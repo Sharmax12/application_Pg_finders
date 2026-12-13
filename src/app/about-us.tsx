@@ -1,4 +1,5 @@
 import LegalDocumentScreen, { type LegalSection } from "../../components/LegalDocumentScreen";
+import { CONTACT_EMAILS } from "../../lib/contactEmails";
 
 const sections: LegalSection[] = [
   {
@@ -31,5 +32,5 @@ const sections: LegalSection[] = [
 ];
 
 export default function AboutUsScreen() {
-  return <LegalDocumentScreen title="About Habirove" intro="Find your place. Live better." sections={sections} />;
+  return <LegalDocumentScreen title="About Habirove" intro="Find your place. Live better." sections={sections} contactEmail={CONTACT_EMAILS.hello} />;
 }

@@ -5,6 +5,15 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 jestGlobals.mock("@expo/vector-icons/Ionicons", () => ({
   __esModule: true, default: () => null,
 }));
+jestGlobals.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: jestGlobals.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock"
+  ),
+}));
+jestGlobals.mock("expo-clipboard", () => ({
+  setStringAsync: jestGlobals.fn().mockResolvedValue(undefined),
+}));
 
 jestGlobals.mock("react-native/Libraries/Modal/Modal", () => {
   const React = jestGlobals.requireActual("react");

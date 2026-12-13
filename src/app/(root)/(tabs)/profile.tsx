@@ -2,6 +2,13 @@ import {clearSaveIntent} from "../../../../lib/saveIntent";
 import {useCompareStore} from "../../../../store/compareStore";
 import HiddenReset from "../../../../components/HiddenReset";
 import {clearQuotes} from "../../../../store/localQuotes";
+import { clearRecentSearches } from "../../../../lib/localProductStorage";
+import {
+  canContactHousingOnWhatsApp,
+  openEmailHousingTeam,
+  openSafetyChecklist,
+  openWhatsAppHousing,
+} from "../../../../lib/housingLinks";
 import { useAuth, useUser } from "@clerk/expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
@@ -11,7 +18,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -28,10 +34,12 @@ export default function ProfileScreen() {
   const handleSignOut = async () => {
     try {
       await signOut();
+      await clearRecentSearches();
       clearQuotes();useCompareStore.getState().clear();await clearSaveIntent();
       router.replace("/");
     } catch (error) {
       console.error("Error signing out:", error);
+      Alert.alert("Unable to sign out", "Please try again.");
     }
   };
 
@@ -72,7 +80,7 @@ export default function ProfileScreen() {
 
   if (!isLoaded) {
     return (
-      <SafeAreaView className="flex-1 bg-white items-center justify-center">
+      <SafeAreaView className="flex-1 items-center justify-center bg-[#FBF9F4]">
         <ActivityIndicator size="large" color="#173D32" />
       </SafeAreaView>
     );
@@ -80,40 +88,80 @@ export default function ProfileScreen() {
 
   if (!user) {
     return (
-      <SafeAreaView className="flex-1 bg-white px-6">
-        <ScrollView contentContainerStyle={{flexGrow:1,alignItems:"center",justifyContent:"center",paddingVertical:18}}>
-          <View className="h-20 w-20 items-center justify-center rounded-3xl bg-[#f4efe0]">
+      <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+        <ScrollView contentContainerStyle={{flexGrow:1,paddingHorizontal:20,paddingVertical:24,justifyContent:"center"}}>
+          <View className="items-center">
+          <View className="h-20 w-20 items-center justify-center rounded-3xl border border-[#89978F] bg-[#F5F0E6]">
             <Ionicons name="person-outline" size={38} color="#173d32" />
           </View>
-          <Text className="mt-5 text-2xl font-bold text-gray-900">
+          <Text className="mt-5 text-center text-2xl font-bold text-[#162D26]">
             Make your shortlist yours
           </Text>
-          <Text className="mt-2 max-w-sm text-center text-base leading-6 text-gray-500">
-            Sign in to save PGs, compare them later and manage your account.
+          <Text className="mt-2 max-w-sm text-center text-base leading-6 text-[#46564D]">
+            Browse and save places on this device. Sign in when you want to sync your shortlist.
           </Text>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => router.push("/sign-in")}
-            className="mt-7 w-full items-center rounded-2xl bg-[#173d32] py-4"
+            className="mt-6 min-h-12 w-full items-center justify-center rounded-2xl bg-[#173d32] px-4"
           >
             <Text className="font-bold text-white">Sign in</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => router.push("/sign-up")}
-            className="mt-3 w-full items-center rounded-2xl border border-[#d7bc85] bg-white py-4"
+            className="mt-3 min-h-12 w-full items-center justify-center rounded-2xl border border-[#536B5F] bg-[#FFFDF8] px-4"
           >
             <Text className="font-bold text-[#173d32]">Create an account</Text>
           </TouchableOpacity>
-          <HiddenReset/>
-          <TouchableOpacity accessibilityRole="link" onPress={()=>router.push("/privacy-policy")} className="min-h-12 justify-center"><Text className="font-semibold text-[#173D32] underline">Privacy and support</Text></TouchableOpacity>
+          </View>
+          <View className="mt-7 overflow-hidden rounded-2xl border border-[#89978F] bg-[#FFFDF8] px-4">
+            <MenuItem
+              icon="information-circle-outline"
+              label="How Habirove works"
+              onPress={() =>
+                Alert.alert(
+                  "How Habirove works",
+                  "Browse live listings, compare rent and other costs, then contact the housing team or listing owner to confirm details. A listing is not a safety certification or booking.",
+                )
+              }
+            />
+            <MenuItem
+              icon="shield-checkmark-outline"
+              label="PG safety checklist"
+              onPress={() => void openSafetyChecklist()}
+            />
+            <MenuItem
+              icon="calculator-outline"
+              label="Compare rent quotes"
+              onPress={() => router.push("/budget")}
+            />
+            <MenuItem
+              icon="mail-outline"
+              label="Contact the housing team"
+              onPress={() => void openEmailHousingTeam({ search: "", minPrice: null, maxPrice: null })}
+            />
+            {canContactHousingOnWhatsApp && (
+              <MenuItem
+                icon="logo-whatsapp"
+                label="Message on WhatsApp"
+                onPress={() => void openWhatsAppHousing({ search: "", minPrice: null, maxPrice: null })}
+              />
+            )}
+            <MenuItem
+              icon="lock-closed-outline"
+              label="Privacy and support"
+              onPress={() => router.push("/privacy-policy")}
+            />
+          </View>
+          <View className="mt-4"><HiddenReset /></View>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]"><ScrollView contentContainerStyle={{paddingBottom:28}}>
+    <SafeAreaView className="flex-1 bg-[#FBF9F4]"><ScrollView contentContainerStyle={{paddingHorizontal:20,paddingBottom:28}}>
       {/* Avatar + Name */}
       <View className="items-center py-8">
         <View className="relative">
@@ -134,16 +182,16 @@ export default function ProfileScreen() {
             )}
           </TouchableOpacity>
         </View>
-        <Text className="text-xl font-bold text-gray-800">
+        <Text className="text-xl font-bold text-[#162D26]">
           {user.firstName} {user.lastName}
         </Text>
-        <Text className="text-gray-500 mt-1">
+        <Text className="mt-1 text-[#46564D]">
           {user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? "No email address"}
         </Text>
       </View>
 
       {/* Menu Items */}
-      <View className="px-6 gap-2">
+      <View className="gap-2">
         <MenuItem
           icon="heart-outline"
           label="Saved Properties"
@@ -157,26 +205,36 @@ export default function ProfileScreen() {
         <HiddenReset/>
         <MenuItem icon="calculator-outline" label="Compare rent quotes" onPress={()=>router.push("/budget")} />
         <MenuItem
+          icon="shield-checkmark-outline"
+          label="PG safety checklist"
+          onPress={() => void openSafetyChecklist()}
+        />
+        <MenuItem
+          icon="lock-closed-outline"
+          label="Privacy Policy"
+          onPress={() => router.push("/privacy-policy")}
+        />
+        <MenuItem
           icon="settings-outline"
           label="Settings"
           onPress={() => router.push("/settings")}
         />
-        <MenuItem
-          icon="help-circle-outline"
-          label="Help & Support"
-          onPress={() =>
-            Linking.openURL(
-              "mailto:aniruddhsharma669@gmail.com?subject=Help%20%26%20Support%20-%20Habirove"
-            ).catch(()=>Alert.alert("Contact Habirove","Email aniruddhsharma669@gmail.com for help."))
-          }
-        />
+        <MenuItem icon="help-circle-outline" label="Help & Support" onPress={() => void openEmailHousingTeam({ search: "", minPrice: null, maxPrice: null })} />
+        {canContactHousingOnWhatsApp && (
+          <MenuItem
+            icon="logo-whatsapp"
+            label="Message on WhatsApp"
+            onPress={() => void openWhatsAppHousing({ search: "", minPrice: null, maxPrice: null })}
+          />
+        )}
       </View>
 
       {/* Sign Out */}
-      <View className="px-6 mt-auto mb-8">
+      <View className="mt-auto mb-8">
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={handleSignOut}
-          className="flex-row items-center justify-center gap-2 py-4 mt-3"
+          className="min-h-12 flex-row items-center justify-center gap-2 border-t border-[#89978F] py-4 mt-3"
         >
           <Ionicons name="log-out-outline" size={20} color="#EF4444" />
           <Text className="text-red-800 font-semibold text-base">Sign Out</Text>
@@ -198,13 +256,13 @@ function MenuItem({
   return (
     <TouchableOpacity
       accessibilityRole="button" onPress={onPress}
-      className="flex-row items-center gap-4 border-b border-[#D7D7CB] px-1 py-4"
+      className="min-h-12 flex-row items-center gap-4 border-b border-[#89978F] px-1 py-4"
     >
-      <Ionicons name={icon} size={22} color="#6B7280" />
-      <Text className="flex-1 text-gray-700 font-medium text-base">
+      <Ionicons name={icon} size={22} color="#46564D" />
+      <Text className="flex-1 font-medium text-base text-[#162D26]">
         {label}
       </Text>
-      <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+      <Ionicons name="chevron-forward" size={18} color="#536B5F" />
     </TouchableOpacity>
   );
 }

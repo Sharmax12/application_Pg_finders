@@ -1,4 +1,5 @@
 import LegalDocumentScreen, { type LegalSection } from "../../components/LegalDocumentScreen";
+import { CONTACT_EMAILS } from "../../lib/contactEmails";
 
 const sections: LegalSection[] = [
   {
@@ -12,8 +13,10 @@ const sections: LegalSection[] = [
     paragraphs: [
       "Account information: when you create or use an account, our authentication provider, Clerk, processes account details such as your name, email address, profile image, and account identifier.",
       "Saved places: when you save a property, the app stores the property identifier and your account identifier in our database provider, Supabase, so your saved list can be retrieved for your account.",
-      "Search terms and filters go to Supabase to retrieve listings. Budget quotes stay in memory. Your hidden rooms and blocked publishers are stored on the device. If you report a listing, we store its reference, its publisher code where available, your reason and the time for moderation.",
-      "Support receives what you send. Housing and tiffin requests open the Habirove website. Netlify stores your reply email, place or room reference, optional preferences and message. No payment or subscription is created.",
+      "Search terms and filters are sent to Supabase to retrieve listings. The app does not attach search text to discovery measurement events. Budget quotes stay in memory. Hidden rooms and blocked publishers are stored on the device.",
+      "Recent searches and guest shortlist IDs with listing snapshots are stored in ordinary device storage. This history is not uploaded as a history. If you choose to sign in, guest shortlist IDs are offered for sync to that account; account-specific saved-list snapshots are cached on the device for offline access. Another signed-in account does not see those account-scoped snapshots. Recent searches are cleared when you sign out, and you can remove or clear them in Search.",
+      "When you tap Email the housing team, the app prepares an email draft containing the campus or area and budget you entered. The draft stays in your email app unless you choose to send it. If no email app can open, the app copies those request details to the device clipboard and offers the general enquiry form. If you submit the web form, Netlify receives the reply email, place or room reference, optional preferences and message. No payment or subscription is created.",
+      "The app records aggregate daily counts for searches that return results, searches with no results, email-draft taps and guest-shortlist sign-in actions. These events contain no search text, listing ID or account ID; Habirove stores the day, event name and count. Service providers may separately process standard connection and technical information.",
       "A student can search without location access. Administrators may choose to use their current location at a property to populate its public map coordinates. You can use manual entry instead. Selected profile images go to Clerk. Administrators can upload listing photos for public display.",
       "The app may also process basic technical information needed by the authentication, hosting, database, and mobile-platform services that support it. Do not send passwords, payment card details, or other sensitive information to support.",
     ],
@@ -22,6 +25,7 @@ const sections: LegalSection[] = [
     heading: "3. How we use information",
     paragraphs: [
       "We use information to create and secure accounts, authenticate users, show accommodation listings, remember saved places, respond to support requests, maintain the service, and investigate suspected abuse or technical issues.",
+      "Device-only recent searches and guest shortlist data are used to make discovery and offline saving convenient. They are not sent as a browsing history. A listing identifier is sent to Supabase only when you choose to sync a guest shortlist after signing in.",
       "Habirove does not currently provide in-app booking or payment processing. Do not treat saving a listing as a reservation or payment.",
     ],
   },
@@ -67,6 +71,7 @@ export default function PrivacyPolicyScreen() {
       title="Privacy Policy"
       intro="Your information matters. This policy describes the information Habirove currently handles, why it is used, and the choices available to you."
       sections={sections}
+      contactEmail={CONTACT_EMAILS.privacy}
     />
   );
 }

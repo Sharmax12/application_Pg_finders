@@ -6,19 +6,22 @@ export type OwnerStatus = "draft" | "pending" | "changes_requested" | "approved"
 export type OwnerForm = {
   title: string; description: string; address: string; city: string;
   rent: string; deposit: string; room: RoomType; preference: Preference;
-  food: boolean | null; amenities: string; available: string;
+  food: boolean | null; acIncluded: boolean | null; nearMetro: boolean | null;
+  amenities: string; available: string;
 };
 export type OwnerSubmission = {
   id: string; owner_clerk_id: string; title: string; description: string;
   address: string; city: string; monthly_rent: number; security_deposit: number | null;
   room_type: RoomType; gender_preference: Preference; food_included: boolean;
+  ac_included: boolean | null; near_metro: boolean | null;
   amenities: string; available_from: string | null; status: OwnerStatus;
   review_note: string | null; reviewed_at: string | null; updated_at: string;
 };
-export const OWNER_COLUMNS = "id,owner_clerk_id,title,description,address,city,monthly_rent,security_deposit,room_type,gender_preference,food_included,amenities,available_from,status,review_note,reviewed_at,updated_at";
+export const OWNER_COLUMNS = "id,owner_clerk_id,title,description,address,city,monthly_rent,security_deposit,room_type,gender_preference,food_included,ac_included,near_metro,amenities,available_from,status,review_note,reviewed_at,updated_at";
 export const blankOwnerForm = (): OwnerForm => ({
   title: "", description: "", address: "", city: "", rent: "", deposit: "",
-  room: "private_room", preference: "any", food: null, amenities: "", available: "",
+  room: "private_room", preference: "any", food: null, acIncluded: null,
+  nearMetro: null, amenities: "", available: "",
 });
 export const statusLabel: Record<OwnerStatus, string> = {
   draft: "Draft", pending: "Awaiting review", changes_requested: "Changes requested",
@@ -28,6 +31,7 @@ export function formFromSubmission(row: OwnerSubmission): OwnerForm {
   return { title: row.title, description: row.description, address: row.address, city: row.city,
     rent: String(row.monthly_rent), deposit: row.security_deposit === null ? "" : String(row.security_deposit),
     room: row.room_type, preference: row.gender_preference, food: row.food_included,
+    acIncluded: row.ac_included, nearMetro: row.near_metro,
     amenities: row.amenities, available: row.available_from ?? "" };
 }
 function validDate(value: string): boolean {
@@ -55,5 +59,6 @@ export function ownerPayload(form: OwnerForm, status: "draft" | "pending") {
   if (available && !validDate(available)) throw new Error("Use a valid availability date in YYYY-MM-DD format.");
   return { title, address, city, description: form.description.trim(), monthly_rent: rent,
     security_deposit: deposit, room_type: form.room, gender_preference: form.preference,
-    food_included: form.food, amenities: form.amenities.trim(), available_from: available || null, status };
+    food_included: form.food, ac_included: form.acIncluded, near_metro: form.nearMetro,
+    amenities: form.amenities.trim(), available_from: available || null, status };
 }

@@ -64,6 +64,7 @@ export default function OwnerReviewScreen() {
           <Text>Rent: ₹{row.monthly_rent} · Deposit: {row.security_deposit===null?"Not specified":"₹"+row.security_deposit}</Text>
           <Text>Room: {row.room_type.replace(/_/g," ")} · Residents: {row.gender_preference}</Text>
           <Text>Food: {row.food_included?"Included":"Not included"} · Available: {row.available_from??"Not specified"}</Text>
+          <Text>Owner-reported: AC included {row.ac_included===null?"not stated":row.ac_included?"yes":"no"} · Near metro {row.near_metro===null?"not stated":row.near_metro?"yes":"no"}</Text>
           <Text>Amenities: {row.amenities||"Not specified"}</Text>
           <Text>{row.description||"No description provided"}</Text>
           <Text className="text-xs text-gray-500">Submission: {row.id}</Text>

@@ -2,6 +2,8 @@ import Constants from "expo-constants";
 import AccountDeletion from "../../../components/AccountDeletion";
 import {clearQuotes} from "../../../store/localQuotes";
 import {clearSaveIntent} from "../../../lib/saveIntent";
+import { clearRecentSearches } from "../../../lib/localProductStorage";
+import { CONTACT_EMAILS } from "../../../lib/contactEmails";
 import {useCompareStore} from "../../../store/compareStore";
 import { useAuth, useUser } from "@clerk/expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -19,7 +21,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const SUPPORT_EMAIL = "aniruddhsharma669@gmail.com";
+const SUPPORT_EMAIL = CONTACT_EMAILS.support;
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -50,6 +52,7 @@ export default function SettingsScreen() {
           setSigningOut(true);
           try {
             await signOut();
+            await clearRecentSearches();
             clearQuotes();useCompareStore.getState().clear();await clearSaveIntent();
             router.replace("/");
           } catch (error) {

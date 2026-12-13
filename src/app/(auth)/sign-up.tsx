@@ -15,7 +15,10 @@ export default function SignUpScreen() {
   const { signUp, errors, fetchStatus } = useSignUp();
   const { isSignedIn } = useAuth();
   const router = useRouter();
-  const { returnRoom } = useLocalSearchParams<{ returnRoom?: string }>();
+  const { returnRoom, returnSaved } = useLocalSearchParams<{
+    returnRoom?: string;
+    returnSaved?: string | string[];
+  }>();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -73,7 +76,7 @@ export default function SignUpScreen() {
               console.log(session.currentTask);
               return;
             }
-            router.replace(decorateUrl(afterAuthPath(returnRoom)) as any);
+            router.replace(decorateUrl(afterAuthPath(returnRoom, returnSaved)) as any);
           },
         });
       } else {
@@ -256,7 +259,7 @@ export default function SignUpScreen() {
 
         <View className="flex-row justify-center">
           <Text className="text-gray-500">Already have an account? </Text>
-          <Link href={{ pathname: "/sign-in", params: returnRoom ? { returnRoom } : {} }}>
+          <Link href={{ pathname: "/sign-in", params: { ...(returnRoom ? { returnRoom } : {}), ...(returnSaved ? { returnSaved } : {}) } }}>
             <Text className="text-[#173d32] font-semibold">Sign In</Text>
           </Link>
         </View>

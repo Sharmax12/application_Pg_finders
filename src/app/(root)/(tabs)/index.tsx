@@ -1,13 +1,16 @@
 import {hidden,useHidden} from "../../../../store/hiddenListings";
 import DelhiPicker from "../../../../components/DelhiPicker";
 import {cityFilter} from "../../../../lib/delhi";
-import { openEnquiry } from "../../../../lib/housingLinks";
+import { openEnquiry, openSafetyChecklist } from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import FeaturedCard from "../../../../components/FeatureCard";
 import PropertyCard from "../../../../components/PropertyCard";
 import { useFilterStore } from "../../../../store/filterStore";
+import { useCampusInventory } from "../../../../hooks/useCampusInventory";
 import { supabase } from "../../../../lib/superbase";
-import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
+import { queryProperties } from "../../../../lib/propertyData";
+import { ACTIVE_RENTAL_RELATION } from "../../../../lib/activeRentals";
+import type { Property } from "../../../../types/types";
 import { useUser } from "@clerk/expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -38,12 +41,16 @@ export default function HomeScreen() {
   const exclusions = useHidden(state=>state.keys);
   const { user } = useUser();
   const router = useRouter();
+  const campusInventory = useCampusInventory();
 
   const [featured, setFeatured] = useState<Property[]>([]);
   const [recommended, setRecommended] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const liveNow = [...featured, ...recommended]
+    .sort((left, right) => right.created_at.localeCompare(left.created_at))
+    .slice(0, 4);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,25 +61,27 @@ export default function HomeScreen() {
         setError(null);
 
         try {
-          const featuredQuery = supabase
-              .from("properties")
-              .select(PROPERTY_COLUMNS)
+          const featuredQuery = (columns: string) =>
+            supabase
+              .from(ACTIVE_RENTAL_RELATION)
+              .select(columns)
               .eq("is_featured", true)
-              .eq("is_sold", false)
               .or(cityFilter)
-              .not("monthly_rent", "is", null)
               .order("created_at", { ascending: false });
-          const recommendedQuery = supabase
-              .from("properties")
-              .select(PROPERTY_COLUMNS)
+          const recommendedQuery = (columns: string) =>
+            supabase
+              .from(ACTIVE_RENTAL_RELATION)
+              .select(columns)
               .eq("is_featured", false)
-              .eq("is_sold", false)
               .or(cityFilter)
-              .not("monthly_rent", "is", null)
               .order("created_at", { ascending: false });
           const [featuredResult, recommendedResult] = await Promise.all([
-            firstHomePage(featuredQuery),
-            firstHomePage(recommendedQuery),
+            queryProperties<Property[]>((columns) =>
+              firstHomePage(featuredQuery(columns)),
+            ),
+            queryProperties<Property[]>((columns) =>
+              firstHomePage(recommendedQuery(columns)),
+            ),
           ]);
 
           if (featuredResult.error) {
@@ -157,6 +166,26 @@ export default function HomeScreen() {
               <Text className="mt-2 text-base leading-6 text-[#53645A]">Check rent, deposit and meals before you arrange a visit.</Text>
             </View>
 
+            <View className="mx-5 mb-5 rounded-2xl border border-[#89978F] bg-[#F5F0E6] p-4">
+              <View className="flex-row items-start gap-3">
+                <Ionicons name="shield-checkmark-outline" size={23} color="#173D32" />
+                <View className="flex-1">
+                  <Text className="font-bold text-[#162D26]">Before you visit or pay</Text>
+                  <Text className="mt-1 text-sm leading-5 text-[#34463D]">
+                    Confirm the address, all charges, agreement, exits, locks and emergency contacts. Listings are not safety certifications.
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                accessibilityRole="link"
+                onPress={() => void openSafetyChecklist()}
+                className="mt-2 min-h-12 flex-row items-center justify-between"
+              >
+                <Text className="font-bold text-[#173D32] underline">Open the PG safety checklist</Text>
+                <Ionicons name="arrow-forward" size={19} color="#173D32" />
+              </TouchableOpacity>
+            </View>
+
             {/* Search Bar */}
             <View
               className="mx-5 mb-6 flex-row items-center gap-3 rounded-2xl bg-[#FFFDF8] px-3 py-2"
@@ -176,7 +205,7 @@ export default function HomeScreen() {
               >
                 <Ionicons name="search-outline" size={18} color="#9CA3AF" />
                 <Text className="flex-1 text-sm text-[#65716A]">
-                  Search PGs, neighbourhoods...
+                  Search by college, area or PG name
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -214,19 +243,35 @@ export default function HomeScreen() {
             </View>
 
             <View className="mx-5">
-              <TouchableOpacity accessibilityRole="button" onPress={()=>router.push("/budget")} className="mb-3 min-h-12 justify-center">
-                <Text className="text-base font-bold text-[#173D32] underline">Compare two rent quotes</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => router.push("/budget")}
+                className="mb-5 rounded-2xl border border-[#89978F] bg-[#E7F0EA] p-4"
+              >
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-base font-bold text-[#173D32]">Compare two rent quotes</Text>
+                  <Ionicons name="arrow-forward" size={19} color="#173D32" />
+                </View>
+                <Text className="mt-1 text-sm leading-5 text-[#34463D]">
+                  Add rent, food, bills, travel and deposit to compare the full cost.
+                </Text>
+                <View className="mt-3 flex-row gap-2">
+                  <View className="flex-1 rounded-xl border border-[#89978F] bg-[#FFFDF8] p-3">
+                    <Text className="text-xs font-semibold text-[#46564D]">Illustrative · Room A</Text>
+                    <Text className="mt-1 font-bold text-[#173D32]">₹8,000/mo</Text>
+                  </View>
+                  <View className="flex-1 rounded-xl border border-[#89978F] bg-[#FFFDF8] p-3">
+                    <Text className="text-xs font-semibold text-[#46564D]">Illustrative · Room B</Text>
+                    <Text className="mt-1 font-bold text-[#173D32]">₹6,500/mo</Text>
+                  </View>
+                </View>
               </TouchableOpacity>
-              <DelhiPicker onChoose={area=>{
-                const store=useFilterStore.getState();
-                store.resetFilters();store.setSearch(area);router.push("/(root)/(tabs)/search");
-              }}/>
             </View>
 
-            {/* Featured Section */}
-            {(loading || error || featured.some(row=>!hidden(row,exclusions))) && <View className="mb-6">
+            {/* Actual listings only; never substitute stock imagery. */}
+            {(loading || error || liveNow.some((row) => !hidden(row, exclusions))) && <View className="mb-6">
               <Text className="text-[#162D26] text-lg font-bold px-5 mb-4">
-                Featured PGs
+                Live now
               </Text>
 
               {loading ? (
@@ -249,7 +294,7 @@ export default function HomeScreen() {
                 </View>
               ) : (
                 <FlatList
-                  data={featured.filter(row=>!hidden(row,exclusions))}
+                  data={liveNow.filter(row=>!hidden(row,exclusions))}
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => <FeaturedCard property={item} />}
                   horizontal
@@ -257,12 +302,19 @@ export default function HomeScreen() {
                   contentContainerStyle={{ paddingHorizontal: 20 }}
                   ListEmptyComponent={
                     <Text className="px-5 py-6 text-sm text-[#65716A]">
-                      New featured PGs will appear here.
+                      No live PGs to feature right now.
                     </Text>
                   }
                 />
               )}
             </View>}
+
+            <View className="mx-5">
+              <DelhiPicker {...campusInventory} onChoose={area=>{
+                const store=useFilterStore.getState();
+                store.resetFilters();store.setSearch(area);router.push("/(root)/(tabs)/search");
+              }}/>
+            </View>
 
             {/* Recommended Header */}
             <View className="mx-5 mb-4 flex-row flex-wrap items-center justify-between">

@@ -5,7 +5,13 @@ import { isRoomId } from "./housingLinks";
 const key = "habirove.pendingRoomSave";
 let memory: string | null = null;
 
-export function afterAuthPath(id: unknown): "/" | `/property/${string}?resumeSave=1` {
+export function afterAuthPath(
+  id: unknown,
+  returnSaved?: string | string[],
+): "/" | `/(root)/(tabs)/saved` | `/property/${string}?resumeSave=1` {
+  if (returnSaved === "1" || (Array.isArray(returnSaved) && returnSaved.includes("1"))) {
+    return "/(root)/(tabs)/saved";
+  }
   return isRoomId(id) ? `/property/${id}?resumeSave=1` : "/";
 }
 

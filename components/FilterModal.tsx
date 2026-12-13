@@ -46,8 +46,8 @@ const FOOD_OPTIONS: { label: string; value: boolean | null }[] = [
 
 const PREFERENCE_OPTIONS: { label: string; value: GenderPreference }[] = [
   { label: "Any PG", value: null },
-  { label: "Women", value: "female" },
-  { label: "Men", value: "male" },
+  { label: "Women only", value: "female" },
+  { label: "Men only", value: "male" },
 ];
 
 const SORT_OPTIONS: { label: string; value: PropertySort }[] = [
@@ -57,12 +57,12 @@ const SORT_OPTIONS: { label: string; value: PropertySort }[] = [
 ];
 
 const chip = (active: boolean) =>
-  `px-4 py-2 rounded-full border ${
-    active ? "bg-[#173d32] border-[#d7bc85]" : "bg-white border-gray-200"
+  `min-h-12 flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${
+    active ? "bg-[#E7F0EA] border-[#536B5F]" : "bg-[#FFFDF8] border-[#89978F]"
   }`;
 
 const chipText = (active: boolean) =>
-  `text-sm font-semibold ${active ? "text-white" : "text-gray-600"}`;
+  `text-sm font-semibold ${active ? "text-[#173D32]" : "text-[#34463D]"}`;
 
 export default function FilterModal({
   visible,
@@ -78,6 +78,8 @@ export default function FilterModal({
     maxPrice,
     foodIncluded,
     genderPreference,
+    acIncluded,
+    nearMetro,
     sortBy,
     setType,
     setBedrooms,
@@ -85,6 +87,8 @@ export default function FilterModal({
     setMaxPrice,
     setFoodIncluded,
     setGenderPreference,
+    setAcIncluded,
+    setNearMetro,
     setSortBy,
     resetFacets,
   } = useFilterStore();
@@ -101,6 +105,8 @@ export default function FilterModal({
     bedrooms: number | null;
     foodIncluded: boolean | null;
     genderPreference: GenderPreference;
+    acIncluded: boolean;
+    nearMetro: boolean;
     sortBy: PropertySort;
   } | null>(null);
   const [priceError, setPriceError] = useState<string | null>(null);
@@ -109,6 +115,8 @@ export default function FilterModal({
     bedrooms,
     foodIncluded,
     genderPreference,
+    acIncluded,
+    nearMetro,
     sortBy,
   ]);
   const currentFacetDraft =
@@ -120,6 +128,8 @@ export default function FilterModal({
           bedrooms,
           foodIncluded,
           genderPreference,
+          acIncluded,
+          nearMetro,
           sortBy,
         };
   const currentDraft =
@@ -131,7 +141,13 @@ export default function FilterModal({
     values: Partial<
       Pick<
         typeof currentFacetDraft,
-        "type" | "bedrooms" | "foodIncluded" | "genderPreference" | "sortBy"
+        | "type"
+        | "bedrooms"
+        | "foodIncluded"
+        | "genderPreference"
+        | "acIncluded"
+        | "nearMetro"
+        | "sortBy"
       >
     >
   ) => {
@@ -168,6 +184,8 @@ export default function FilterModal({
     maxPrice !== null,
     foodIncluded !== null,
     genderPreference !== null,
+    acIncluded,
+    nearMetro,
     sortBy !== "newest",
   ].filter(Boolean).length;
 
@@ -201,6 +219,8 @@ export default function FilterModal({
     setMaxPrice(max);
     setFoodIncluded(currentFacetDraft.foodIncluded);
     setGenderPreference(currentFacetDraft.genderPreference);
+    setAcIncluded(currentFacetDraft.acIncluded);
+    setNearMetro(currentFacetDraft.nearMetro);
     setSortBy(currentFacetDraft.sortBy);
     handleClose();
   };
@@ -228,14 +248,14 @@ export default function FilterModal({
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
-      <View className="flex-1 bg-gray-50">
+      <View className="flex-1 bg-[#FBF9F4]">
         {/* Header */}
-        <View className="flex-row items-center justify-between px-5 pt-6 pb-4 bg-white border-b border-gray-100">
-          <TouchableOpacity onPress={handleClose} className="p-1">
+        <View className="flex-row items-center justify-between px-5 pt-6 pb-4 bg-[#FFFDF8] border-b border-[#89978F]">
+          <TouchableOpacity onPress={handleClose} className="min-h-12 min-w-12 items-center justify-center">
             <Ionicons name="close" size={22} color="#374151" />
           </TouchableOpacity>
-          <Text className="text-lg font-bold text-gray-900">Filters</Text>
-          <TouchableOpacity onPress={handleReset}>
+          <Text className="text-lg font-bold text-[#162D26]">Filters</Text>
+          <TouchableOpacity onPress={handleReset} className="min-h-12 min-w-12 items-center justify-center">
             <Text className="text-[#173d32] font-semibold text-sm">Reset</Text>
           </TouchableOpacity>
         </View>
@@ -246,7 +266,7 @@ export default function FilterModal({
           showsVerticalScrollIndicator={false}
         >
           {/* Room Type */}
-          <Text className="text-base font-bold text-gray-800 mb-3">
+          <Text className="text-base font-bold text-[#162D26] mb-3">
             Room Type
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -254,10 +274,12 @@ export default function FilterModal({
               <TouchableOpacity
                 key={String(item.value)}
                 accessibilityRole="button"
+                accessibilityState={{ selected: currentFacetDraft.type === item.value }}
                 onPress={() => updateFacetDraft({ type: item.value })}
                 className={chip(currentFacetDraft.type === item.value)}
                 style={shadow}
               >
+                {currentFacetDraft.type === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
                 <Text className={chipText(currentFacetDraft.type === item.value)}>
                   {item.label}
                 </Text>
@@ -266,7 +288,7 @@ export default function FilterModal({
           </View>
 
           {/* Bedrooms */}
-          <Text className="text-base font-bold text-gray-800 mb-3">
+          <Text className="text-base font-bold text-[#162D26] mb-3">
             Bedrooms at the property
           </Text>
           <View className="flex-row gap-2 mb-6">
@@ -274,17 +296,18 @@ export default function FilterModal({
               <TouchableOpacity
                 key={String(item.value)}
                 accessibilityRole="button"
+                accessibilityState={{ selected: currentFacetDraft.bedrooms === item.value }}
                 onPress={() => updateFacetDraft({ bedrooms: item.value })}
                 className={`flex-1 items-center py-3 rounded-2xl border ${
                   currentFacetDraft.bedrooms === item.value
-                    ? "bg-[#173d32] border-[#d7bc85]"
-                    : "bg-white border-gray-200"
+                    ? "bg-[#E7F0EA] border-[#536B5F]"
+                    : "bg-[#FFFDF8] border-[#89978F]"
                 }`}
                 style={shadow}
               >
                 <Text
                   className={`text-sm font-bold ${
-                    currentFacetDraft.bedrooms === item.value ? "text-white" : "text-gray-600"
+                    currentFacetDraft.bedrooms === item.value ? "text-[#173D32]" : "text-[#34463D]"
                   }`}
                 >
                   {item.label}
@@ -293,7 +316,7 @@ export default function FilterModal({
             ))}
           </View>
 
-          <Text className="text-base font-bold text-gray-800 mb-3">
+          <Text className="text-base font-bold text-[#162D26] mb-3">
             Food arrangement
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -301,10 +324,12 @@ export default function FilterModal({
               <TouchableOpacity
                 key={String(item.value)}
                 accessibilityRole="button"
+                accessibilityState={{ selected: currentFacetDraft.foodIncluded === item.value }}
                 onPress={() => updateFacetDraft({ foodIncluded: item.value })}
                 className={chip(currentFacetDraft.foodIncluded === item.value)}
                 style={shadow}
               >
+                {currentFacetDraft.foodIncluded === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
                 <Text className={chipText(currentFacetDraft.foodIncluded === item.value)}>
                   {item.label}
                 </Text>
@@ -312,7 +337,7 @@ export default function FilterModal({
             ))}
           </View>
 
-          <Text className="text-base font-bold text-gray-800 mb-3">
+          <Text className="text-base font-bold text-[#162D26] mb-3">
             PG preference
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -320,19 +345,49 @@ export default function FilterModal({
               <TouchableOpacity
                 key={String(item.value)}
                 accessibilityRole="button"
+                accessibilityState={{ selected: currentFacetDraft.genderPreference === item.value }}
                 onPress={() => updateFacetDraft({ genderPreference: item.value })}
                 className={chip(currentFacetDraft.genderPreference === item.value)}
                 style={shadow}
               >
+                {currentFacetDraft.genderPreference === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
                 <Text className={chipText(currentFacetDraft.genderPreference === item.value)}>
                   {item.label}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
+          <Text className="mb-6 -mt-4 text-sm leading-5 text-[#46564D]">
+            Gender and amenity details are owner-reported, not independently verified. Women-only and men-only filters include only listings that explicitly state that preference.
+          </Text>
+
+          <Text className="text-base font-bold text-[#162D26] mb-3">
+            Owner-reported amenities
+          </Text>
+          <View className="flex-row flex-wrap gap-2 mb-2">
+            {([
+              { label: "AC included", key: "acIncluded" as const, active: currentFacetDraft.acIncluded },
+              { label: "Near metro", key: "nearMetro" as const, active: currentFacetDraft.nearMetro },
+            ]).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                accessibilityRole="button"
+                accessibilityState={{ selected: item.active }}
+                onPress={() => updateFacetDraft({ [item.key]: !item.active })}
+                className={chip(item.active)}
+                style={shadow}
+              >
+                {item.active && <Ionicons name="checkmark" size={16} color="#173D32" />}
+                <Text className={chipText(item.active)}>{item.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text className="mb-6 text-sm leading-5 text-[#46564D]">
+            Older free-text amenity details are matched cautiously.
+          </Text>
 
           {/* Monthly Rent */}
-          <Text className="text-base font-bold text-gray-800 mb-3">
+          <Text className="text-base font-bold text-[#162D26] mb-3">
             Monthly Rent (₹)
           </Text>
           <View className="flex-row gap-3 mb-3">
@@ -351,16 +406,16 @@ export default function FilterModal({
               },
             ].map(({ label, value, onChange, placeholder }) => (
               <View key={label} className="flex-1">
-                <Text className="text-xs text-gray-500 mb-1.5 font-medium">
+                <Text className="text-xs text-[#46564D] mb-1.5 font-medium">
                   {label}
                 </Text>
                 <View
-                  className="flex-row items-center bg-white rounded-2xl px-3 border border-gray-200"
+                  className="flex-row items-center bg-[#FFFDF8] rounded-2xl px-3 border border-[#89978F]"
                   style={shadow}
                 >
                   <Text className="text-gray-400 text-sm mr-1">₹</Text>
                   <TextInput
-                    className="flex-1 py-3 text-gray-800"
+                    className="flex-1 py-3 text-[#162D26]"
                     placeholder={placeholder}
                     placeholderTextColor="#9CA3AF"
                     keyboardType="numeric"
@@ -430,7 +485,7 @@ export default function FilterModal({
         </ScrollView>
 
         {/* Apply Button */}
-        <View className="px-5 pb-8 pt-4 bg-white border-t border-gray-100">
+        <View className="px-5 pb-8 pt-4 bg-[#FFFDF8] border-t border-[#89978F]">
           <TouchableOpacity
             onPress={handleApply}
             className="bg-[#173d32] rounded-2xl py-4 items-center"

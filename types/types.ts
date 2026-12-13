@@ -1,5 +1,5 @@
 export const PROPERTY_COLUMNS =
-  "id,publisher_key,title,description,room_type,monthly_rent,security_deposit,gender_preference,food_included,amenities,available_from,bedrooms,bathrooms,area_sqft,address,city,latitude,longitude,images,is_featured,is_sold,created_at";
+  "id,publisher_key,title,description,room_type,monthly_rent,security_deposit,gender_preference,food_included,amenities,ac_included,near_metro,available_from,bedrooms,bathrooms,area_sqft,address,city,latitude,longitude,images,is_featured,is_sold,created_at";
 
 export type PgRoomType =
   | "single_room"
@@ -21,6 +21,8 @@ export interface Property {
   gender_preference: "any" | "male" | "female" | string;
   food_included: boolean;
   amenities: string[];
+  ac_included?: boolean | null;
+  near_metro?: boolean | null;
   available_from: string | null;
   bedrooms: number;
   bathrooms: number;

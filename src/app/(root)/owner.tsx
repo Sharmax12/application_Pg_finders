@@ -128,6 +128,8 @@ export default function OwnerScreen() {
           <Choices label="Room type" options={ROOM_TYPES} value={form.room} onChange={(room) => patch({room})} />
           <Choices label="Resident preference" options={PREFERENCES} value={form.preference} onChange={(preference) => patch({preference})} />
           <Choices label="Meals included?" options={["yes","no"] as const} value={form.food === null ? null : form.food ? "yes" : "no"} onChange={(food) => patch({food: food === "yes"})} />
+          <Choices label="Air conditioning included in rent?" options={["not_reported","yes","no"] as const} value={form.acIncluded === null ? "not_reported" : form.acIncluded ? "yes" : "no"} onChange={(value) => patch({acIncluded: value === "not_reported" ? null : value === "yes"})} />
+          <Choices label="Near a metro station?" options={["not_reported","yes","no"] as const} value={form.nearMetro === null ? "not_reported" : form.nearMetro ? "yes" : "no"} onChange={(value) => patch({nearMetro: value === "not_reported" ? null : value === "yes"})} />
           <Field label="Available from (YYYY-MM-DD, optional)" value={form.available} onChange={(available) => patch({available})} maxLength={10} />
           <Field label="Amenities (comma-separated)" value={form.amenities} onChange={(amenities) => patch({amenities})} maxLength={1000} multiline />
           <Text className="mb-2 text-sm text-[#46564D]">Include meal days, electricity rates, any meter split and one-time fees in the description.</Text>

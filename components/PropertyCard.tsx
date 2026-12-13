@@ -1,4 +1,7 @@
-import { rememberSave } from "../lib/saveIntent";
+import {
+  readLocalProductData,
+  toggleGuestSaved,
+} from "../lib/localProductStorage";
 import CompareToggle from "./CompareToggle";
 import ListingSummary from "./ListingSummary";
 import { useSavedProperty } from "../hooks/useSavedProperty";
@@ -6,6 +9,7 @@ import { useAuth } from "@clerk/expo";
 import type { Property } from "../types/types";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   Alert,
   TouchableOpacity,
@@ -15,7 +19,7 @@ import {
 export default function PropertyCard({
   property,
   onUnsave,
-  showSave = false,
+  showSave = true,
 }: {
   property: Property;
   onUnsave?: () => void;
@@ -27,30 +31,51 @@ export default function PropertyCard({
     property.id,
     onUnsave
   );
+  const [guestSaved, setGuestSaved] = useState(false);
+  const saved = userId ? isSaved : guestSaved;
 
-  const handleToggleSave = () => {
+  useEffect(() => {
+    if (userId) return undefined;
+
+    let isCurrent = true;
+    void readLocalProductData()
+      .then(({ data }) => {
+        if (isCurrent) {
+          setGuestSaved(data.guestSaved.some((item) => item.id === property.id));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Could not read the guest shortlist:", error);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [property.id, userId]);
+
+  const handleToggleSave = async () => {
     if (!userId) {
-      Alert.alert(
-        "Sign in to save PGs",
-        "Create a free account to keep your shortlist.",
-        [
-          { text: "Not now", style: "cancel" },
-          { text: "Sign in", onPress: async () => {
-            await rememberSave(property.id);
-            router.push({ pathname: "/sign-in", params: { returnRoom: property.id } });
-          } },
-        ]
-      );
+      try {
+        const { data } = await toggleGuestSaved(property);
+        const nextSaved = data.guestSaved.some((item) => item.id === property.id);
+        setGuestSaved(nextSaved);
+        if (!nextSaved) onUnsave?.();
+      } catch (error) {
+        console.error("Could not update the guest shortlist:", error);
+        Alert.alert("Unable to save this place", "Please try again.");
+      }
       return;
     }
 
-    void toggleSave().catch((error) => {
+    try {
+      await toggleSave();
+    } catch (error) {
       console.error("Failed to update saved property:", error);
       Alert.alert(
         "Unable to update saved properties",
         error instanceof Error ? error.message : "Please try again."
       );
-    });
+    }
   };
 
   return (
@@ -68,13 +93,13 @@ export default function PropertyCard({
         {showSave && (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={isSaved ? "Remove saved property" : "Save property"}
-            accessibilityState={{ selected: isSaved, disabled: saveLoading }}
+            accessibilityLabel={saved ? "Remove saved property" : "Save property"}
+            accessibilityState={{ selected: saved, disabled: Boolean(userId && saveLoading) }}
             onPress={handleToggleSave}
-            disabled={saveLoading}
+            disabled={Boolean(userId && saveLoading)}
             className="min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#E2DBCD]"
           >
-            <Ionicons name={isSaved ? "heart" : "heart-outline"} size={22} color={isSaved ? "#B64040" : "#173D32"} />
+            <Ionicons name={saved ? "heart" : "heart-outline"} size={22} color={saved ? "#B64040" : "#173D32"} />
           </TouchableOpacity>
         )}
       </View>

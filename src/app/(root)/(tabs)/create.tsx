@@ -114,6 +114,51 @@ function Toggle({
   );
 }
 
+function ReportedSignal({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean | null;
+  onChange: (value: boolean | null) => void;
+}) {
+  const options = [
+    { label: "Not reported", value: null },
+    { label: "Yes", value: true },
+    { label: "No", value: false },
+  ] as const;
+  return (
+    <View className={sectionClass}>
+      <Text className={labelClass}>{label}</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {options.map((option) => {
+          const selected = value === option.value;
+          return (
+            <TouchableOpacity
+              key={option.label}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(option.value)}
+              className={`min-h-12 flex-row items-center gap-1.5 rounded-full border px-4 ${
+                selected
+                  ? "border-[#536B5F] bg-[#E7F0EA]"
+                  : "border-[#89978F] bg-white"
+              }`}
+            >
+              {selected && <Ionicons name="checkmark" size={16} color="#173D32" />}
+              <Text className={`font-semibold ${selected ? "text-[#173D32]" : "text-[#34463D]"}`}>
+                {option.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <Text className="mt-1 text-xs text-[#46564D]">Owner-reported; not independently verified.</Text>
+    </View>
+  );
+}
+
 interface FormState {
   title: string;
   description: string;
@@ -121,6 +166,8 @@ interface FormState {
   securityDeposit: string;
   genderPreference: "any" | "male" | "female";
   foodIncluded: boolean;
+  acIncluded: boolean | null;
+  nearMetro: boolean | null;
   amenities: string;
   availableFrom: string;
   type: PropertyType;
@@ -145,6 +192,8 @@ const INITIAL_FORM: FormState = {
   securityDeposit: "",
   genderPreference: "any",
   foodIncluded: false,
+  acIncluded: null,
+  nearMetro: null,
   amenities: "",
   availableFrom: "",
   type: "private_room",
@@ -386,6 +435,8 @@ export default function CreatePropertyScreen() {
         room_type: form.type,
         gender_preference: form.genderPreference,
         food_included: form.foodIncluded,
+        ac_included: form.acIncluded,
+        near_metro: form.nearMetro,
         amenities: form.amenities.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 30),
         available_from: availableFrom || null,
         bedrooms: form.bedrooms,
@@ -630,6 +681,16 @@ export default function CreatePropertyScreen() {
               onChange={(v) => updateForm({ foodIncluded: v })}
             />
           </View>
+          <ReportedSignal
+            label="AC included in rent?"
+            value={form.acIncluded}
+            onChange={(acIncluded) => updateForm({ acIncluded })}
+          />
+          <ReportedSignal
+            label="Near a metro station?"
+            value={form.nearMetro}
+            onChange={(nearMetro) => updateForm({ nearMetro })}
+          />
 
           <View className={sectionClass}>
             <Text className={labelClass}>Available from (optional)</Text>

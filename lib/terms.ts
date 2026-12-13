@@ -1,3 +1,5 @@
+import { CONTACT_EMAILS } from "./contactEmails";
+
 export const sections = [
   {
     heading: "1. Using Habirove",
@@ -58,7 +60,7 @@ export const sections = [
   {
     heading: "9. Contact",
     paragraphs: [
-      "For questions about these terms, safety concerns, or a report about a listing, contact aniruddhsharma669@gmail.com. We will review reports and respond as reasonably practicable.",
+      `For questions about these terms, contact ${CONTACT_EMAILS.legal}. For safety concerns or a report about a listing, contact ${CONTACT_EMAILS.support}. We will review reports and respond as reasonably practicable.`,
     ],
   },
 ];

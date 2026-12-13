@@ -1,86 +1,174 @@
 import { useState } from "react";
-import { Text, TouchableOpacity, View, ScrollView } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { campuses, delhiAreas } from "../lib/delhi";
+import type { CampusInventory } from "../lib/campusInventory";
 
 export default function DelhiPicker({
   onChoose,
+  inventory,
+  loading,
+  error,
+  retry,
 }: {
   onChoose: (area: string) => void;
+  inventory: CampusInventory[] | null;
+  loading: boolean;
+  error: string | null;
+  retry: () => void;
 }) {
   const [zone, setZone] = useState(0);
-  const [byCampus, toggle] = useState(false);
+  const [byCampus, toggle] = useState(true);
+  const [showAllCampuses, setShowAllCampuses] = useState(false);
+  const orderedCampuses = inventory ?? campuses.map((campus, initialIndex) => ({
+    ...campus,
+    count: 0,
+    initialIndex,
+  }));
+  const visibleCampuses = showAllCampuses
+    ? orderedCampuses
+    : orderedCampuses.slice(0, 4);
+
   return (
-    <View className="mb-5">
+    <View className="mb-6">
       <View className="flex-row flex-wrap items-center justify-between">
         <Text
           accessibilityRole="header"
-          className="text-lg font-bold text-[#162D26]"
+          className="text-xl font-bold text-[#162D26]"
         >
-          {byCampus ? "Search by campus" : "Explore Delhi"}
+          {byCampus ? "Campuses" : "Explore Delhi by area"}
         </Text>
         <TouchableOpacity
-          className="min-h-12 justify-center"
+          className="min-h-12 justify-center px-2"
           accessibilityRole="button"
           onPress={() => toggle(!byCampus)}
         >
-          <Text className="font-semibold text-[#80591E] underline">
+          <Text className="font-semibold text-[#173D32] underline">
             {byCampus ? "Browse areas" : "Browse campuses"}
           </Text>
         </TouchableOpacity>
       </View>
-      {!byCampus && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 18 }}
-        >
-          {delhiAreas.map(({ region }, i) => (
+
+      {byCampus ? (
+        <>
+          <Text className="mb-3 text-sm leading-5 text-[#46564D]">
+            Pick a campus to search nearby areas. Check the actual route before
+            you visit.
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {visibleCampuses.map((campus) => {
+              const areas = campus.areas.filter(
+                (area) => area.toLocaleLowerCase() !== campus.name.toLocaleLowerCase(),
+              );
+              return (
+              <TouchableOpacity
+                key={campus.name}
+                accessibilityRole="button"
+                accessibilityLabel={`Search ${campus.name}${areas.length ? ` in ${areas.join(", ")}` : ""}. ${campus.count} live listings`}
+                onPress={() => onChoose(campus.name)}
+                className="min-h-20 w-[48%] justify-center rounded-xl border border-[#89978F] bg-[#FFFDF8] px-3 py-2"
+              >
+                <Text className="font-semibold text-[#173D32]" numberOfLines={1}>
+                  {campus.name}
+                </Text>
+                <Text className="mt-1 text-xs text-[#46564D]" numberOfLines={2}>
+                  {areas.length ? `Search ${areas.join(", ")}` : "Search this campus"}
+                </Text>
+                <Text className="mt-1 text-xs font-semibold text-[#173D32]">
+                  {inventory === null
+                    ? loading
+                      ? "Loading live count…"
+                      : "Live count unavailable"
+                    : campus.count > 0
+                      ? `${campus.count} live PG${campus.count === 1 ? "" : "s"}`
+                      : "No listings yet"}
+                </Text>
+              </TouchableOpacity>
+              );
+            })}
+          </View>
+          {error && (
+            <View className="mt-2 flex-row items-center justify-between">
+              <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-[#46564D]">
+                Counts unavailable. Campus search is still available.
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={retry}
+                className="min-h-12 justify-center px-2"
+              >
+                <Text className="font-semibold text-[#173D32] underline">Retry</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {campuses.length > 4 && (
             <TouchableOpacity
-              key={region}
-              onPress={() => setZone(i)}
               accessibilityRole="button"
-              accessibilityState={{ selected: zone === i }}
-              className={
-                zone === i
-                  ? "min-h-12 justify-center border-b-2 border-[#173D32]"
-                  : "min-h-12 justify-center border-b border-[#E2DBCD]"
-              }
+              accessibilityState={{ expanded: showAllCampuses }}
+              onPress={() => setShowAllCampuses(!showAllCampuses)}
+              className="min-h-12 justify-center self-start px-2"
             >
-              <Text
+              <Text className="font-semibold text-[#173D32] underline">
+                {showAllCampuses
+                  ? "Show fewer campuses"
+                  : `See all ${campuses.length} campuses`}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </>
+      ) : (
+        <>
+          <Text className="mb-2 text-sm leading-5 text-[#46564D]">
+            Choose an area to check current listings. Availability can change.
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {delhiAreas.map(({ region }, i) => (
+              <TouchableOpacity
+                key={region}
+                onPress={() => setZone(i)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: zone === i }}
                 className={
-                  zone === i ? "font-bold text-[#173D32]" : "text-[#53645A]"
+                  zone === i
+                    ? "min-h-12 justify-center rounded-full bg-[#173D32] px-4"
+                    : "min-h-12 justify-center rounded-full border border-[#89978F] bg-[#FFFDF8] px-4"
                 }
               >
-                {region}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+                <Text
+                  className={
+                    zone === i
+                      ? "font-bold text-white"
+                      : "font-semibold text-[#173D32]"
+                  }
+                >
+                  {region}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <View className="mt-2">
+            {delhiAreas[zone].places.map((area) => (
+              <TouchableOpacity
+                key={area}
+                accessibilityRole="button"
+                accessibilityLabel={`Find PGs in ${area}`}
+                onPress={() => onChoose(area)}
+                className="min-h-14 flex-row items-center justify-between border-b border-[#D7D7CB] py-2"
+              >
+                <View>
+                  <Text className="text-base font-semibold text-[#173D32]">
+                    {area}
+                  </Text>
+                  <Text className="mt-1 text-xs text-[#46564D]">
+                  Search this area
+                  </Text>
+                </View>
+                <Ionicons name="search-outline" color="#173D32" size={19} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
       )}
-      <Text className="my-2 text-sm leading-5 text-[#53645A]">
-        {byCampus
-          ? "Search nearby areas. Confirm travel time to your gate."
-          : "Search shortcuts only. Room availability varies by area."}
-      </Text>
-      <View className="flex-row flex-wrap">
-        {(byCampus ? campuses.map((c) => c.name) : delhiAreas[zone].places).map(
-          (area) => (
-            <TouchableOpacity
-              key={area}
-              accessibilityRole="button"
-              accessibilityLabel={"Find PGs in " + area}
-              onPress={() => onChoose(area)}
-              className="min-h-14 w-1/2 flex-row items-center justify-between border-b border-[#D7D7CB] pr-3"
-            >
-              <Text className="flex-1 py-2 text-base text-[#173D32]">
-                {area}
-              </Text>
-              <Ionicons name="arrow-forward" color="#53645A" size={16} />
-            </TouchableOpacity>
-          ),
-        )}
-      </View>
     </View>
   );
 }

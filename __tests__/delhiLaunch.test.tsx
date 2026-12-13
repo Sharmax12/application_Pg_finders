@@ -7,7 +7,12 @@ import {
   queryFor,
   isDelhiCity,
   cityFilter,
+  cityNames,
 } from "../lib/delhi";
+import {
+  fetchCampusInventory,
+  sortCampusesByInventory,
+} from "../lib/campusInventory";
 import { newQuote, quoteSummary } from "../lib/localBudget";
 import { hidden, changeHidden, useHidden } from "../store/hiddenListings";
 import DelhiPicker from "../components/DelhiPicker";
@@ -46,13 +51,76 @@ test("city scope and campus expansion do not combine the three NSUT campuses", (
   expect(cityFilter).toContain('city.ilike."Delhi"');
   expect(queryFor("JMI")).toContain("Jamia Nagar");
 });
+test("campus tiles use the same area terms as Search and refresh counts together", async () => {
+  const listings = [
+    { id: "dwarka", title: "Dwarka PG", address: "Kakrola", city: "Delhi", is_sold: false, monthly_rent: 8000 },
+    { id: "east", title: "NSUT East PG", address: "Geeta Colony", city: "Delhi", is_sold: false, monthly_rent: 9000 },
+    { id: "old", title: "Dwarka old room", address: "Dwarka", city: "Delhi", is_sold: true, monthly_rent: 7000 },
+    { id: "no-rent", title: "Dwarka room", address: "Dwarka", city: "Delhi", is_sold: false, monthly_rent: null },
+  ];
+  const countForAreas = (areas: string[]) =>
+    new Set(
+      listings
+        .filter(
+          (listing) =>
+            !listing.is_sold &&
+            listing.monthly_rent !== null &&
+            cityNames.some((city) => city.toLowerCase() === listing.city.toLowerCase()) &&
+            areas.some((area) =>
+              `${listing.title} ${listing.address}`
+                .toLowerCase()
+                .includes(area.toLowerCase()),
+            ),
+        )
+        .map((listing) => listing.id),
+    ).size;
+  mockRpc.mockImplementationOnce(
+    (_name: string, args: { p_campuses: { name: string; areas: string[] }[] }) =>
+      Promise.resolve({
+        data: args.p_campuses.map(({ name, areas }) => ({
+          campus_name: name,
+          listing_count: countForAreas(areas),
+        })),
+        error: null,
+      }),
+  );
+  const inventory = await fetchCampusInventory();
+  expect(mockRpc).toHaveBeenCalledWith("campus_listing_counts", {
+    p_campuses: campuses.map(({ name, areas }) => ({ name, areas })),
+    p_cities: cityNames,
+  });
+  for (const campus of campuses) {
+    const terms = termsFor(campus.name);
+    const tile = inventory.find((item) => item.name === campus.name);
+    expect(terms).toEqual(campus.areas);
+    expect(tile?.count).toBe(countForAreas(terms));
+    const searchExpression = queryFor(campus.name);
+    for (const term of terms) {
+      expect(searchExpression).toContain(`%${term}%`);
+    }
+  }
+  expect(sortCampusesByInventory(inventory)[0].count).toBeGreaterThanOrEqual(
+    sortCampusesByInventory(inventory)[1].count,
+  );
+});
 test("switch between a neighbourhood and a campus", async () => {
   const onChoose = jest.fn();
-  const screen = await render(<DelhiPicker onChoose={onChoose} />);
+  const screen = await render(
+    <DelhiPicker
+      onChoose={onChoose}
+      inventory={null}
+      loading={false}
+      error={null}
+      retry={jest.fn()}
+    />,
+  );
+  expect(screen.getByText("Campuses")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Browse areas"));
   await fireEvent.press(screen.getByText("East"));
-  await fireEvent.press(screen.getByText("Shahdara"));
+  await fireEvent.press(screen.getByLabelText("Find PGs in Shahdara"));
   await fireEvent.press(screen.getByText("Browse campuses"));
-  await fireEvent.press(screen.getByText("DU South"));
+  await fireEvent.press(screen.getByText("See all 10 campuses"));
+  await fireEvent.press(screen.getByLabelText(/^Search DU South/));
   expect(onChoose.mock.calls).toEqual([["Shahdara"], ["DU South"]]);
 });
 test("missing charge and unknown deposit remain distinct from zero", () => {

@@ -11,8 +11,11 @@ function AndroidTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: "#FFFDF8" },
-        tabBarActiveTintColor: "#173D32", tabBarInactiveTintColor: "#596960",
+        tabBarStyle: { backgroundColor: "#FFFDF8", borderTopColor: "#89978F" },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "500" },
+        tabBarItemStyle: { minHeight: 48 },
+        tabBarActiveTintColor: "#173D32",
+        tabBarInactiveTintColor: "#46564D",
       }}
     >
       <Tabs.Screen
@@ -64,7 +67,7 @@ function IosTabBar() {
   const isAdmin = useUserStore((state) => state.isAdmin);
 
   return (
-    <NativeTabs tintColor="#173D32">
+    <NativeTabs tintColor="#173D32" labelStyle={{ fontSize: 12 }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />

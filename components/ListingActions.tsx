@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Alert, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/superbase";
+import { CONTACT_EMAILS } from "../lib/contactEmails";
 import { changeHidden } from "../store/hiddenListings";
 import type { Property } from "../types/types";
 const reasons = [
@@ -34,7 +35,7 @@ export default function ListingActions({ property }: { property: Property }) {
       );
     } catch {
       tell(
-        "Report unconfirmed. Retry or contact aniruddhsharma669@gmail.com with room reference " +
+        "Report unconfirmed. Retry or contact " + CONTACT_EMAILS.support + " with room reference " +
           property.id +
           ".",
       );

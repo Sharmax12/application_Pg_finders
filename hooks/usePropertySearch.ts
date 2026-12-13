@@ -4,6 +4,7 @@ import {
   searchPropertyPage,
   type PropertySearchFilters,
 } from "../lib/propertySearch";
+import { trackDiscoveryEvent } from "../lib/analytics";
 import type { Property } from "../types/types";
 
 interface SearchState {
@@ -13,6 +14,7 @@ interface SearchState {
   loading: boolean;
   loadingMore: boolean;
   error: string | null;
+  genderUnspecifiedCount: number | null;
 }
 
 export function usePropertySearch(filters: PropertySearchFilters) {
@@ -35,6 +37,7 @@ export function usePropertySearch(filters: PropertySearchFilters) {
         loading: true,
         loadingMore: false,
         error: null,
+        genderUnspecifiedCount: null,
       });
 
       try {
@@ -48,7 +51,25 @@ export function usePropertySearch(filters: PropertySearchFilters) {
           loading: false,
           loadingMore: false,
           error: null,
+          genderUnspecifiedCount: result.genderUnspecifiedCount,
         });
+        const hasSearchIntent =
+          filters.search.trim() ||
+          filters.type ||
+          filters.bedrooms !== null ||
+          filters.minPrice !== null ||
+          filters.maxPrice !== null ||
+          filters.foodIncluded !== null ||
+          filters.genderPreference ||
+          filters.acIncluded ||
+          filters.nearMetro;
+        if (hasSearchIntent) {
+          void trackDiscoveryEvent(
+            result.properties.length
+              ? "search_result_nonzero"
+              : "search_result_zero",
+          );
+        }
       } catch (error) {
         console.error("Failed to fetch search properties:", error);
         if (!isCurrent || currentRequestId !== requestId.current) return;
@@ -60,6 +81,7 @@ export function usePropertySearch(filters: PropertySearchFilters) {
           loading: false,
           loadingMore: false,
           error: "Unable to search PGs. Please try again.",
+          genderUnspecifiedCount: null,
         });
       }
     };
@@ -70,7 +92,7 @@ export function usePropertySearch(filters: PropertySearchFilters) {
 
     return () => {
       isCurrent = false;
-      clearTimeout(timeout);
+      if (timeout) clearTimeout(timeout);
       if (requestId.current === currentRequestId) requestId.current += 1;
     };
   }, [filters, requestKey, retryCount]);
@@ -115,6 +137,7 @@ export function usePropertySearch(filters: PropertySearchFilters) {
           hasMore: result.hasMore,
           loadingMore: false,
           error: null,
+          genderUnspecifiedCount: current.genderUnspecifiedCount,
         };
       });
     } catch (error) {
@@ -145,6 +168,7 @@ export function usePropertySearch(filters: PropertySearchFilters) {
     loadingMore: currentState?.loadingMore ?? false,
     hasMore: currentState?.hasMore ?? false,
     error: currentState?.error ?? null,
+    genderUnspecifiedCount: currentState?.genderUnspecifiedCount ?? null,
     loadMore,
     retry,
   };

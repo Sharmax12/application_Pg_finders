@@ -2,6 +2,10 @@ import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import type { Property } from "../types/types";
 import { useFilterStore } from "../store/filterStore";
+import {
+  clearRecentSearches,
+  readLocalProductData,
+} from "../lib/localProductStorage";
 import HomeScreen from "../src/app/(root)/(tabs)/index";
 import SearchScreen from "../src/app/(root)/(tabs)/search";
 
@@ -30,10 +34,23 @@ type Query = {
 
 const mockResults: (Result | Promise<Result>)[] = [];
 const mockQueries: QueryRecord[] = [];
+const mockRpc = jest.fn(
+  (name: string, args: { p_campuses?: { name: string }[] }) =>
+    Promise.resolve({
+      data:
+        name === "campus_listing_counts"
+          ? args.p_campuses?.map(({ name: campusName }) => ({
+              campus_name: campusName,
+              listing_count: 0,
+            }))
+          : null,
+      error: null,
+    }),
+);
 const renderScreen = (element: ReactElement) => Promise.resolve(render(element));
 const completeEvent = (event: unknown) => Promise.resolve(event);
 
-const mockFrom = jest.fn(() => {
+const mockFrom = jest.fn((_relation: string) => {
   const record: QueryRecord = { eq: [], gte: [], lte: [], or: [], not: [] };
   mockQueries.push(record);
 
@@ -67,7 +84,10 @@ const mockFrom = jest.fn(() => {
 });
 
 jest.mock("../lib/superbase", () => ({
-  supabase: { from: (...args: Parameters<typeof mockFrom>) => mockFrom(...args) },
+  supabase: {
+    from: (...args: Parameters<typeof mockFrom>) => mockFrom(...args),
+    rpc: (...args: Parameters<typeof mockRpc>) => mockRpc(...args),
+  },
 }));
 
 jest.mock("@clerk/expo", () => ({
@@ -139,6 +159,7 @@ beforeEach(() => {
   mockResults.length = 0;
   mockQueries.length = 0;
   mockFrom.mockClear();
+  mockRpc.mockClear();
   useFilterStore.getState().resetFilters();
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -155,7 +176,7 @@ describe("HomeScreen", () => {
     const screen = await renderScreen(<HomeScreen />);
 
     expect(await screen.findByText("Cedar House")).toBeTruthy();
-    expect(await screen.findByText("Recommended PG")).toBeTruthy();
+    expect((await screen.findAllByText("Recommended PG")).length).toBeGreaterThan(0);
     expect(mockQueries[0].eq).toContainEqual(["is_featured", true]);
     expect(mockQueries[1].eq).toContainEqual(["is_featured", false]);
   });
@@ -205,7 +226,7 @@ describe("SearchScreen", () => {
     enqueueResult({ data: [], error: null });
 
     const screen = await renderScreen(<SearchScreen />);
-    const input = screen.getByPlaceholderText("Search PGs, localities, colleges...");
+    const input = screen.getByPlaceholderText("Search by college, area or PG name");
     await completeEvent(fireEvent.changeText(input, 'Cedar", (West)'));
 
     await waitFor(() => {
@@ -235,6 +256,44 @@ describe("SearchScreen", () => {
     expect(mockQueries[0].lte).toContainEqual(["monthly_rent", 10000]);
   });
 
+  it("uses the active-rent view and requires an explicit gender-specific listing preference", async () => {
+    useFilterStore.getState().setGenderPreference("female");
+    enqueueResult({ data: [], error: null });
+
+    await renderScreen(<SearchScreen />);
+
+    await waitFor(() => {
+      expect(mockQueries.length).toBeGreaterThan(0);
+    });
+    expect(mockFrom.mock.calls[0][0]).toBe("active_rent_properties");
+    expect(mockQueries[0].eq).toContainEqual(["gender_preference", "female"]);
+    expect(mockQueries[0].eq).not.toContainEqual(["gender_preference", "any"]);
+  });
+
+  it("shows a campus-specific no-inventory state with a human contact action", async () => {
+    useFilterStore.getState().setSearch("NSUT East");
+    enqueueResult({ data: [], error: null });
+
+    const screen = await renderScreen(<SearchScreen />);
+
+    expect(await screen.findByText("No listings near NSUT East yet")).toBeTruthy();
+    expect(screen.getByText("Email the housing team")).toBeTruthy();
+    expect(screen.getByText("Open the housing enquiry form")).toBeTruthy();
+  });
+
+  it("does not save recent searches until the user submits", async () => {
+    await clearRecentSearches();
+    const screen = await renderScreen(<SearchScreen />);
+    const input = screen.getByPlaceholderText("Search by college, area or PG name");
+    await completeEvent(fireEvent.changeText(input, "Dwarka"));
+    expect((await readLocalProductData()).data.recentSearches).toEqual([]);
+
+    await completeEvent(fireEvent(input, "submitEditing"));
+    await waitFor(async () => {
+      expect((await readLocalProductData()).data.recentSearches).toEqual(["Dwarka"]);
+    });
+  });
+
   it("uses an exact match for bedroom counts below four", async () => {
     useFilterStore.getState().setBedrooms(2);
     enqueueResult({ data: [], error: null });
@@ -257,14 +316,14 @@ describe("SearchScreen", () => {
     );
 
     const screen = await renderScreen(<SearchScreen />);
-    expect(await screen.findByText("Searching...")).toBeTruthy();
+    expect(await screen.findByText("Searching listings…")).toBeTruthy();
     resolveRequest({ data: [], error: null });
-    expect(await screen.findByText("No PGs found")).toBeTruthy();
+    expect(await screen.findByText("No live PG listings to show right now")).toBeTruthy();
 
     enqueueResult({ data: null, error: { message: "Request failed" } });
     await completeEvent(
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search PGs, localities, colleges..."),
+        screen.getByPlaceholderText("Search by college, area or PG name"),
         "Pune"
       )
     );
@@ -285,7 +344,7 @@ describe("SearchScreen", () => {
     const screen = await renderScreen(<SearchScreen />);
     await completeEvent(
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search PGs, localities, colleges..."),
+        screen.getByPlaceholderText("Search by college, area or PG name"),
         "new"
       )
     );

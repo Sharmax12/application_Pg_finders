@@ -1,15 +1,21 @@
 import ListingActions from "../../../../components/ListingActions";
 import {hidden,useHidden} from "../../../../store/hiddenListings";
 import { openEnquiry, roomLink } from "../../../../lib/housingLinks";
-import { rememberSave, hasSaveIntent, clearSaveIntent } from "../../../../lib/saveIntent";
+import { hasSaveIntent, clearSaveIntent } from "../../../../lib/saveIntent";
 import { useSavedProperty } from "../../../../hooks/useSavedProperty";
 import { useAuth } from "@clerk/expo";
 import { useSuperbase as useSupabase } from "../../../../hooks/useSuperbase";
 import ImageViewer from "../../../../components/ImageViewer";
 import { formatPrice } from "../../../../lib/utils";
+import { queryProperties } from "../../../../lib/propertyData";
+import { ACTIVE_RENTAL_RELATION } from "../../../../lib/activeRentals";
+import {
+  readLocalProductData,
+  toggleGuestSaved,
+} from "../../../../lib/localProductStorage";
 import { supabase } from "../../../../lib/superbase";
 import { useUserStore } from "../../../../store/userStore";
-import { PROPERTY_COLUMNS, type Property } from "../../../../types/types";
+import type { Property } from "../../../../types/types";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +51,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
   const isAdmin = useUserStore((state) => state.isAdmin);
 
   const [property, setProperty] = useState<Property | null>(null);
+  const [guestSaved, setGuestSaved] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const savedIntent = useRef<string | null>(null);
@@ -57,6 +64,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
   const contactPending = useRef(false);
 
   const { isSaved, saveLoading, toggleSave, ensureSaved } = useSavedProperty(id ?? "");
+  const saved = userId ? isSaved : guestSaved;
   const authSupabase = useSupabase();
 
   useEffect(() => {
@@ -64,11 +72,13 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
 
     const fetchProperty = async () => {
       try {
-        const { data, error } = await supabase
-          .from("properties")
-          .select(PROPERTY_COLUMNS)
-          .eq("id", id)
-          .maybeSingle();
+        const { data, error } = await queryProperties<Property>((columns) =>
+          supabase
+            .from(ACTIVE_RENTAL_RELATION)
+            .select(columns)
+            .eq("id", id)
+            .maybeSingle(),
+        );
 
         if (error) {
           throw error;
@@ -96,6 +106,23 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
       isCurrent = false;
     };
   }, [id, attempt]);
+
+  useEffect(() => {
+    if (userId || !property || property.id !== id) return undefined;
+    let active = true;
+    void readLocalProductData()
+      .then(({ data }) => {
+        if (active) {
+          setGuestSaved(data.guestSaved.some((item) => item.id === property.id));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Could not read the guest shortlist:", error);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, property, userId]);
 
   useEffect(() => {
     if ((property&&hidden(property,exclusions)) || !userId || resumeSave !== "1" || !property || property.id !== id || property.is_sold || savedIntent.current === id) return;
@@ -194,26 +221,27 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
     }
   };
 
-  const handleToggleSave = () => {
+  const handleToggleSave = async () => {
     if (!userId) {
-      Alert.alert(
-        "Sign in to save this PG",
-        "Create a free account to keep a shortlist and come back to it later.",
-        [
-          { text: "Not now", style: "cancel" },
-          { text: "Sign in", onPress: async () => {
-            await rememberSave(id);
-            router.push({ pathname: "/sign-in", params: { returnRoom: id } });
-          } },
-        ]
-      );
+      if (!property) return;
+      try {
+        const { data } = await toggleGuestSaved(property);
+        const nextSaved = data.guestSaved.some((item) => item.id === property.id);
+        setGuestSaved(nextSaved);
+        setSaveNotice(nextSaved ? "Saved on this device." : "Removed from this device.");
+      } catch (error) {
+        console.error("Could not update the guest shortlist:", error);
+        Alert.alert("Unable to save this place", "Please try again.");
+      }
       return;
     }
 
-    void toggleSave().catch((error) => {
+    try {
+      await toggleSave();
+    } catch (error) {
       console.error("Failed to update saved property:", error);
       Alert.alert("Unable to update saved properties", "Please try again.");
-    });
+    }
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -340,16 +368,16 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
                 <Ionicons name="arrow-back" size={20} color="#111827" />
               </TouchableOpacity>
               <TouchableOpacity
-                accessibilityRole="button" accessibilityLabel={isSaved ? "Remove from shortlist" : "Save this room"} accessibilityState={{ selected: isSaved, busy: saveLoading }}
+                accessibilityRole="button" accessibilityLabel={saved ? "Remove from shortlist" : "Save this room"} accessibilityState={{ selected: saved, busy: Boolean(userId && saveLoading) }}
                 onPress={handleToggleSave}
-                disabled={saveLoading}
+                disabled={Boolean(userId && saveLoading)}
                 className="w-12 h-12 bg-white rounded-full items-center justify-center"
                 style={{ elevation: 3 }}
               >
                 <Ionicons
-                  name={isSaved ? "heart" : "heart-outline"}
+                  name={saved ? "heart" : "heart-outline"}
                   size={20}
-                  color={isSaved ? "#EF4444" : "#111827"}
+                  color={saved ? "#EF4444" : "#111827"}
                 />
               </TouchableOpacity>
             </View>

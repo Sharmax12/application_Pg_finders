@@ -1,6 +1,11 @@
 import {hidden,useHidden} from "../../../../store/hiddenListings";
-import {termsFor} from "../../../../lib/delhi";
-import { openEnquiry } from "../../../../lib/housingLinks";
+import { campuses, termsFor } from "../../../../lib/delhi";
+import {
+  canContactHousingOnWhatsApp,
+  openEmailHousingTeam,
+  openEnquiry,
+  openWhatsAppHousing,
+} from "../../../../lib/housingLinks";
 import CompareTray from "../../../../components/CompareTray";
 import {
   View,
@@ -12,19 +17,29 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useMemo, useState } from "react";
-import { useLocalSearchParams } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { formatPrice } from "../../../../lib/utils";
 import { usePropertySearch } from "../../../../hooks/usePropertySearch";
 import { useFilterStore } from "../../../../store/filterStore";
 import PropertyCard from "../../../../components/PropertyCard";
 import FilterModal from "../../../../components/FilterModal";
+import DelhiPicker from "../../../../components/DelhiPicker";
+import { useCampusInventory } from "../../../../hooks/useCampusInventory";
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  readLocalProductData,
+  removeRecentSearch,
+} from "../../../../lib/localProductStorage";
 
 export default function SearchScreen() {
   const exclusions = useHidden(state=>state.keys);
   const { openFilters } = useLocalSearchParams<{ openFilters?: string }>();
   const [showFilters, setShowFilters] = useState(openFilters === "true");
   const [lastOpenFiltersParam, setLastOpenFiltersParam] = useState(openFilters);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const campusInventory = useCampusInventory();
 
   if (lastOpenFiltersParam !== openFilters) {
     setLastOpenFiltersParam(openFilters);
@@ -38,6 +53,8 @@ export default function SearchScreen() {
   const maxPrice = useFilterStore((state) => state.maxPrice);
   const foodIncluded = useFilterStore((state) => state.foodIncluded);
   const genderPreference = useFilterStore((state) => state.genderPreference);
+  const acIncluded = useFilterStore((state) => state.acIncluded);
+  const nearMetro = useFilterStore((state) => state.nearMetro);
   const sortBy = useFilterStore((state) => state.sortBy);
   const setSearch = useFilterStore((state) => state.setSearch);
   const setType = useFilterStore((state) => state.setType);
@@ -46,6 +63,8 @@ export default function SearchScreen() {
   const setMaxPrice = useFilterStore((state) => state.setMaxPrice);
   const setFoodIncluded = useFilterStore((state) => state.setFoodIncluded);
   const setGenderPreference = useFilterStore((state) => state.setGenderPreference);
+  const setAcIncluded = useFilterStore((state) => state.setAcIncluded);
+  const setNearMetro = useFilterStore((state) => state.setNearMetro);
   const setSortBy = useFilterStore((state) => state.setSortBy);
   const resetFacets = useFilterStore((state) => state.resetFacets);
 
@@ -58,6 +77,8 @@ export default function SearchScreen() {
       maxPrice,
       foodIncluded,
       genderPreference,
+      acIncluded,
+      nearMetro,
       sortBy,
     }),
     [
@@ -68,6 +89,8 @@ export default function SearchScreen() {
       maxPrice,
       foodIncluded,
       genderPreference,
+      acIncluded,
+      nearMetro,
       sortBy,
     ]
   );
@@ -77,9 +100,26 @@ export default function SearchScreen() {
     loadingMore,
     hasMore,
     error,
+    genderUnspecifiedCount,
     loadMore,
     retry,
   } = usePropertySearch(filters);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isCurrent = true;
+      void readLocalProductData()
+        .then(({ data }) => {
+          if (isCurrent) setRecentSearches(data.recentSearches);
+        })
+        .catch((storageError: unknown) => {
+          console.error("Could not load recent searches:", storageError);
+        });
+      return () => {
+        isCurrent = false;
+      };
+    }, []),
+  );
 
   const visible=results.filter(row=>!hidden(row,exclusions));
   const activeFilterCount = [
@@ -89,8 +129,40 @@ export default function SearchScreen() {
     maxPrice !== null,
     foodIncluded !== null,
     genderPreference !== null,
+    acIncluded,
+    nearMetro,
     sortBy !== "newest",
   ].filter(Boolean).length;
+
+  const isUnfiltered = !search.trim() && activeFilterCount === 0;
+  const targetCampus = campuses.find(
+    (campus) => campus.name.toLocaleLowerCase() === search.trim().toLocaleLowerCase(),
+  );
+  const liveAlternative = targetCampus
+    ? campusInventory.inventory?.find(
+        (campus) => campus.name !== targetCampus.name && campus.count > 0,
+      )
+    : undefined;
+
+  const submitSearch = async (value = search) => {
+    const result = await addRecentSearch(value);
+    setRecentSearches(result.data.recentSearches);
+  };
+
+  const chooseCampusOrArea = async (value: string) => {
+    setSearch(value);
+    await submitSearch(value);
+  };
+
+  const deleteRecentSearch = async (value: string) => {
+    const result = await removeRecentSearch(value);
+    setRecentSearches(result.data.recentSearches);
+  };
+
+  const deleteAllRecentSearches = async () => {
+    const result = await clearRecentSearches();
+    setRecentSearches(result.data.recentSearches);
+  };
 
   const rentLabel =
     minPrice !== null && maxPrice !== null
@@ -124,10 +196,7 @@ export default function SearchScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#FBF9F4]">
       <View className="px-5 pt-4 pb-3">
-        <Text className="mb-1 text-2xl font-bold text-[#162D26]">Search Delhi</Text>
-        <Text className="mb-4 text-sm text-[#65716A]">
-          Compare rent, deposits, meals and location before you decide.
-        </Text>
+        <Text className="mb-3 text-2xl font-bold text-[#162D26]">Search Delhi</Text>
 
         <View className="flex-row items-center gap-3">
           <View
@@ -142,12 +211,13 @@ export default function SearchScreen() {
           >
             <Ionicons name="search-outline" size={18} color="#65716A" />
             <TextInput
-              className="flex-1 py-3 text-gray-800"
-              placeholder="Search PGs, localities, colleges..."
+              className="flex-1 py-3 text-[#162D26]"
+              placeholder="Search by college, area or PG name"
               placeholderTextColor="#53645A"
               value={search}
               maxLength={80}
               onChangeText={setSearch}
+              onSubmitEditing={() => void submitSearch()}
               autoCapitalize="none"
               returnKeyType="search"
               accessibilityLabel="Search PGs by name or location"
@@ -155,7 +225,8 @@ export default function SearchScreen() {
             {search.length > 0 && (
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="Clear search" className="h-12 w-12 items-center justify-center"
+                accessibilityLabel="Clear search"
+                className="h-12 w-12 items-center justify-center"
                 onPress={() => setSearch("")}
               >
                 <Ionicons name="close-circle" size={18} color="#65716A" />
@@ -167,9 +238,7 @@ export default function SearchScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open filters"
             onPress={() => setShowFilters(true)}
-            className={`h-12 w-12 items-center justify-center rounded-2xl ${
-              activeFilterCount > 0 ? "bg-[#173d32]" : "bg-[#FFFDF8]"
-            }`}
+            className="h-12 w-12 items-center justify-center rounded-2xl bg-[#173d32]"
             style={{
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 1 },
@@ -181,11 +250,11 @@ export default function SearchScreen() {
             <Ionicons
               name="options-outline"
               size={20}
-              color={activeFilterCount > 0 ? "#fff" : "#374151"}
+              color="#FFFFFF"
             />
             {activeFilterCount > 0 && (
-              <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-[#173D32]">
-                <Text className="text-[9px] font-bold text-white">
+              <View className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full border border-[#173D32] bg-[#E7F0EA]">
+                <Text className="text-[10px] font-bold text-[#173D32]">
                   {activeFilterCount}
                 </Text>
               </View>
@@ -214,9 +283,11 @@ export default function SearchScreen() {
               )}
             {genderPreference &&
               showChip(
-                genderPreference === "female" ? "Women" : "Men",
+                genderPreference === "female" ? "Women only" : "Men only",
                 () => setGenderPreference(null)
               )}
+            {acIncluded && showChip("AC included · owner-reported", () => setAcIncluded(false))}
+            {nearMetro && showChip("Near metro · owner-reported", () => setNearMetro(false))}
             {sortLabel && showChip(sortLabel, () => setSortBy("newest"))}
             <TouchableOpacity
               accessibilityRole="button"
@@ -242,17 +313,74 @@ export default function SearchScreen() {
         onEndReachedThreshold={0.35}
         ListHeaderComponent={
           <View className="mb-4">
-            {termsFor(search).length>1&&<Text className="mb-2 text-sm leading-5 text-[#46564D]">Searching for {termsFor(search).join(", ")}. Confirm the route to your gate.</Text>}
-            <Text accessibilityLiveRegion="polite" className="text-sm text-[#53645A]">
+            {isUnfiltered && (
+              <>
+                <DelhiPicker onChoose={chooseCampusOrArea} {...campusInventory} />
+                {recentSearches.length > 0 && (
+                  <View className="mb-5">
+                    <View className="mb-2 flex-row items-center justify-between">
+                      <Text className="text-base font-bold text-[#162D26]">Recent searches</Text>
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        onPress={() => void deleteAllRecentSearches()}
+                        className="min-h-12 justify-center px-2"
+                      >
+                        <Text className="font-semibold text-[#173D32] underline">Clear all</Text>
+                      </TouchableOpacity>
+                    </View>
+                    {recentSearches.map((item) => (
+                      <View key={item} className="min-h-12 flex-row items-center border-b border-[#CECBBE]">
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Search again for ${item}`}
+                          onPress={() => void chooseCampusOrArea(item)}
+                          className="min-h-12 flex-1 justify-center"
+                        >
+                          <Text className="text-sm font-medium text-[#173D32]">{item}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${item} from recent searches`}
+                          onPress={() => void deleteRecentSearch(item)}
+                          className="min-h-12 min-w-12 items-center justify-center"
+                        >
+                          <Ionicons name="close" size={18} color="#34463D" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </>
+            )}
+            {termsFor(search).length > 1 && (
+              <Text className="mb-2 text-sm leading-5 text-[#46564D]">
+                Searching listings mentioning {termsFor(search).join(", ")}. Confirm the route before visiting.
+              </Text>
+            )}
+            <Text accessibilityLiveRegion="polite" className="text-sm text-[#34463D]">
               {loading
-                ? "Searching..."
-                : error && results.length===0 ? "Search interrupted" : `Showing ${visible.length} PG${visible.length === 1 ? "" : "s"}`}
+                ? "Searching listings…"
+                : error && results.length === 0
+                  ? "Search interrupted"
+                  : results.length !== visible.length
+                    ? `${results.length} live PGs found · ${visible.length} shown on this device`
+                    : `Showing ${visible.length} PG${visible.length === 1 ? "" : "s"}`}
+            </Text>
+            {genderPreference && (
+              <Text accessibilityLiveRegion="polite" className="mt-1 text-sm leading-5 text-[#46564D]">
+                Owner-reported gender preference. {genderUnspecifiedCount === null
+                  ? "Listings without a stated restriction could not be counted."
+                  : `${genderUnspecifiedCount} listings do not state a ${genderPreference === "female" ? "women-only" : "men-only"} preference.`}
+              </Text>
+            )}
+            <Text className="mt-1 text-xs text-[#46564D]">
+              Listing and amenity details are owner-reported and may change.
             </Text>
           </View>
         }
         ListEmptyComponent={
           !loading ? (
-            <View className="items-center py-8">
+            <View accessibilityLiveRegion="polite" className="items-center py-8">
               {error ? (
                 <>
                   <Ionicons name="cloud-offline-outline" size={44} color="#65716A" />
@@ -266,16 +394,70 @@ export default function SearchScreen() {
                 </>
               ) : (
                 <>
-                  <Ionicons name="search-outline" size={48} color="#D1D5DB" />
-                  <Text className="mt-4 text-base text-[#65716A]">{results.length?"These rooms are hidden":"No PGs found"}</Text>
-                  {results.length>0&&<Text className="text-center text-sm text-[#46564D]">Open Profile to restore rooms or publishers hidden on this device.</Text>}
-                  <Text className="mt-1 text-center text-sm text-[#65716A]">
-                    {activeFilterCount || search.trim() ? "Try another locality or remove filters to see more rooms." : "Tell us the area and budget you need. The housing team can follow up by email."}
+                  <Ionicons name="search-outline" size={48} color="#536B5F" />
+                  <Text className="mt-4 text-center text-base font-semibold text-[#162D26]">
+                    {results.length > 0
+                      ? "These rooms are hidden"
+                      : targetCampus
+                        ? `No listings near ${targetCampus.name} yet`
+                        : isUnfiltered
+                          ? "No live PG listings to show right now"
+                          : "No listings match this search"}
                   </Text>
-                  {(activeFilterCount > 0 || Boolean(search.trim())) && <TouchableOpacity accessibilityRole="button" onPress={() => useFilterStore.getState().resetFilters()} className="mt-2 min-h-12 justify-center px-4"><Text className="font-semibold text-[#173D32] underline">Clear search and filters</Text></TouchableOpacity>}
+                  <Text className="mt-1 text-center text-sm leading-5 text-[#46564D]">
+                    {results.length > 0
+                      ? "Open Profile to restore listings or publishers hidden on this device."
+                      : targetCampus
+                        ? "You can email the housing team or explore another campus with live listings."
+                        : isUnfiltered
+                          ? "Check campuses and areas, or tell the housing team what you need."
+                          : "Try another area or widen your budget to see more rooms."}
+                  </Text>
+                  {targetCampus && liveAlternative && (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      onPress={() => void chooseCampusOrArea(liveAlternative.name)}
+                      className="mt-2 min-h-12 justify-center rounded-xl border border-[#536B5F] bg-[#E7F0EA] px-4"
+                    >
+                      <Text className="font-semibold text-[#173D32]">
+                        Explore {liveAlternative.name} · {liveAlternative.count} live PG{liveAlternative.count === 1 ? "" : "s"}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                  {(activeFilterCount > 0 || Boolean(search.trim())) && (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      onPress={() => useFilterStore.getState().resetFilters()}
+                      className="mt-2 min-h-12 justify-center px-4"
+                    >
+                      <Text className="font-semibold text-[#173D32] underline">Clear search and filters</Text>
+                    </TouchableOpacity>
+                  )}
                 </>
               )}
-              <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("housing")} className="mt-2 min-h-12 justify-center rounded-xl bg-[#173D32] px-4"><Text className="font-semibold text-white">Send a housing enquiry</Text></TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => void openEmailHousingTeam({ search, minPrice, maxPrice })}
+                className="mt-2 min-h-12 justify-center rounded-xl bg-[#173D32] px-4"
+              >
+                <Text className="font-semibold text-white">Email the housing team</Text>
+              </TouchableOpacity>
+              {canContactHousingOnWhatsApp && (
+                <TouchableOpacity
+                  accessibilityRole="link"
+                  onPress={() => void openWhatsAppHousing({ search, minPrice, maxPrice })}
+                  className="mt-1 min-h-12 justify-center px-4"
+                >
+                  <Text className="font-semibold text-[#173D32] underline">Message on WhatsApp</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                accessibilityRole="link"
+                onPress={() => void openEnquiry("housing")}
+                className="mt-1 min-h-12 justify-center px-4"
+              >
+                <Text className="font-semibold text-[#173D32] underline">Open the housing enquiry form</Text>
+              </TouchableOpacity>
             </View>
           ) : (
             <ActivityIndicator size="large" color="#173d32" className="py-20" />
