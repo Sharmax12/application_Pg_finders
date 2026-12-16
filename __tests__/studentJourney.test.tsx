@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import WelcomeScreen from "../src/app/index";
 import PropertyDetailScreen from "../src/app/(root)/property/[id]";
 import { afterAuthPath, rememberSave, hasSaveIntent, clearSaveIntent } from "../lib/saveIntent";
@@ -55,6 +56,17 @@ jest.mock("../lib/superbase", () => ({
 }));
 jest.mock("../components/ImageViewer", () => () => null);
 jest.mock("react-native-webview", () => ({ WebView: () => null }));
+jest.mock("react-native-safe-area-context", () => {
+  const React = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return {
+    SafeAreaView: ({ children, ...props }: { children?: ReactNode; [key: string]: unknown }) =>
+      React.createElement(View, props, children),
+    SafeAreaProvider: ({ children }: { children: ReactNode }) =>
+      React.createElement(View, null, children),
+    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  };
+});
 
 const room = { id: "room-7", title: "Test room", address: "Dwarka", city: "Delhi", room_type: "shared_room", monthly_rent: 8000, security_deposit: null, food_included: null, images: [] };
 beforeEach(async () => {

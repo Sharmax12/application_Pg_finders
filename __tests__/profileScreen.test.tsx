@@ -16,9 +16,14 @@ jest.mock("@clerk/expo", () => ({
   useAuth: () => ({ signOut: mockSignOut }),
 }));
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ replace: mockReplace }),
-}));
+jest.mock("expo-router", () => {
+  const React = jest.requireActual("react");
+  return {
+    useRouter: () => ({ replace: mockReplace }),
+    useFocusEffect: (callback: () => (() => void) | undefined) =>
+      React.useEffect(() => callback(), [callback]),
+  };
+});
 
 beforeEach(() => {
   mockUser.setProfileImage.mockClear().mockResolvedValue(undefined);
