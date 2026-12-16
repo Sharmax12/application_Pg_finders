@@ -76,7 +76,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose an image for your profile or, as an administrator, select photos to show on a public PG listing.",
+          "photosPermission": "Choose photos for a PG listing or evidence for a verification request. Verification evidence is uploaded for private administrator review.",
           "cameraPermission": false,
           "microphonePermission": false
         }

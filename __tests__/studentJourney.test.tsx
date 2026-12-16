@@ -11,6 +11,7 @@ const mockBrowser = jest.fn().mockResolvedValue({});
 const mockRead = jest.fn();
 const mockEnsure = jest.fn().mockResolvedValue(true);
 const mockHomeRows: unknown[] = [];
+const mockVerificationRead = jest.fn().mockResolvedValue({ data: null, error: null });
 type MockQueryBuilder = {
   select: (...args: unknown[]) => MockQueryBuilder;
   eq: (...args: unknown[]) => MockQueryBuilder;
@@ -28,6 +29,15 @@ const mockHomeQuery: MockQueryBuilder = {
   order: () => mockHomeQuery,
   limit: async () => ({ data: mockHomeRows, error: null }),
   maybeSingle: () => mockRead(),
+};
+const mockVerificationQuery: MockQueryBuilder = {
+  select: () => mockVerificationQuery,
+  eq: () => mockVerificationQuery,
+  or: () => mockVerificationQuery,
+  not: () => mockVerificationQuery,
+  order: () => mockVerificationQuery,
+  limit: async () => ({ data: [], error: null }),
+  maybeSingle: () => mockVerificationRead(),
 };
 let mockUser: string | null = null;
 let mockResume = "";
@@ -50,7 +60,10 @@ jest.mock("../hooks/useSuperbase", () => ({ useSuperbase: () => ({}) }));
 jest.mock("../hooks/useSavedProperty", () => ({ useSavedProperty: () => ({ ensureSaved: mockEnsure, isSaved: false, saveLoading: false }) }));
 jest.mock("../lib/superbase", () => ({
   supabase: {
-    from: () => mockHomeQuery,
+    from: (table: string) =>
+      table === "listing_verification_status"
+        ? mockVerificationQuery
+        : mockHomeQuery,
     rpc: async () => ({ data: [], error: null }),
   },
 }));
@@ -72,6 +85,7 @@ const room = { id: "room-7", title: "Test room", address: "Dwarka", city: "Delhi
 beforeEach(async () => {
   jest.clearAllMocks(); mockUser = null; mockResume = "";
   mockHomeRows.length = 0;
+  mockVerificationRead.mockResolvedValue({ data: null, error: null });
   await removeGuestSaved("room-7");
   await clearSaveIntent(); useFilterStore.getState().resetFilters();
 });
@@ -117,6 +131,24 @@ test("a failed room fetch can retry into the same listing and enquire without Wh
     expect(screen.getByText("Ask the manager")).toBeTruthy();
     expect(screen.queryByText("1/0")).toBeNull();
   } finally { jest.restoreAllMocks(); }
+});
+test("a listing detail shows verified status and the verification scope", async () => {
+  mockRead.mockResolvedValueOnce({ data: room });
+  mockVerificationRead.mockResolvedValueOnce({
+    data: {
+      property_id: "room-7",
+      owner_status: "verified",
+      listing_status: "verified",
+      owner_verified_at: "2026-03-08T00:00:00.000Z",
+      last_verified_at: "2026-03-08T00:00:00.000Z",
+    },
+    error: null,
+  });
+  const screen = await render(<PropertyDetailScreen />);
+  expect(await screen.findByText("Owner identity: Verified")).toBeTruthy();
+  expect(screen.getByText("Listing details: Verified")).toBeTruthy();
+  expect(screen.getByText(/Listing last verified/)).toBeTruthy();
+  expect(screen.getByText(/physical safety inspection/i)).toBeTruthy();
 });
 test("a withdrawn room offers another search and a general enquiry", async () => {
   mockRead.mockResolvedValueOnce({ data: null });

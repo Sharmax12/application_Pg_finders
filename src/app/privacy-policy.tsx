@@ -18,6 +18,7 @@ const sections: LegalSection[] = [
       "When you tap Email the housing team, the app prepares an email draft containing the campus or area and budget you entered. The draft stays in your email app unless you choose to send it. If no email app can open, the app copies those request details to the device clipboard and offers the general enquiry form. If you submit the web form, Netlify receives the reply email, place or room reference, optional preferences and message. No payment or subscription is created.",
       "The app records aggregate daily counts for searches that return results, searches with no results, email-draft taps and guest-shortlist sign-in actions. These events contain no search text, listing ID or account ID; Habirove stores the day, event name and count. Service providers may separately process standard connection and technical information.",
       "A student can search without location access. Administrators may choose to use their current location at a property to populate its public map coordinates. You can use manual entry instead. Selected profile images go to Clerk. Administrators can upload listing photos for public display.",
+      "If you request owner or listing verification, the app uploads the identity document, management-authority evidence, and property photos you select to a private Supabase storage bucket. Only the submitting account and authorised Habirove administrators can access those files. Public listing details may show the separate owner-identity and listing-verification outcomes and dates, but do not include evidence files, review notes, or account identifiers. Submit only material you are authorised to share; do not upload resident documents or payment details.",
       "The app may also process basic technical information needed by the authentication, hosting, database, and mobile-platform services that support it. Do not send passwords, payment card details, or other sensitive information to support.",
     ],
   },
@@ -41,6 +42,7 @@ const sections: LegalSection[] = [
     heading: "5. Storage and security",
     paragraphs: [
       "We use service providers and technical access controls intended to protect information. No internet service or method of electronic storage is completely secure, so we cannot promise absolute security. Keep your sign-in credentials confidential and notify us if you suspect unauthorised access.",
+      "Verification evidence is separated from public listing data and is available only through authenticated owner or administrator workflows. Listing verification does not mean that a physical safety inspection has taken place.",
     ],
   },
   {

@@ -103,7 +103,10 @@ export default function OwnerScreen() {
             <TouchableOpacity accessibilityRole="button" className={button + " flex-1"} onPress={() => { setEditing(null); setForm(blankOwnerForm()); setError(""); setNotice(""); }}><Text className="font-bold text-surface">New submission</Text></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" className="rounded-xl border border-border px-4 py-3" onPress={() => setReload((n) => n+1)}><Text>Refresh</Text></TouchableOpacity>
           </View>
-          {isAdmin && <TouchableOpacity accessibilityRole="button" className="mb-4 rounded-xl bg-canvas p-4" onPress={() => router.push("/(root)/owner-review")}><Text className="font-bold text-primary">Admin moderation queue</Text></TouchableOpacity>}
+          {isAdmin && <>
+            <TouchableOpacity accessibilityRole="button" className="mb-3 rounded-xl bg-canvas p-4" onPress={() => router.push("/(root)/owner-review")}><Text className="font-bold text-primary">Admin moderation queue</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" className="mb-4 rounded-xl bg-canvas p-4" onPress={() => router.push("/(root)/owner-verification-review")}><Text className="font-bold text-primary">Owner and listing verification queue</Text></TouchableOpacity>
+          </>}
           <Text className="mb-3 text-lg font-bold text-heading">Your submissions</Text>
           {rows.length === 0 && !error && <Text className="text-body">No submissions yet. Add your first accommodation above.</Text>}
           {rows.map((row) => <View key={row.id} className="mb-3 rounded-2xl border border-border bg-surface p-4">
@@ -135,7 +138,7 @@ export default function OwnerScreen() {
           <Field label="Amenities (comma-separated)" value={form.amenities} onChange={(amenities) => patch({amenities})} maxLength={1000} multiline />
           <Text className="mb-2 text-sm text-secondary">Include meal days, electricity rates, any meter split and one-time fees in the description.</Text>
           <Field label="Description" value={form.description} onChange={(description) => patch({description})} maxLength={2000} multiline />
-          <Text className="mb-3 text-xs leading-5 text-body">Photos and ownership verification are handled by the admin team for this version. Do not include personal identity documents or private resident information.</Text>
+          <Text className="mb-3 text-xs leading-5 text-body">After your listing is published, open it and choose “I manage this property — request verification” to submit identity, authority and property-photo evidence. Do not add personal documents or private resident information to this submission.</Text>
           <OwnerAgreement agreed={agreed} accept={accept} />
           {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mb-3 text-danger">{error}</Text>}
           <TouchableOpacity disabled={busy} accessibilityRole="button" className={button} onPress={() => void save("pending")}><Text className="font-bold text-surface">{busy ? "Saving…" : "Submit for review"}</Text></TouchableOpacity>

@@ -10,6 +10,7 @@ import ImageViewer from "../../../../components/ImageViewer";
 import { formatPrice } from "../../../../lib/utils";
 import { queryProperties } from "../../../../lib/propertyData";
 import { ACTIVE_RENTAL_RELATION } from "../../../../lib/activeRentals";
+import type { ListingVerificationStatus } from "../../../../lib/ownerVerification";
 import {
   readLocalProductData,
   toggleGuestSaved,
@@ -54,6 +55,10 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
   const [property, setProperty] = useState<Property | null>(null);
   const [guestSaved, setGuestSaved] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [listingVerification, setListingVerification] =
+    useState<ListingVerificationStatus | null>(null);
+  const [verificationLoading, setVerificationLoading] = useState(true);
+  const [verificationError, setVerificationError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const savedIntent = useRef<string | null>(null);
   const [saveNotice, setSaveNotice] = useState("");
@@ -107,6 +112,32 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
       isCurrent = false;
     };
   }, [id, attempt]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("listing_verification_status")
+          .select("property_id,owner_status,listing_status,owner_verified_at,last_verified_at")
+          .eq("property_id", id)
+          .maybeSingle();
+        if (error) throw error;
+        if (isCurrent) {
+          setListingVerification(data as ListingVerificationStatus | null);
+        }
+      } catch (error) {
+        console.error("Could not load listing verification status:", error);
+        if (isCurrent) setVerificationError(true);
+      } finally {
+        if (isCurrent) setVerificationLoading(false);
+      }
+    })();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [id]);
 
   useEffect(() => {
     if (userId || !property || property.id !== id) return undefined;
@@ -423,11 +454,73 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
             directly with the owner.
           </Text>
 
+          <View className="mb-4 rounded-2xl border border-border bg-surface p-4">
+            <View className="flex-row items-center gap-2">
+              <Ionicons
+                name={listingVerification?.listing_status === "verified" ? "shield-checkmark" : "shield-outline"}
+                size={20}
+                color={listingVerification?.listing_status === "verified" ? THEME.primary : THEME.secondary}
+              />
+              <Text className="font-semibold text-heading">
+                {verificationLoading
+                  ? "Checking verification status…"
+                  : verificationError
+                    ? "Verification status unavailable"
+                    : "Verification status"}
+              </Text>
+            </View>
+            {!verificationLoading && !verificationError ? (
+              <>
+                <Text className="ml-7 mt-2 text-sm text-body">
+                  Owner identity: {listingVerification?.owner_status === "verified"
+                    ? "Verified"
+                    : listingVerification?.owner_status === "changes_requested"
+                      ? "Changes requested"
+                      : "Not verified"}
+                </Text>
+                <Text className="ml-7 mt-1 text-sm text-body">
+                  Listing details: {listingVerification?.listing_status === "verified"
+                    ? "Verified"
+                    : listingVerification?.listing_status === "changes_requested"
+                      ? "Changes requested"
+                      : "Not verified"}
+                </Text>
+              </>
+            ) : null}
+            {!verificationLoading && !verificationError && listingVerification?.owner_verified_at ? (
+              <Text className="ml-7 mt-1 text-xs text-secondary">
+                Owner identity last verified {new Date(listingVerification.owner_verified_at).toLocaleDateString("en-IN")}
+              </Text>
+            ) : null}
+            {!verificationLoading && !verificationError && listingVerification?.last_verified_at ? (
+              <Text className="ml-7 mt-1 text-xs text-secondary">
+                Listing last verified {new Date(listingVerification.last_verified_at).toLocaleDateString("en-IN")}
+              </Text>
+            ) : null}
+            <Text className="mt-2 text-xs leading-5 text-secondary">
+              Owner identity and listing details are verified separately. Neither status is a physical safety inspection.
+            </Text>
+            {verificationError ? (
+              <Text className="mt-1 text-xs text-secondary">
+                Confirm this information with Habirove before relying on it.
+              </Text>
+            ) : null}
+          </View>
+
           {saveNotice ? <Text accessibilityLiveRegion="polite" className="mb-2 text-sm text-primary">{saveNotice}</Text> : null}
           <View className="mb-4 flex-row flex-wrap items-center gap-3">
             {!property.is_sold && <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("listing", id)} className="min-h-12 justify-center rounded-xl bg-primary px-4"><Text className="font-semibold text-surface">Enquire about this room</Text></TouchableOpacity>}
             <TouchableOpacity accessibilityRole="button" onPress={() => void Share.share({ message: roomLink(id) }).catch(() => Alert.alert("Couldn’t share the room", "Try again from this screen."))} className="min-h-12 justify-center px-2"><Text className="font-semibold text-primary underline">Share room</Text></TouchableOpacity>
           </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => userId
+              ? router.push({ pathname: "/(root)/owner-verification", params: { propertyId: id } })
+              : router.push("/sign-in")}
+            className="mb-5 min-h-12 justify-center rounded-xl border border-border px-4 py-3"
+          >
+            <Text className="text-center font-semibold text-primary">I manage this property — request verification</Text>
+          </TouchableOpacity>
 
           {/* Specs Row */}
           <View className="flex-row justify-between bg-canvas rounded-2xl p-4 mb-5">
