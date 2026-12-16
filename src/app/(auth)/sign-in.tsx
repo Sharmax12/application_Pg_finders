@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../lib/theme";
 import { useSignIn } from "@clerk/expo";
 import { afterAuthPath } from "../../../lib/saveIntent";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
@@ -188,38 +189,38 @@ export default function SignInScreen() {
 
   if (verificationMethod) {
     return (
-      <View className="flex-1 justify-center items-center bg-white px-6">
-        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-[#173d32]">
+      <View className="flex-1 justify-center items-center bg-surface px-6">
+        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-primary">
           Habirove
         </Text>
-        <Text className="text-2xl font-bold text-gray-800 mb-2">
+        <Text className="text-2xl font-bold text-heading mb-2">
           Verify your account
         </Text>
 
         <TextInput
-          className="w-full border border-gray-300 rounded-xl px-4 py-3 mb-4"
+          className="w-full border border-border rounded-xl px-4 py-3 mb-4"
           placeholder="Enter verification code"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={THEME.secondary}
           keyboardType="number-pad"
           value={code}
           onChangeText={setCode}
         />
         {errors.fields.code && (
-          <Text className="text-red-500 mb-4">
+          <Text className="text-danger mb-4">
             {errors.fields.code.message}
           </Text>
         )}
-        {formError && <Text className="text-red-500 mb-4">{formError}</Text>}
+        {formError && <Text className="text-danger mb-4">{formError}</Text>}
 
         <TouchableOpacity
           onPress={onVerifyPress}
           disabled={isLoading}
-          className="w-full bg-[#173d32] py-4 rounded-xl items-center mb-4"
+          className="w-full bg-primary py-4 rounded-xl items-center mb-4"
         >
           {isLoading ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={THEME.surface} />
           ) : (
-            <Text className="text-white font-bold text-base">Verify</Text>
+            <Text className="text-surface font-bold text-base">Verify</Text>
           )}
         </TouchableOpacity>
 
@@ -227,7 +228,7 @@ export default function SignInScreen() {
           onPress={onResendCode}
           className="py-2 mb-2"
         >
-          <Text className="text-[#173d32]">I need a new code</Text>
+          <Text className="text-primary">I need a new code</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -239,7 +240,7 @@ export default function SignInScreen() {
           }}
           className="py-2"
         >
-          <Text className="text-[#173d32]">Start over</Text>
+          <Text className="text-primary">Start over</Text>
         </TouchableOpacity>
       </View>
     );
@@ -248,76 +249,76 @@ export default function SignInScreen() {
   return (
     <ScrollView
       contentContainerStyle={{ flexGrow: 1 }}
-      className="bg-white"
+      className="bg-surface"
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-1 justify-center px-6 py-12">
-        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-[#173d32]">
+        <Text className="mb-8 text-3xl font-extrabold tracking-tight text-primary">
           Habirove
         </Text>
-        <Text className="text-3xl font-bold text-gray-800 mb-2">
+        <Text className="text-3xl font-bold text-heading mb-2">
           Welcome back
         </Text>
-        <Text className="text-gray-500 mb-8">Sign in to your account</Text>
+        <Text className="text-secondary mb-8">Sign in to your account</Text>
 
         <TextInput
-          className="w-full border border-gray-300 rounded-xl px-4 py-3 mb-4"
+          className="w-full border border-border rounded-xl px-4 py-3 mb-4"
           placeholder="Email address"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={THEME.secondary}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
         />
         {errors.fields.identifier && (
-          <Text className="text-red-500 mb-4">
+          <Text className="text-danger mb-4">
             {errors.fields.identifier.message}
           </Text>
         )}
 
         <TextInput
-          className="w-full border border-gray-300 rounded-xl px-4 py-3 mb-6"
+          className="w-full border border-border rounded-xl px-4 py-3 mb-6"
           placeholder="Password"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={THEME.secondary}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
         />
         {errors.fields.password && (
-          <Text className="text-red-500 mb-4">
+          <Text className="text-danger mb-4">
             {errors.fields.password.message}
           </Text>
         )}
-        {formError && <Text className="text-red-500 mb-4">{formError}</Text>}
+        {formError && <Text className="text-danger mb-4">{formError}</Text>}
 
         <TouchableOpacity
           onPress={onSignInPress}
           disabled={isLoading}
-          className="w-full bg-[#173d32] py-4 rounded-xl items-center mb-4"
+          className="w-full bg-primary py-4 rounded-xl items-center mb-4"
         >
           {isLoading ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={THEME.surface} />
           ) : (
-            <Text className="text-white font-bold text-base">Sign In</Text>
+            <Text className="text-surface font-bold text-base">Sign In</Text>
           )}
         </TouchableOpacity>
 
         <View className="flex-row justify-center">
-          <Text className="text-gray-500">Don&apos;t have an account? </Text>
+          <Text className="text-secondary">Don&apos;t have an account? </Text>
           <Link href={{ pathname: "/sign-up", params: { ...(returnRoom ? { returnRoom } : {}), ...(returnSaved ? { returnSaved } : {}) } }}>
-            <Text className="text-[#173d32] font-semibold">Sign Up</Text>
+            <Text className="text-primary font-semibold">Sign Up</Text>
           </Link>
         </View>
         <View className="mt-6 flex-row flex-wrap items-center justify-center">
-          <Text className="text-center text-xs leading-5 text-gray-400">By signing in, you agree to our </Text>
+          <Text className="text-center text-xs leading-5 text-secondary">By signing in, you agree to our </Text>
           <Link href="/terms-of-use">
-            <Text className="text-xs font-semibold text-[#173d32]">Terms of Use</Text>
+            <Text className="text-xs font-semibold text-primary">Terms of Use</Text>
           </Link>
-          <Text className="text-xs text-gray-400"> and </Text>
+          <Text className="text-xs text-secondary"> and </Text>
           <Link href="/privacy-policy">
-            <Text className="text-xs font-semibold text-[#173d32]">Privacy Policy</Text>
+            <Text className="text-xs font-semibold text-primary">Privacy Policy</Text>
           </Link>
-          <Text className="text-xs text-gray-400">.</Text>
+          <Text className="text-xs text-secondary">.</Text>
         </View>
       </View>
     </ScrollView>

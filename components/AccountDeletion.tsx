@@ -50,17 +50,17 @@ export default function AccountDeletion() {
         onPress={() => open(!review)}
         className="min-h-12 justify-center"
       >
-        <Text className="text-base font-bold text-red-800">Delete account</Text>
+        <Text className="text-base font-bold text-danger">Delete account</Text>
       </TouchableOpacity>
       {review && (
         <View className="gap-3">
-          <Text className="text-base leading-6 text-[#46564D]">
+          <Text className="text-base leading-6 text-secondary">
             We’ll remove your Habirove sign-in, profile photo, saved PGs, owner
             submissions and linked personal data. We may keep records required
             by law. Deletion is permanent.
           </Text>
           {duration && /^[1-9]\d?$/.test(duration) && (
-            <Text className="text-base text-[#46564D]">
+            <Text className="text-base text-secondary">
               Allow up to {duration} days. We’ll email you when deletion is
               complete.
             </Text>
@@ -69,7 +69,7 @@ export default function AccountDeletion() {
             <Text
               selectable
               accessibilityLiveRegion="polite"
-              className="font-semibold text-[#173D32]"
+              className="font-semibold text-primary"
             >
               Request received. Deletion is pending. Reference {receipt}
             </Text>
@@ -78,15 +78,15 @@ export default function AccountDeletion() {
               accessibilityRole="button"
               disabled={busy}
               onPress={confirm}
-              className="min-h-12 items-center justify-center rounded-xl bg-red-800 px-3"
+              className="min-h-12 items-center justify-center rounded-xl bg-danger px-3"
             >
-              <Text className="font-semibold text-white">
+              <Text className="font-semibold text-surface">
                 {busy ? "Checking request…" : "Request permanent deletion"}
               </Text>
             </TouchableOpacity>
           )}
           {!!error && (
-            <Text accessibilityLiveRegion="polite" className="text-red-800">
+            <Text accessibilityLiveRegion="polite" className="text-danger">
               {error}
             </Text>
           )}
@@ -99,7 +99,7 @@ export default function AccountDeletion() {
               )
             }
           >
-            <Text className="font-semibold text-[#173D32] underline">
+            <Text className="font-semibold text-primary underline">
               Open web deletion form
             </Text>
           </TouchableOpacity>

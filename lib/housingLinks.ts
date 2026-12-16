@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "./theme";
 import { Alert, Linking } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { openBrowserAsync } from "expo-web-browser";
@@ -19,7 +20,7 @@ export function roomLink(id: string) {
 export async function openSafetyChecklist() {
   const url = site + "/guides/pg-safety-checklist/";
   try {
-    await openBrowserAsync(url, { toolbarColor: "#173D32" });
+    await openBrowserAsync(url, { toolbarColor: THEME.primary });
   } catch (error) {
     console.error("Could not open the PG safety checklist:", error);
     Alert.alert(
@@ -33,7 +34,7 @@ export async function openEnquiry(kind: "housing" | "listing" | "tiffin", listin
   const params = new URLSearchParams({ kind });
   if ((kind === "listing" || kind === "tiffin") && isRoomId(listing)) params.set("listing", listing);
   try {
-    await openBrowserAsync(site + "/enquire/?" + params.toString(), { toolbarColor: "#173D32" });
+    await openBrowserAsync(site + "/enquire/?" + params.toString(), { toolbarColor: THEME.primary });
   } catch (error) {
     console.error("Could not open the Habirove enquiry form:", error);
     Alert.alert("Couldn’t open the enquiry", "Check your connection and try again. You can also visit habirove.com/housing/.");
@@ -104,7 +105,7 @@ export async function openWhatsAppHousing(request: HousingRequest): Promise<void
   }
   const url = `https://wa.me/${supportWhatsApp}?text=${encodeURIComponent(housingRequestText(request))}`;
   try {
-    await openBrowserAsync(url, { toolbarColor: "#173D32" });
+    await openBrowserAsync(url, { toolbarColor: THEME.primary });
   } catch (error) {
     console.error("Could not open WhatsApp housing contact:", error);
     Alert.alert(

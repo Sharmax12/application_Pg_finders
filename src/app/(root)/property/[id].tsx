@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../../lib/theme";
 import ListingActions from "../../../../components/ListingActions";
 import {hidden,useHidden} from "../../../../store/hiddenListings";
 import { openEnquiry, roomLink } from "../../../../lib/housingLinks";
@@ -253,27 +254,27 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator accessibilityLabel="Loading room details" size="large" color="#173D32" />
+      <View className="flex-1 items-center justify-center bg-surface">
+        <ActivityIndicator accessibilityLabel="Loading room details" size="large" color={THEME.primary} />
       </View>
     );
   }
 
   if (property && hidden(property,exclusions)) return (
-    <SafeAreaView className="flex-1 justify-center bg-[#FBF9F4] px-6">
-      <Text accessibilityRole="header" className="text-2xl font-bold text-[#173D32]">This room is hidden</Text>
-      <Text className="mt-2 text-base text-[#46564D]">You can restore hidden rooms and publishers in Profile.</Text>
-      <TouchableOpacity accessibilityRole="button" className="min-h-12 justify-center" onPress={goBack}><Text className="font-semibold text-[#173D32] underline">Back to housing</Text></TouchableOpacity>
+    <SafeAreaView className="flex-1 justify-center bg-canvas px-6">
+      <Text accessibilityRole="header" className="text-2xl font-bold text-primary">This room is hidden</Text>
+      <Text className="mt-2 text-base text-secondary">You can restore hidden rooms and publishers in Profile.</Text>
+      <TouchableOpacity accessibilityRole="button" className="min-h-12 justify-center" onPress={goBack}><Text className="font-semibold text-primary underline">Back to housing</Text></TouchableOpacity>
     </SafeAreaView>
   );
   if (!property) {
     return (
-      <SafeAreaView className="flex-1 justify-center bg-[#FBF9F4] px-6">
-        <Text accessibilityRole="header" className="text-2xl font-bold text-[#173D32]">{loadError ? "Room details couldn’t load" : "This room is no longer listed"}</Text>
-        <Text className="mt-2 text-base text-[#53645A]">{loadError ? "Check your connection and try this room again." : "Explore other PGs, or tell us the area and budget you need."}</Text>
-        {loadError && <TouchableOpacity accessibilityRole="button" onPress={() => { setLoading(true); setLoadError(false); setAttempt(v => v + 1); }} className="mt-4 min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Retry room</Text></TouchableOpacity>}
-        <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(root)/(tabs)/search")} className="min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Browse other PGs</Text></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry(loadError ? "listing" : "housing", id)} className="min-h-12 justify-center"><Text className="font-bold text-[#173D32] underline">Ask Habirove</Text></TouchableOpacity>
+      <SafeAreaView className="flex-1 justify-center bg-canvas px-6">
+        <Text accessibilityRole="header" className="text-2xl font-bold text-primary">{loadError ? "Room details couldn’t load" : "This room is no longer listed"}</Text>
+        <Text className="mt-2 text-base text-secondary">{loadError ? "Check your connection and try this room again." : "Explore other PGs, or tell us the area and budget you need."}</Text>
+        {loadError && <TouchableOpacity accessibilityRole="button" onPress={() => { setLoading(true); setLoadError(false); setAttempt(v => v + 1); }} className="mt-4 min-h-12 justify-center"><Text className="font-bold text-primary underline">Retry room</Text></TouchableOpacity>}
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(root)/(tabs)/search")} className="min-h-12 justify-center"><Text className="font-bold text-primary underline">Browse other PGs</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry(loadError ? "listing" : "housing", id)} className="min-h-12 justify-center"><Text className="font-bold text-primary underline">Ask Habirove</Text></TouchableOpacity>
       </SafeAreaView>
     );
   }
@@ -305,7 +306,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
     expanded || !isLongDesc ? description : description.slice(0, 150) + "...";
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-surface">
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Image Carousel */}
         <View>
@@ -334,11 +335,11 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
             />
           </View>
 
-          {!safeImages.length && <View className="h-40 items-center justify-end bg-[#F0EDDF] pb-4"><Text className="text-[#53645A]">Room photos haven’t been added.</Text></View>}
+          {!safeImages.length && <View className="h-40 items-center justify-end bg-canvas pb-4"><Text className="text-secondary">Room photos haven’t been added.</Text></View>}
 
           {/* Image count badge */}
           {safeImages.length > 0 && <View className="absolute bottom-3 right-4 bg-black/50 px-3 py-1 rounded-full">
-            <Text className="text-white text-xs font-medium">
+            <Text className="text-surface text-xs font-medium">
               {activeIndex + 1}/{safeImages.length}
             </Text>
           </View>}
@@ -350,7 +351,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
                 <View
                   key={i}
                   className={`h-1.5 rounded-full ${
-                    i === activeIndex ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                    i === activeIndex ? "w-4 bg-surface" : "w-1.5 bg-surface/50"
                   }`}
                 />
               ))}
@@ -362,22 +363,22 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
             <View className="flex-row items-center justify-between px-4 pt-2">
               <TouchableOpacity
                 accessibilityRole="button" accessibilityLabel="Back to housing" onPress={goBack}
-                className="w-12 h-12 bg-white rounded-full items-center justify-center"
+                className="w-12 h-12 bg-surface rounded-full items-center justify-center"
                 style={{ elevation: 3 }}
               >
-                <Ionicons name="arrow-back" size={20} color="#111827" />
+                <Ionicons name="arrow-back" size={20} color={THEME.heading} />
               </TouchableOpacity>
               <TouchableOpacity
                 accessibilityRole="button" accessibilityLabel={saved ? "Remove from shortlist" : "Save this room"} accessibilityState={{ selected: saved, busy: Boolean(userId && saveLoading) }}
                 onPress={handleToggleSave}
                 disabled={Boolean(userId && saveLoading)}
-                className="w-12 h-12 bg-white rounded-full items-center justify-center"
+                className="w-12 h-12 bg-surface rounded-full items-center justify-center"
                 style={{ elevation: 3 }}
               >
                 <Ionicons
                   name={saved ? "heart" : "heart-outline"}
                   size={20}
-                  color={saved ? "#EF4444" : "#111827"}
+                  color={saved ? THEME.danger : THEME.heading}
                 />
               </TouchableOpacity>
             </View>
@@ -391,41 +392,45 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
         >
           {/* Badges */}
           <View className="flex-row gap-2 mb-3 flex-wrap">
-            <View className="bg-[#F5F0E6] px-3 py-1 rounded-full">
-              <Text className="text-[#173D32] text-xs font-semibold capitalize">
+            <View className="bg-canvas px-3 py-1 rounded-full">
+              <Text className="text-primary text-xs font-semibold capitalize">
                 {(property.room_type || "Room").replace(/_/g, " ")}
               </Text>
             </View>
             {property.is_featured && (
-              <View className="bg-amber-50 px-3 py-1 rounded-full">
-                <Text className="text-amber-600 text-xs font-semibold">
+              <View className="bg-accent-wash px-3 py-1 rounded-full">
+                <Text className="text-accent text-xs font-semibold">
                   ⭐ Featured
                 </Text>
               </View>
             )}
             {property.is_sold && (
-              <View className="bg-red-50 px-3 py-1 rounded-full">
-                <Text className="text-red-500 text-xs font-semibold">Unavailable</Text>
+              <View className="bg-danger-surface px-3 py-1 rounded-full">
+                <Text className="text-danger text-xs font-semibold">Unavailable</Text>
               </View>
             )}
           </View>
 
           {/* Title + Price */}
-          <Text className="text-2xl font-bold text-gray-900 mb-1">
+          <Text className="text-2xl font-bold text-heading mb-1">
             {property.title}
           </Text>
-          <Text className="text-[#173D32] text-xl font-bold mb-4">
+          <Text className="text-primary text-xl font-bold mb-1">
             {typeof property.monthly_rent === "number" ? `${formatPrice(property.monthly_rent)}/month` : "Rent not set"}
           </Text>
+          <Text className="mb-4 text-xs leading-5 text-secondary">
+            Owner-reported details. Confirm rent, charges and availability
+            directly with the owner.
+          </Text>
 
-          {saveNotice ? <Text accessibilityLiveRegion="polite" className="mb-2 text-sm text-[#173D32]">{saveNotice}</Text> : null}
+          {saveNotice ? <Text accessibilityLiveRegion="polite" className="mb-2 text-sm text-primary">{saveNotice}</Text> : null}
           <View className="mb-4 flex-row flex-wrap items-center gap-3">
-            {!property.is_sold && <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("listing", id)} className="min-h-12 justify-center rounded-xl bg-[#173D32] px-4"><Text className="font-semibold text-white">Enquire about this room</Text></TouchableOpacity>}
-            <TouchableOpacity accessibilityRole="button" onPress={() => void Share.share({ message: roomLink(id) }).catch(() => Alert.alert("Couldn’t share the room", "Try again from this screen."))} className="min-h-12 justify-center px-2"><Text className="font-semibold text-[#173D32] underline">Share room</Text></TouchableOpacity>
+            {!property.is_sold && <TouchableOpacity accessibilityRole="button" onPress={() => void openEnquiry("listing", id)} className="min-h-12 justify-center rounded-xl bg-primary px-4"><Text className="font-semibold text-surface">Enquire about this room</Text></TouchableOpacity>}
+            <TouchableOpacity accessibilityRole="button" onPress={() => void Share.share({ message: roomLink(id) }).catch(() => Alert.alert("Couldn’t share the room", "Try again from this screen."))} className="min-h-12 justify-center px-2"><Text className="font-semibold text-primary underline">Share room</Text></TouchableOpacity>
           </View>
 
           {/* Specs Row */}
-          <View className="flex-row justify-between bg-gray-50 rounded-2xl p-4 mb-5">
+          <View className="flex-row justify-between bg-canvas rounded-2xl p-4 mb-5">
             <SpecItem
               icon="bed-outline"
               label="Beds"
@@ -445,32 +450,32 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
           </View>
 
           <View className="flex-row flex-wrap gap-2 mb-5">
-            <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-[#53645A]">Security deposit</Text>
-              <Text className="text-sm font-semibold text-gray-800">
+            <View className="bg-canvas rounded-xl px-3 py-2">
+              <Text className="text-xs text-secondary">Security deposit</Text>
+              <Text className="text-sm font-semibold text-heading">
                 {typeof property.security_deposit === "number"
                   ? formatPrice(property.security_deposit)
                   : "Not specified"}
               </Text>
             </View>
-            <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-[#53645A]">Preference</Text>
-              <Text className="text-sm font-semibold text-gray-800 capitalize">
+            <View className="bg-canvas rounded-xl px-3 py-2">
+              <Text className="text-xs text-secondary">Preference</Text>
+              <Text className="text-sm font-semibold text-heading capitalize">
                 {property.gender_preference === "any" ? "Any" : property.gender_preference}
               </Text>
             </View>
-            <View className="bg-gray-50 rounded-xl px-3 py-2">
-              <Text className="text-xs text-[#53645A]">Meals in rent</Text>
-              <Text className="text-sm font-semibold text-gray-800">
+            <View className="bg-canvas rounded-xl px-3 py-2">
+              <Text className="text-xs text-secondary">Meals in rent</Text>
+              <Text className="text-sm font-semibold text-heading">
                 {property.food_included === true ? "Included" : property.food_included === false ? "Separate" : "Ask the manager"}
               </Text>
             </View>
           </View>
 
           {!property.is_sold && (
-            <View className="mb-5 border-y border-[#CDCFC5] py-4">
-              <Text accessibilityRole="header" className="text-base font-bold text-[#173D32]">What about dinner?</Text>
-              <Text className="mt-1 text-sm leading-5 text-[#46564D]">
+            <View className="mb-5 border-y border-border py-4">
+              <Text accessibilityRole="header" className="text-base font-bold text-primary">What about dinner?</Text>
+              <Text className="mt-1 text-sm leading-5 text-secondary">
                 {property.food_included === true
                   ? "Check which nights are covered and whether declining a meal changes the rent."
                   : property.food_included === false
@@ -479,28 +484,28 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
               </Text>
               <TouchableOpacity accessibilityRole="link" accessibilityHint="Opens a building interest form with the room reference. No subscription."
                 onPress={() => void openEnquiry("tiffin", id)} className="min-h-12 justify-center">
-                <Text className="font-semibold text-[#173D32] underline">Request tiffin updates for this PG</Text>
+                <Text className="font-semibold text-primary underline">Request tiffin updates for this PG</Text>
               </TouchableOpacity>
-              <Text className="text-sm leading-5 text-[#46564D]">Future service only. We’ll include the room reference in the form.</Text>
+              <Text className="text-sm leading-5 text-secondary">Future service only. We’ll include the room reference in the form.</Text>
             </View>
           )}
 
           {property.available_from && (
             <View className="flex-row items-center gap-2 mb-5">
-              <Ionicons name="calendar-outline" size={16} color="#6B7280" />
-              <Text className="text-sm text-gray-600">
-                Available from {new Date(`${property.available_from}T00:00:00`).toLocaleDateString()}
+              <Ionicons name="calendar-outline" size={16} color={THEME.secondary} />
+              <Text className="text-sm text-body">
+                Owner-reported availability from {new Date(`${property.available_from}T00:00:00`).toLocaleDateString()}
               </Text>
             </View>
           )}
 
           {property.amenities?.length > 0 && (
             <View className="mb-5">
-              <Text className="text-base font-bold text-gray-900 mb-2">Amenities</Text>
+              <Text className="text-base font-bold text-heading mb-2">Amenities</Text>
               <View className="flex-row flex-wrap gap-2">
                 {property.amenities.map((amenity) => (
-                  <View key={amenity} className="bg-[#F5F0E6] px-3 py-1.5 rounded-full">
-                    <Text className="text-xs font-medium text-[#173D32]">{amenity}</Text>
+                  <View key={amenity} className="bg-canvas px-3 py-1.5 rounded-full">
+                    <Text className="text-xs font-medium text-primary">{amenity}</Text>
                   </View>
                 ))}
               </View>
@@ -508,10 +513,10 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
           )}
 
           {/* Description */}
-          <Text className="text-base font-bold text-gray-900 mb-2">
+          <Text className="text-base font-bold text-heading mb-2">
             Description
           </Text>
-          <Text className="text-gray-500 text-sm leading-6 mb-1">
+          <Text className="text-secondary text-sm leading-6 mb-1">
             {displayDesc}
           </Text>
           {isLongDesc && (
@@ -520,7 +525,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
                 setExpanded(!expanded);
               }}
             >
-              <Text className="text-[#173D32] text-sm font-medium mb-5">
+              <Text className="text-primary text-sm font-medium mb-5">
                 {expanded ? "Show less" : "Read more"}
               </Text>
             </TouchableOpacity>
@@ -529,12 +534,12 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
           <View className="mb-5" />
 
           {/* Location */}
-          <Text className="text-base font-bold text-gray-900 mb-2">
+          <Text className="text-base font-bold text-heading mb-2">
             Location
           </Text>
           <View className="flex-row items-center gap-2 mb-4">
-            <Ionicons name="location-outline" size={16} color="#6B7280" />
-            <Text className="text-gray-500 text-sm flex-1">
+            <Ionicons name="location-outline" size={16} color={THEME.secondary} />
+            <Text className="text-secondary text-sm flex-1">
               {property.address}, {property.city}
             </Text>
           </View>
@@ -565,15 +570,15 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
                 scrollEnabled={false}
                 pointerEvents="none"
               />
-              <View className="absolute bottom-3 right-3 bg-white/90 px-3 py-1 rounded-full flex-row items-center gap-1">
-                <Ionicons name="expand-outline" size={12} color="#374151" />
-                <Text className="text-gray-600 text-xs font-medium">Tap to expand</Text>
+              <View className="absolute bottom-3 right-3 bg-surface/90 px-3 py-1 rounded-full flex-row items-center gap-1">
+                <Ionicons name="expand-outline" size={12} color={THEME.heading} />
+                <Text className="text-body text-xs font-medium">Tap to expand</Text>
               </View>
             </TouchableOpacity>
           ) : (
-            <View className="rounded-2xl bg-gray-50 items-center justify-center mb-6 px-5" style={{ height: 120 }}>
-              <Ionicons name="location-outline" size={24} color="#9CA3AF" />
-              <Text className="mt-2 text-center text-sm text-gray-500">
+            <View className="rounded-2xl bg-canvas items-center justify-center mb-6 px-5" style={{ height: 120 }}>
+              <Ionicons name="location-outline" size={24} color={THEME.secondary} />
+              <Text className="mt-2 text-center text-sm text-secondary">
                 Map coordinates have not been added to this listing.
               </Text>
             </View>
@@ -581,7 +586,7 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
 
           {contactConfigured && !property.is_sold && (
             <TouchableOpacity accessibilityRole="button" disabled={openingContact} onPress={() => void handleContact()} className="mb-4 min-h-12 justify-center">
-              <Text className="font-semibold text-[#173D32] underline">{openingContact ? "Opening WhatsApp…" : "Message Habirove on WhatsApp"}</Text>
+              <Text className="font-semibold text-primary underline">{openingContact ? "Opening WhatsApp…" : "Message Habirove on WhatsApp"}</Text>
             </TouchableOpacity>
           )}
 
@@ -591,24 +596,24 @@ function PropertyDetail({ id, resumeSave }: { id: string; resumeSave?: string })
               {!property.is_sold && (
                 <TouchableOpacity
                   onPress={handleMarkSold}
-                  className="flex-1 flex-row items-center justify-center gap-2 bg-amber-50 py-4 rounded-2xl border border-amber-200"
+                  className="flex-1 flex-row items-center justify-center gap-2 bg-accent-wash py-4 rounded-2xl border border-accent"
                 >
                   <Ionicons
                     name="checkmark-circle-outline"
                     size={18}
-                    color="#D97706"
+                    color={THEME.accent}
                   />
-                  <Text className="text-amber-600 font-semibold">
+                  <Text className="text-accent font-semibold">
                     Mark unavailable
                   </Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 onPress={handleDelete}
-                className="flex-1 flex-row items-center justify-center gap-2 bg-red-50 py-4 rounded-2xl border border-red-100"
+                className="flex-1 flex-row items-center justify-center gap-2 bg-danger-surface py-4 rounded-2xl border border-danger-border"
               >
-                <Ionicons name="trash-outline" size={18} color="#EF4444" />
-                <Text className="text-red-500 font-semibold">Delete</Text>
+                <Ionicons name="trash-outline" size={18} color={THEME.danger} />
+                <Text className="text-danger font-semibold">Delete</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -639,9 +644,9 @@ function SpecItem({
 }) {
   return (
     <View className="items-center gap-1">
-      <Ionicons name={icon} size={20} color="#173D32" />
-      <Text className="text-gray-900 font-bold text-sm">{value}</Text>
-      <Text className="text-[#53645A] text-xs">{label}</Text>
+      <Ionicons name={icon} size={20} color={THEME.primary} />
+      <Text className="text-heading font-bold text-sm">{value}</Text>
+      <Text className="text-secondary text-xs">{label}</Text>
     </View>
   );
 }

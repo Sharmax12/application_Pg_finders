@@ -1,0 +1,16 @@
+{
+  "primary": "#173D32",
+  "canvas": "#FBF9F4",
+  "surface": "#FFFDF8",
+  "heading": "#162D26",
+  "body": "#34463D",
+  "secondary": "#46564D",
+  "mint": "#E7F0EA",
+  "accent": "#80591E",
+  "border": "#89978F",
+  "onPrimary": "#D3DED8",
+  "accentWash": "#F5F0E6",
+  "danger": "#9B2C2C",
+  "dangerSurface": "#F8ECEA",
+  "dangerBorder": "#E3C9C4"
+}

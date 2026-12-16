@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../lib/theme";
 import OwnerAgreement from "../../../components/OwnerAgreement";
 import { useAuth } from "@clerk/expo";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -8,24 +9,24 @@ import { useSuperbase } from "../../../hooks/useSuperbase";
 import { useUserStore } from "../../../store/userStore";
 import { blankOwnerForm, formFromSubmission, OWNER_COLUMNS, ownerPayload, PREFERENCES, ROOM_TYPES, statusLabel, type OwnerForm, type OwnerSubmission } from "../../../lib/ownerSubmissions";
 
-const button = "min-h-12 justify-center rounded-xl bg-[#173d32] px-4 py-3 items-center";
+const button = "min-h-12 justify-center rounded-xl bg-primary px-4 py-3 items-center";
 function Field({ label, value, onChange, numeric = false, maxLength = 300, multiline = false }: {
   label: string; value: string; onChange: (value: string) => void; numeric?: boolean; maxLength?: number; multiline?: boolean;
 }) {
-  return <View className="mb-3"><Text className="mb-1 text-sm font-semibold text-gray-700">{label}</Text>
+  return <View className="mb-3"><Text className="mb-1 text-sm font-semibold text-body">{label}</Text>
     <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} maxLength={maxLength}
       keyboardType={numeric ? "decimal-pad" : "default"} multiline={multiline}
-      className="min-h-12 rounded-xl border border-gray-200 bg-white p-3 text-gray-900" />
+      className="min-h-12 rounded-xl border border-border bg-surface p-3 text-heading" />
   </View>;
 }
 function Choices<T extends string>({ label, options, value, onChange }: {
   label: string; options: readonly T[]; value: T | null; onChange: (value: T) => void;
 }) {
-  return <View className="mb-4"><Text className="mb-2 text-sm font-semibold text-gray-700">{label}</Text>
+  return <View className="mb-4"><Text className="mb-2 text-sm font-semibold text-body">{label}</Text>
     <View className="flex-row flex-wrap gap-2">{options.map((option) => (
       <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{ selected: option === value }}
-        onPress={() => onChange(option)} className={`min-h-12 justify-center rounded-xl px-3 py-3 ${option === value ? "bg-[#173d32]" : "bg-[#f4efe0]"}`}>
-        <Text className={`capitalize ${option === value ? "text-white" : "text-[#173d32]"}`}>{option.replace(/_/g, " ")}</Text>
+        onPress={() => onChange(option)} className={`min-h-12 justify-center rounded-xl px-3 py-3 ${option === value ? "bg-primary" : "bg-canvas"}`}>
+        <Text className={`capitalize ${option === value ? "text-surface" : "text-primary"}`}>{option.replace(/_/g, " ")}</Text>
       </TouchableOpacity>
     ))}</View>
   </View>;
@@ -89,37 +90,37 @@ export default function OwnerScreen() {
     finally { submitLock.current = false; setBusy(false); }
   };
 
-  return <SafeAreaView className="flex-1 bg-gray-50">
+  return <SafeAreaView className="flex-1 bg-canvas">
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
-      <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(root)/(tabs)/profile")} className="self-start py-3"><Text className="font-semibold text-[#173d32]">Back to profile</Text></TouchableOpacity>
-      <View className="mb-5 rounded-3xl bg-[#173d32] p-5"><Text className="text-2xl font-bold text-white">Habirove Owner</Text>
-        <Text className="mt-2 leading-5 text-[#f4efe0]">Submit accommodation details, update drafts and track moderation. A reviewed submission is not a public listing.</Text></View>
-      {!isLoaded || loading ? <ActivityIndicator color="#173d32" /> : !userId ? <TouchableOpacity className={button} onPress={() => router.push("/sign-in")}><Text className="font-bold text-white">Sign in to list a property</Text></TouchableOpacity> : <>
-        {!!error && !form && <Text accessibilityLiveRegion="polite" className="mb-3 text-red-700">{error}</Text>}
-        {!!notice && <Text accessibilityLiveRegion="polite" className="mb-3 text-[#173d32]">{notice}</Text>}
+      <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(root)/(tabs)/profile")} className="self-start py-3"><Text className="font-semibold text-primary">Back to profile</Text></TouchableOpacity>
+      <View className="mb-5 rounded-3xl bg-primary p-5"><Text className="text-2xl font-bold text-surface">Habirove Owner</Text>
+        <Text className="mt-2 leading-5 text-on-primary">Submit accommodation details, update drafts and track moderation. A reviewed submission is not a public listing.</Text></View>
+      {!isLoaded || loading ? <ActivityIndicator color={THEME.primary} /> : !userId ? <TouchableOpacity className={button} onPress={() => router.push("/sign-in")}><Text className="font-bold text-surface">Sign in to list a property</Text></TouchableOpacity> : <>
+        {!!error && !form && <Text accessibilityLiveRegion="polite" className="mb-3 text-danger">{error}</Text>}
+        {!!notice && <Text accessibilityLiveRegion="polite" className="mb-3 text-primary">{notice}</Text>}
         {!form ? <>
           <View className="mb-4 flex-row gap-2">
-            <TouchableOpacity accessibilityRole="button" className={button + " flex-1"} onPress={() => { setEditing(null); setForm(blankOwnerForm()); setError(""); setNotice(""); }}><Text className="font-bold text-white">New submission</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" className="rounded-xl border border-gray-300 px-4 py-3" onPress={() => setReload((n) => n+1)}><Text>Refresh</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" className={button + " flex-1"} onPress={() => { setEditing(null); setForm(blankOwnerForm()); setError(""); setNotice(""); }}><Text className="font-bold text-surface">New submission</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" className="rounded-xl border border-border px-4 py-3" onPress={() => setReload((n) => n+1)}><Text>Refresh</Text></TouchableOpacity>
           </View>
-          {isAdmin && <TouchableOpacity accessibilityRole="button" className="mb-4 rounded-xl bg-[#f4efe0] p-4" onPress={() => router.push("/(root)/owner-review")}><Text className="font-bold text-[#173d32]">Admin moderation queue</Text></TouchableOpacity>}
-          <Text className="mb-3 text-lg font-bold text-gray-900">Your submissions</Text>
-          {rows.length === 0 && !error && <Text className="text-gray-600">No submissions yet. Add your first accommodation above.</Text>}
-          {rows.map((row) => <View key={row.id} className="mb-3 rounded-2xl border border-gray-200 bg-white p-4">
-            <Text className="text-lg font-bold text-gray-900">{row.title}</Text>
-            <Text className="text-gray-600">{row.city} · ₹{row.monthly_rent.toLocaleString("en-IN")}/month</Text>
-            <Text className="mt-2 font-semibold text-[#173d32]">{statusLabel[row.status]}</Text>
-            {row.status === "approved" && <Text className="mt-2 text-sm text-[#46564D]">Publication is a separate step. Check the public listing before sharing it.</Text>}
-            {row.status === "pending" && <Text className="mt-2 text-sm text-[#46564D]">No action needed. Refresh to check for a reviewer’s reply.</Text>}
-            {!!row.review_note && <Text className="mt-2 text-sm text-gray-600">Reviewer: {row.review_note}</Text>}
-            {(row.status === "draft" || row.status === "changes_requested") && <TouchableOpacity accessibilityRole="button" className="mt-3 rounded-xl bg-[#f4efe0] p-3" onPress={() => {setForm(formFromSubmission(row)); setEditing(row.id); setError(""); setNotice("");}}><Text className="font-semibold text-[#173d32]">{row.status === "changes_requested" ? "Review changes and edit" : "Edit submission"}</Text></TouchableOpacity>}
-            {row.status === "approved" && <TouchableOpacity accessibilityRole="button" className="mt-3 rounded-xl bg-[#f4efe0] p-3" onPress={() => {setForm(formFromSubmission(row)); setEditing(null); setError(""); setNotice("New revision request. Mention the previous approval in the description.");}}><Text className="font-semibold text-[#173d32]">Prepare a revision request</Text></TouchableOpacity>}
+          {isAdmin && <TouchableOpacity accessibilityRole="button" className="mb-4 rounded-xl bg-canvas p-4" onPress={() => router.push("/(root)/owner-review")}><Text className="font-bold text-primary">Admin moderation queue</Text></TouchableOpacity>}
+          <Text className="mb-3 text-lg font-bold text-heading">Your submissions</Text>
+          {rows.length === 0 && !error && <Text className="text-body">No submissions yet. Add your first accommodation above.</Text>}
+          {rows.map((row) => <View key={row.id} className="mb-3 rounded-2xl border border-border bg-surface p-4">
+            <Text className="text-lg font-bold text-heading">{row.title}</Text>
+            <Text className="text-body">{row.city} · ₹{row.monthly_rent.toLocaleString("en-IN")}/month</Text>
+            <Text className="mt-2 font-semibold text-primary">{statusLabel[row.status]}</Text>
+            {row.status === "approved" && <Text className="mt-2 text-sm text-secondary">Publication is a separate step. Check the public listing before sharing it.</Text>}
+            {row.status === "pending" && <Text className="mt-2 text-sm text-secondary">No action needed. Refresh to check for a reviewer’s reply.</Text>}
+            {!!row.review_note && <Text className="mt-2 text-sm text-body">Reviewer: {row.review_note}</Text>}
+            {(row.status === "draft" || row.status === "changes_requested") && <TouchableOpacity accessibilityRole="button" className="mt-3 rounded-xl bg-canvas p-3" onPress={() => {setForm(formFromSubmission(row)); setEditing(row.id); setError(""); setNotice("");}}><Text className="font-semibold text-primary">{row.status === "changes_requested" ? "Review changes and edit" : "Edit submission"}</Text></TouchableOpacity>}
+            {row.status === "approved" && <TouchableOpacity accessibilityRole="button" className="mt-3 rounded-xl bg-canvas p-3" onPress={() => {setForm(formFromSubmission(row)); setEditing(null); setError(""); setNotice("New revision request. Mention the previous approval in the description.");}}><Text className="font-semibold text-primary">Prepare a revision request</Text></TouchableOpacity>}
           </View>)}
         </> : <>
-          <Text className="mb-4 text-lg font-bold text-gray-900">{editing ? "Edit submission" : "New accommodation submission"}</Text>
+          <Text className="mb-4 text-lg font-bold text-heading">{editing ? "Edit submission" : "New accommodation submission"}</Text>
           {editing && !!rows.find(row => row.id === editing)?.review_note &&
-            <Text className="mb-4 text-base text-[#80591E]">Requested changes — {rows.find(row => row.id === editing)?.review_note}</Text>}
-          <Text className="mb-4 text-sm leading-5 text-[#46564D]">To save a draft, enter a name, address, city and rent, and choose whether meals are included. Leave the deposit blank if unknown. Use 0 if none.</Text>
+            <Text className="mb-4 text-base text-accent">Requested changes — {rows.find(row => row.id === editing)?.review_note}</Text>}
+          <Text className="mb-4 text-sm leading-5 text-secondary">To save a draft, enter a name, address, city and rent, and choose whether meals are included. Leave the deposit blank if unknown. Use 0 if none.</Text>
           <Field label="Listing name" value={form.title} onChange={(title) => patch({title})} maxLength={120} />
           <Field label="Address" value={form.address} onChange={(address) => patch({address})} />
           <Field label="City" value={form.city} onChange={(city) => patch({city})} maxLength={100} />
@@ -132,16 +133,16 @@ export default function OwnerScreen() {
           <Choices label="Near a metro station?" options={["not_reported","yes","no"] as const} value={form.nearMetro === null ? "not_reported" : form.nearMetro ? "yes" : "no"} onChange={(value) => patch({nearMetro: value === "not_reported" ? null : value === "yes"})} />
           <Field label="Available from (YYYY-MM-DD, optional)" value={form.available} onChange={(available) => patch({available})} maxLength={10} />
           <Field label="Amenities (comma-separated)" value={form.amenities} onChange={(amenities) => patch({amenities})} maxLength={1000} multiline />
-          <Text className="mb-2 text-sm text-[#46564D]">Include meal days, electricity rates, any meter split and one-time fees in the description.</Text>
+          <Text className="mb-2 text-sm text-secondary">Include meal days, electricity rates, any meter split and one-time fees in the description.</Text>
           <Field label="Description" value={form.description} onChange={(description) => patch({description})} maxLength={2000} multiline />
-          <Text className="mb-3 text-xs leading-5 text-gray-600">Photos and ownership verification are handled by the admin team for this version. Do not include personal identity documents or private resident information.</Text>
+          <Text className="mb-3 text-xs leading-5 text-body">Photos and ownership verification are handled by the admin team for this version. Do not include personal identity documents or private resident information.</Text>
           <OwnerAgreement agreed={agreed} accept={accept} />
-          {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mb-3 text-red-700">{error}</Text>}
-          <TouchableOpacity disabled={busy} accessibilityRole="button" className={button} onPress={() => void save("pending")}><Text className="font-bold text-white">{busy ? "Saving…" : "Submit for review"}</Text></TouchableOpacity>
-          <TouchableOpacity disabled={busy} accessibilityRole="button" className="mt-3 rounded-xl border border-[#173d32] p-3 items-center" onPress={() => void save("draft")}><Text className="font-bold text-[#173d32]">Save draft</Text></TouchableOpacity>
+          {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mb-3 text-danger">{error}</Text>}
+          <TouchableOpacity disabled={busy} accessibilityRole="button" className={button} onPress={() => void save("pending")}><Text className="font-bold text-surface">{busy ? "Saving…" : "Submit for review"}</Text></TouchableOpacity>
+          <TouchableOpacity disabled={busy} accessibilityRole="button" className="mt-3 rounded-xl border border-primary p-3 items-center" onPress={() => void save("draft")}><Text className="font-bold text-primary">Save draft</Text></TouchableOpacity>
           <TouchableOpacity disabled={busy} accessibilityRole="button" onPress={() => Alert.alert("Discard unsaved changes?","Changes since the last successful save will be lost.",[
             {text:"Keep editing",style:"cancel"},{text:"Discard",style:"destructive",onPress:()=>{setForm(null);setEditing(null);accept(false);setError("");setNotice("")}}
-          ])} className="mt-3 p-3 items-center"><Text className="text-gray-600">Discard unsaved changes</Text></TouchableOpacity>
+          ])} className="mt-3 p-3 items-center"><Text className="text-body">Discard unsaved changes</Text></TouchableOpacity>
         </>}
       </>}
     </ScrollView>

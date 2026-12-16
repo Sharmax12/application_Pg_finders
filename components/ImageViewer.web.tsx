@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import {
   FlatList,
   Image,
@@ -41,9 +42,18 @@ export default function ImageViewer({
           accessibilityRole="button"
           accessibilityLabel="Close image viewer"
           onPress={onRequestClose}
-          style={{ position: "absolute", top: 48, right: 20, zIndex: 1 }}
+          style={{
+            position: "absolute",
+            top: 48,
+            right: 20,
+            zIndex: 1,
+            minWidth: 48,
+            minHeight: 48,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          <Text style={{ color: "#fff", fontSize: 32 }}>×</Text>
+          <Text style={{ color: THEME.surface, fontSize: 32 }}>×</Text>
         </TouchableOpacity>
         <FlatList
           data={images}

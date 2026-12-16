@@ -27,7 +27,7 @@ export default function HiddenReset() {
         )
       }
     >
-      <Text className="font-semibold text-[#173D32] underline">
+      <Text className="font-semibold text-primary underline">
         Restore hidden rooms and publishers ({count})
       </Text>
     </TouchableOpacity>

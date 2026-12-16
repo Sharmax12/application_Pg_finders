@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../../lib/theme";
 import { clearSaveIntent } from "../../../../lib/saveIntent";
 import { useCompareStore } from "../../../../store/compareStore";
 import HiddenReset from "../../../../components/HiddenReset";
@@ -30,8 +31,7 @@ import {
 } from "react-native-safe-area-context";
 
 /* -------------------------------------------------------------------------- */
-/*  Tokens (shared with the welcome screen)                                    */
-/*  forest #173D32 · paper #FBF9F4 · card #FFFDF8 · ink #162D26 · gold #F0D8A5 */
+/*  Shared Habirove design tokens                                              */
 /* -------------------------------------------------------------------------- */
 
 const COLUMN = { maxWidth: 600, width: "100%", alignSelf: "center" } as const;
@@ -64,15 +64,15 @@ function ScreenFrame({
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-[#FBF9F4]">
+    <View className="flex-1 bg-canvas">
       <View
-        className="bg-[#173D32]"
+        className="bg-primary"
         style={{ paddingTop: insets.top + 6, paddingHorizontal: GUTTER }}
       >
         <View style={COLUMN} className="min-h-11 justify-center pb-2">
           <Text
             accessibilityRole="header"
-            className="text-xl font-bold text-[#FBF9F4]"
+            className="text-xl font-bold text-canvas"
           >
             Profile
           </Text>
@@ -85,7 +85,7 @@ function ScreenFrame({
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
         <View
-          className="bg-[#173D32]"
+          className="bg-primary"
           style={{
             paddingHorizontal: GUTTER,
             paddingTop: 12,
@@ -121,12 +121,12 @@ function ActionTile({
       accessibilityRole="button"
       accessibilityLabel={`${label}. ${hint}`}
       onPress={onPress}
-      className="min-h-[96px] flex-1 justify-between rounded-2xl border border-[#E3DFD2] bg-[#FFFDF8] p-4"
+      className="min-h-[96px] flex-1 justify-between rounded-2xl border border-border bg-surface p-4"
     >
-      <Ionicons name={icon} size={24} color="#173D32" />
+      <Ionicons name={icon} size={24} color={THEME.primary} />
       <View className="mt-3">
-        <Text className="text-base font-bold text-[#162D26]">{label}</Text>
-        <Text className="mt-0.5 text-xs leading-4 text-[#46564D]">{hint}</Text>
+        <Text className="text-base font-bold text-heading">{label}</Text>
+        <Text className="mt-0.5 text-xs leading-4 text-secondary">{hint}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -135,10 +135,10 @@ function ActionTile({
 function MenuGroup({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <View className="mb-6">
-      <Text className="mb-2 px-1 text-sm font-semibold text-[#46564D]">
+      <Text className="mb-2 px-1 text-sm font-semibold text-secondary">
         {title}
       </Text>
-      <View className="overflow-hidden rounded-2xl border border-[#E3DFD2] bg-[#FFFDF8]">
+      <View className="overflow-hidden rounded-2xl border border-border bg-surface">
         {rows.map((row, index) => (
           <MenuItem key={row.label} row={row} last={index === rows.length - 1} />
         ))}
@@ -157,18 +157,18 @@ function MenuItem({ row, last }: { row: Row; last: boolean }) {
       accessibilityHint={row.external ? "Opens in another app" : undefined}
       onPress={row.onPress}
       className={`min-h-14 flex-row items-center gap-3 px-4 py-3 ${
-        last ? "" : "border-b border-[#EDE9DC]"
+        last ? "" : "border-b border-border"
       }`}
     >
-      <View className="h-9 w-9 items-center justify-center rounded-xl bg-[#EAF0EC]">
-        <Ionicons name={row.icon} size={20} color="#173D32" />
+      <View className="h-9 w-9 items-center justify-center rounded-xl bg-mint">
+        <Ionicons name={row.icon} size={20} color={THEME.primary} />
       </View>
       <View className="flex-1">
-        <Text className="text-base font-medium text-[#162D26]">
+        <Text className="text-base font-medium text-heading">
           {row.label}
         </Text>
         {row.subtitle ? (
-          <Text className="mt-0.5 text-sm leading-5 text-[#46564D]">
+          <Text className="mt-0.5 text-sm leading-5 text-secondary">
             {row.subtitle}
           </Text>
         ) : null}
@@ -176,7 +176,7 @@ function MenuItem({ row, last }: { row: Row; last: boolean }) {
       <Ionicons
         name={row.external ? "open-outline" : "chevron-forward"}
         size={row.external ? 18 : 18}
-        color="#536B5F"
+        color={THEME.secondary}
       />
     </TouchableOpacity>
   );
@@ -294,11 +294,11 @@ export default function ProfileScreen() {
   /* ------------------------------- Loading -------------------------------- */
   if (!isLoaded) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-[#FBF9F4]">
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
         <ActivityIndicator
           accessibilityLabel="Loading your profile"
           size="large"
-          color="#173D32"
+          color={THEME.primary}
         />
       </SafeAreaView>
     );
@@ -310,32 +310,32 @@ export default function ProfileScreen() {
       <ScreenFrame
         hero={
           <View>
-            <View className="h-16 w-16 items-center justify-center rounded-2xl border border-[#5F7D70] bg-[#24503F]">
-              <Ionicons name="heart-outline" size={30} color="#F0D8A5" />
+            <View className="h-16 w-16 items-center justify-center rounded-2xl border border-border bg-primary">
+              <Ionicons name="heart-outline" size={30} color={THEME.accent} />
             </View>
             <Text
               accessibilityRole="header"
-              className="mt-5 text-[30px] font-bold leading-9 text-[#FBF9F4]"
+              className="mt-5 text-[30px] font-bold leading-9 text-canvas"
             >
               Make your shortlist yours
             </Text>
-            <Text className="mt-2 text-base leading-6 text-[#D3DED8]">
+            <Text className="mt-2 text-base leading-6 text-on-primary">
               Browse and save places on this device. Sign in when you want to
               sync your shortlist.
             </Text>
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() => router.push("/sign-in")}
-              className="mt-6 min-h-12 items-center justify-center rounded-2xl bg-[#FBF9F4] px-4"
+              className="mt-6 min-h-12 items-center justify-center rounded-2xl bg-canvas px-4"
             >
-              <Text className="font-bold text-[#173D32]">Sign in</Text>
+              <Text className="font-bold text-primary">Sign in</Text>
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() => router.push("/sign-up")}
-              className="mt-3 min-h-12 items-center justify-center rounded-2xl border border-[#8FA89C] px-4"
+              className="mt-3 min-h-12 items-center justify-center rounded-2xl border border-border px-4"
             >
-              <Text className="font-bold text-white">Create an account</Text>
+              <Text className="font-bold text-surface">Create an account</Text>
             </TouchableOpacity>
           </View>
         }
@@ -409,8 +409,8 @@ export default function ProfileScreen() {
                 height: 96,
                 borderRadius: 48,
                 borderWidth: 3,
-                borderColor: "#5F7D70",
-                backgroundColor: "#24503F",
+                borderColor: THEME.border,
+                backgroundColor: THEME.primary,
               }}
             />
             <TouchableOpacity
@@ -426,28 +426,28 @@ export default function ProfileScreen() {
                 height: 44,
                 borderRadius: 22,
                 borderWidth: 3,
-                borderColor: "#173D32",
-                backgroundColor: "#FBF9F4",
+                borderColor: THEME.primary,
+                backgroundColor: THEME.canvas,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               {isUpdating ? (
-                <ActivityIndicator size="small" color="#173D32" />
+                <ActivityIndicator size="small" color={THEME.primary} />
               ) : (
-                <Ionicons name="camera" size={18} color="#173D32" />
+                <Ionicons name="camera" size={18} color={THEME.primary} />
               )}
             </TouchableOpacity>
           </View>
           <Text
             numberOfLines={2}
-            className="mt-4 text-center text-2xl font-bold text-[#FBF9F4]"
+            className="mt-4 text-center text-2xl font-bold text-canvas"
           >
             {displayName}
           </Text>
           <Text
             numberOfLines={1}
-            className="mt-1 text-center text-sm text-[#D3DED8]"
+            className="mt-1 text-center text-sm text-on-primary"
           >
             {email}
           </Text>
@@ -510,14 +510,14 @@ export default function ProfileScreen() {
         accessibilityState={{ disabled: isSigningOut, busy: isSigningOut }}
         disabled={isSigningOut}
         onPress={confirmSignOut}
-        className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-[#E3C9C4] bg-[#FFFDF8] px-4"
+        className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-danger-border bg-surface px-4"
       >
         {isSigningOut ? (
-          <ActivityIndicator size="small" color="#9B2C2C" />
+          <ActivityIndicator size="small" color={THEME.danger} />
         ) : (
-          <Ionicons name="log-out-outline" size={20} color="#9B2C2C" />
+          <Ionicons name="log-out-outline" size={20} color={THEME.danger} />
         )}
-        <Text className="text-base font-semibold text-[#9B2C2C]">
+        <Text className="text-base font-semibold text-danger">
           Sign out
         </Text>
       </TouchableOpacity>

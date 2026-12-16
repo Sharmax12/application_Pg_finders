@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import { useState } from "react";
 import {
   Text,
@@ -25,7 +26,7 @@ export default function QuoteTool() {
     results.map((q, n) => ({ title: n ? "Room B" : "Room A", costs: q.costs })),
   );
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+    <SafeAreaView className="flex-1 bg-canvas">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -41,38 +42,38 @@ export default function QuoteTool() {
             }
             className="min-h-12 justify-center self-start"
           >
-            <Text className="font-semibold text-[#173D32] underline">
+            <Text className="font-semibold text-primary underline">
               Back to housing
             </Text>
           </TouchableOpacity>
           <Text
             accessibilityRole="header"
-            className="text-3xl font-bold text-[#162D26]"
+            className="text-3xl font-bold text-heading"
           >
             Compare PG quotes
           </Text>
-          <Text className="mb-5 mt-2 text-base leading-6 text-[#46564D]">
+          <Text className="mb-5 mt-2 text-base leading-6 text-secondary">
             Use your own numbers in rupees. Enter 0 for included costs and leave
             unknowns blank.
           </Text>
-          <View className="rounded-2xl bg-[#173D32] p-4">
+          <View className="rounded-2xl bg-primary p-4">
             {results.map(({ costs, errors }, n) => (
               <View key={n} className="mb-3">
-                <Text className="text-base font-bold text-[#E6C37B]">
+                <Text className="text-base font-bold text-on-primary">
                   {n ? "Room B" : "Room A"}
                 </Text>
                 {errors.length ? (
-                  <Text className="text-white">
+                  <Text className="text-surface">
                     Check {fieldCopy[errors[0]].toLowerCase()}
                   </Text>
                 ) : costs.rent === null ? (
-                  <Text className="text-white">Add rent to start</Text>
+                  <Text className="text-surface">Add rent to start</Text>
                 ) : (
                   <>
-                    <Text className="mt-1 text-xl font-bold text-white">
+                    <Text className="mt-1 text-xl font-bold text-surface">
                       {estimateLabel(costs)} monthly
                     </Text>
-                    <Text className="text-sm leading-5 text-[#F5F0E6]">
+                    <Text className="text-sm leading-5 text-on-primary">
                       First month + deposit · {estimateLabel(costs, true)}
                     </Text>
                   </>
@@ -82,7 +83,7 @@ export default function QuoteTool() {
             {!!decision && (
               <Text
                 accessibilityLiveRegion="polite"
-                className="border-t border-[#82958D] pt-3 text-base font-semibold leading-6 text-white"
+                className="border-t border-border pt-3 text-base font-semibold leading-6 text-surface"
               >
                 {decision}
               </Text>
@@ -97,15 +98,15 @@ export default function QuoteTool() {
                 onPress={() => select(j)}
                 className={
                   i === j
-                    ? "min-h-12 flex-1 items-center justify-center rounded-lg bg-[#173D32]"
-                    : "min-h-12 flex-1 items-center justify-center rounded-lg border border-[#85928B]"
+                    ? "min-h-12 flex-1 items-center justify-center rounded-lg bg-primary"
+                    : "min-h-12 flex-1 items-center justify-center rounded-lg border border-border"
                 }
               >
                 <Text
                   className={
                     i === j
-                      ? "font-bold text-white"
-                      : "font-semibold text-[#173D32]"
+                      ? "font-bold text-surface"
+                      : "font-semibold text-primary"
                   }
                 >
                   {v}
@@ -114,14 +115,14 @@ export default function QuoteTool() {
             ))}
           </View>
           {!!current.missing.length && (
-            <Text className="mb-2 text-sm leading-5 text-[#80591E]">
+            <Text className="mb-2 text-sm leading-5 text-accent">
               Still to check — {current.missing.join(", ")}.
             </Text>
           )}
           {keys.map((k) => (
             <View key={k} className="mb-2">
               <View className="flex-row items-center gap-3">
-                <Text className="flex-1 text-base text-[#162D26]">
+                <Text className="flex-1 text-base text-heading">
                   {fieldCopy[k]}
                 </Text>
                 <TextInput
@@ -135,21 +136,21 @@ export default function QuoteTool() {
                   onChangeText={(value) =>
                     update(i, { ...rooms[i], [k]: value })
                   }
-                  placeholderTextColor="#58685E"
-                  className="min-h-12 w-[42%] rounded-lg border border-[#89978F] bg-white px-3 text-right text-base text-[#162D26]"
+                  placeholderTextColor={THEME.secondary}
+                  className="min-h-12 w-[42%] rounded-lg border border-border bg-surface px-3 text-right text-base text-heading"
                 />
               </View>
               {current.errors.includes(k) && (
                 <Text
                   accessibilityLiveRegion="polite"
-                  className="text-sm text-red-800"
+                  className="text-sm text-danger"
                 >
                   Enter ₹0 to ₹1 crore with up to 2 decimals.
                 </Text>
               )}
             </View>
           ))}
-          <Text className="mt-3 text-sm leading-5 text-[#46564D]">
+          <Text className="mt-3 text-sm leading-5 text-secondary">
             Include the return fare to your campus or workplace. Check deposit
             deductions and one-time fees separately. Quotes stay in memory for
             this session.
@@ -159,18 +160,18 @@ export default function QuoteTool() {
             onPress={() => update(i, newQuote())}
             className="min-h-12 justify-center"
           >
-            <Text className="font-semibold text-[#80591E] underline">
+            <Text className="font-semibold text-accent underline">
               Clear this room
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => void openEnquiry("housing")}
-            className="mt-3 min-h-14 items-center justify-center rounded-xl bg-[#173D32] px-3"
+            className="mt-3 min-h-14 items-center justify-center rounded-xl bg-primary px-3"
           >
-            <Text className="font-bold text-white">Ask about a Delhi PG</Text>
+            <Text className="font-bold text-surface">Ask about a Delhi PG</Text>
           </TouchableOpacity>
-          <Text className="mt-2 text-sm text-[#46564D]">
+          <Text className="mt-2 text-sm text-secondary">
             Your quote won’t be shared. Choose a budget range on the enquiry
             form.
           </Text>

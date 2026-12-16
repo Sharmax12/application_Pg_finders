@@ -89,12 +89,18 @@ test("a guest can search directly from the welcome screen", async () => {
   expect(mockPush).toHaveBeenCalledWith("/(root)/(tabs)/search");
   expect(useFilterStore.getState()).toMatchObject({ search: "NSUT Dwarka" });
 });
-test("the welcome screen links the safety checklist and shows current room cards", async () => {
+test("the welcome screen shows listings and links the support checklist", async () => {
   mockHomeRows.push({ ...room, images: ["https://example.test/room.jpg"] });
   const screen = await render(<WelcomeScreen />);
   expect(await screen.findByText("Test room")).toBeTruthy();
-  expect(screen.getByText("Before you visit or pay")).toBeTruthy();
-  await fireEvent.press(screen.getByText("Open the PG safety checklist"));
+  expect(screen.getByText("Need a hand?")).toBeTruthy();
+  expect(screen.queryByText("Compare")).toBeNull();
+  await fireEvent.press(screen.getByText("Contact housing support"));
+  expect(mockBrowser).toHaveBeenCalledWith(
+    "https://www.habirove.com/enquire/?kind=housing",
+    expect.anything(),
+  );
+  await fireEvent.press(screen.getByText("Read the PG visit checklist"));
   expect(mockBrowser).toHaveBeenCalledWith(
     "https://www.habirove.com/guides/pg-safety-checklist/",
     expect.anything(),

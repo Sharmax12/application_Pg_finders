@@ -66,8 +66,8 @@ export default function ListingActions({ property }: { property: Property }) {
       ],
     );
   return (
-    <View className="mb-6 border-t border-[#D7D7CB] pt-4">
-      <Text className="text-base font-bold text-[#162D26]">
+    <View className="mb-6 border-t border-border pt-4">
+      <Text className="text-base font-bold text-heading">
         Something wrong?
       </Text>
       <TouchableOpacity
@@ -76,13 +76,13 @@ export default function ListingActions({ property }: { property: Property }) {
         className="min-h-12 justify-center"
         onPress={() => setShow(!show)}
       >
-        <Text className="font-semibold text-[#173D32] underline">
+        <Text className="font-semibold text-primary underline">
           {show ? "Close report" : "Report listing or publisher"}
         </Text>
       </TouchableOpacity>
       {show && (
         <>
-          <Text className="text-sm text-[#46564D]">
+          <Text className="text-sm text-secondary">
             Choose a reason to send the room reference to Habirove for review.
           </Text>
           {reasons.map(([key, label]) => (
@@ -90,10 +90,10 @@ export default function ListingActions({ property }: { property: Property }) {
               key={key}
               accessibilityRole="button"
               disabled={busy}
-              className="min-h-12 justify-center border-b border-[#D7D7CB]"
+              className="min-h-12 justify-center border-b border-border"
               onPress={() => void send(key)}
             >
-              <Text className="text-base text-[#173D32]">{label}</Text>
+              <Text className="text-base text-primary">{label}</Text>
             </TouchableOpacity>
           ))}
         </>
@@ -101,7 +101,7 @@ export default function ListingActions({ property }: { property: Property }) {
       {!!result && (
         <Text
           accessibilityLiveRegion="polite"
-          className="text-sm text-[#46564D]"
+          className="text-sm text-secondary"
         >
           {result}
         </Text>
@@ -112,7 +112,7 @@ export default function ListingActions({ property }: { property: Property }) {
         onPress={block}
         className="min-h-12 justify-center"
       >
-        <Text className="font-semibold text-red-800">
+        <Text className="font-semibold text-danger">
           {property.publisher_key ? "Block this publisher" : "Hide this room"}
         </Text>
       </TouchableOpacity>

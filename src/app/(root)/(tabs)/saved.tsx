@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../../lib/theme";
 import { hidden, useHidden } from "../../../../store/hiddenListings";
 import CompareTray from "../../../../components/CompareTray";
 import { useAuth } from "@clerk/expo";
@@ -204,7 +205,7 @@ export default function Saved() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+    <SafeAreaView className="flex-1 bg-canvas">
       <FlatList
         data={visibleProperties}
         keyExtractor={(item) => item.id}
@@ -213,7 +214,7 @@ export default function Saved() {
         renderItem={({ item }) => (
           <View>
             {pendingIds.includes(item.id) && (
-              <Text className="mb-1 text-xs font-semibold text-[#80591E]">
+              <Text className="mb-1 text-xs font-semibold text-accent">
                 Not synced yet · listing availability may have changed
               </Text>
             )}
@@ -232,7 +233,7 @@ export default function Saved() {
                 onPress={() => void removeSavedProperty(item.id)}
                 className="mb-4 min-h-12 justify-center self-start px-2"
               >
-                <Text className="font-semibold text-[#173D32] underline">
+                <Text className="font-semibold text-primary underline">
                   Remove from shortlist
                 </Text>
               </TouchableOpacity>
@@ -241,24 +242,24 @@ export default function Saved() {
         )}
         ListHeaderComponent={
           <View className="mb-5">
-            <Text className="text-2xl font-bold text-[#162D26]">Saved places</Text>
-            <Text className="mt-1 text-sm leading-5 text-[#46564D]">
+            <Text className="text-2xl font-bold text-heading">Saved places</Text>
+            <Text className="mt-1 text-sm leading-5 text-secondary">
               {userId
                 ? "Your account places are kept separate from other accounts on this device."
                 : "Saved on this device. Sign in when you want to sync your shortlist."}
             </Text>
             {error && (
-              <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-[#80591E]">
+              <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-accent">
                 {error}
               </Text>
             )}
             {notice && (
-              <Text accessibilityLiveRegion="polite" className="mt-3 text-sm font-semibold text-[#173D32]">
+              <Text accessibilityLiveRegion="polite" className="mt-3 text-sm font-semibold text-primary">
                 {notice}
               </Text>
             )}
             {!storagePersistent && (
-              <Text accessibilityLiveRegion="polite" className="mt-2 text-sm text-[#80591E]">
+              <Text accessibilityLiveRegion="polite" className="mt-2 text-sm text-accent">
                 Device storage is unavailable. Changes are only kept in memory until the app closes.
               </Text>
             )}
@@ -266,9 +267,9 @@ export default function Saved() {
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={handleSignInToSync}
-                className="mt-4 min-h-12 items-center justify-center rounded-xl bg-[#173D32] px-4"
+                className="mt-4 min-h-12 items-center justify-center rounded-xl bg-primary px-4"
               >
-                <Text className="font-bold text-white">Sign in to sync shortlist</Text>
+                <Text className="font-bold text-surface">Sign in to sync shortlist</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -276,37 +277,37 @@ export default function Saved() {
         ListEmptyComponent={
           loading ? (
             <View className="flex-1 items-center justify-center py-16">
-              <ActivityIndicator size="large" color="#173D32" />
-              <Text className="mt-3 text-[#46564D]">Loading saved places…</Text>
+              <ActivityIndicator size="large" color={THEME.primary} />
+              <Text className="mt-3 text-secondary">Loading saved places…</Text>
             </View>
           ) : !userId ? (
             <View accessibilityLiveRegion="polite" className="items-center justify-center py-16">
-              <Ionicons name="heart-outline" size={42} color="#536B5F" />
-              <Text className="mt-3 text-lg font-semibold text-[#162D26]">
+              <Ionicons name="heart-outline" size={42} color={THEME.secondary} />
+              <Text className="mt-3 text-lg font-semibold text-heading">
                 No saved places yet
               </Text>
-              <Text className="mt-1 max-w-xs text-center text-[#46564D]">
+              <Text className="mt-1 max-w-xs text-center text-secondary">
                 Tap a listing heart to keep a local shortlist. You can browse without an account.
               </Text>
             </View>
           ) : error ? (
             <View className="items-center justify-center py-16">
-              <Ionicons name="cloud-offline-outline" size={40} color="#536B5F" />
+              <Ionicons name="cloud-offline-outline" size={40} color={THEME.secondary} />
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => setRetryCount((count) => count + 1)}
-                className="mt-3 min-h-12 justify-center rounded-xl bg-[#173D32] px-4"
+                className="mt-3 min-h-12 justify-center rounded-xl bg-primary px-4"
               >
-                <Text className="font-semibold text-white">Try again</Text>
+                <Text className="font-semibold text-surface">Try again</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <View accessibilityLiveRegion="polite" className="items-center justify-center py-16">
-              <Ionicons name="heart-outline" size={40} color="#536B5F" />
-              <Text className="mt-3 font-semibold text-[#162D26]">
+              <Ionicons name="heart-outline" size={40} color={THEME.secondary} />
+              <Text className="mt-3 font-semibold text-heading">
                 No saved places yet
               </Text>
-              <Text className="mt-1 text-center text-[#46564D]">
+              <Text className="mt-1 text-center text-secondary">
                 Open a listing and save interesting places to compare later.
               </Text>
             </View>

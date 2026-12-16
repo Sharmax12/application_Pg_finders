@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -35,22 +36,22 @@ export default function LegalDocumentScreen({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
-      <View className="flex-row items-center border-b border-[#E2DBCD] bg-[#FFFDF8] px-5 py-3">
+    <SafeAreaView className="flex-1 bg-canvas">
+      <View className="flex-row items-center border-b border-border bg-surface px-5 py-3">
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={goBack}
-          className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-[#F5F0E6]"
+          className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-canvas"
         >
-          <Ionicons name="arrow-back" size={21} color="#173D32" />
+          <Ionicons name="arrow-back" size={21} color={THEME.primary} />
         </TouchableOpacity>
         <Image source={require("../assets/images/habirove-icon.png")} style={{ width: 40, height: 40, borderRadius: 12, marginRight: 12 }} accessibilityLabel="Habirove logo" />
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-widest text-[#173D32]">
+          <Text className="text-xs font-semibold uppercase tracking-widest text-primary">
             Habirove
           </Text>
-          <Text className="text-base font-bold text-[#162D26]">{title}</Text>
+          <Text className="text-base font-bold text-heading">{title}</Text>
         </View>
       </View>
 
@@ -58,17 +59,17 @@ export default function LegalDocumentScreen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 26, paddingBottom: 42 }}
       >
-        <Text className="text-3xl font-bold leading-9 text-[#162D26]">{title}</Text>
-        <Text className="mt-3 text-sm leading-6 text-[#46564D]">{intro}</Text>
-        <Text className="mt-3 text-xs text-[#65716A]">Last updated: {updated}</Text>
+        <Text className="text-3xl font-bold leading-9 text-heading">{title}</Text>
+        <Text className="mt-3 text-sm leading-6 text-secondary">{intro}</Text>
+        <Text className="mt-3 text-xs text-secondary">Last updated: {updated}</Text>
 
         {sections.map((section, index) => (
           <View key={section.heading} className={index === 0 ? "mt-8" : "mt-6"}>
-            <Text className="mb-2 text-lg font-bold text-[#162D26]">{section.heading}</Text>
+            <Text className="mb-2 text-lg font-bold text-heading">{section.heading}</Text>
             {section.paragraphs.map((paragraph, paragraphIndex) => (
               <Text
                 key={paragraphIndex}
-                className="mb-3 text-sm leading-6 text-[#46564D]"
+                className="mb-3 text-sm leading-6 text-secondary"
               >
                 {paragraph}
               </Text>
@@ -76,9 +77,9 @@ export default function LegalDocumentScreen({
           </View>
         ))}
 
-        <View className="mt-6 rounded-2xl border border-[#E2DBCD] bg-[#FFFDF8] p-4">
-          <Text className="text-sm font-semibold text-[#162D26]">Questions or requests?</Text>
-          <Text className="mt-1 text-sm leading-5 text-[#46564D]">
+        <View className="mt-6 rounded-2xl border border-border bg-surface p-4">
+          <Text className="text-sm font-semibold text-heading">Questions or requests?</Text>
+          <Text className="mt-1 text-sm leading-5 text-secondary">
             Contact the Habirove team at {contactEmail}.
           </Text>
           <TouchableOpacity
@@ -90,8 +91,8 @@ export default function LegalDocumentScreen({
             }
             className="mt-3 flex-row items-center"
           >
-            <Text className="text-sm font-semibold text-[#173D32]">Email support</Text>
-            <Ionicons name="arrow-forward" size={15} color="#173D32" style={{ marginLeft: 6 }} />
+            <Text className="text-sm font-semibold text-primary">Email support</Text>
+            <Ionicons name="arrow-forward" size={15} color={THEME.primary} style={{ marginLeft: 6 }} />
           </TouchableOpacity>
         </View>
       </ScrollView>

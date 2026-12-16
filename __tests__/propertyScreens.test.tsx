@@ -29,7 +29,9 @@ type Query = {
   lte: (column: string, value: number) => Query;
   not: (column: string, operator: string, value: string) => Query;
   or: (expression: string) => Query;
-  order: () => Promise<Result>;
+  order: () => Query;
+  limit: (count: number) => Promise<Result>;
+  then: Promise<Result>["then"];
 };
 
 const mockResults: (Result | Promise<Result>)[] = [];
@@ -53,6 +55,8 @@ const completeEvent = (event: unknown) => Promise.resolve(event);
 const mockFrom = jest.fn((_relation: string) => {
   const record: QueryRecord = { eq: [], gte: [], lte: [], or: [], not: [] };
   mockQueries.push(record);
+  const nextResult = () =>
+    Promise.resolve(mockResults.shift() ?? { data: [], error: null });
 
   let query: Query;
   query = {
@@ -77,8 +81,10 @@ const mockFrom = jest.fn((_relation: string) => {
       record.or.push(expression);
       return query;
     },
-    order: () =>
-      Promise.resolve(mockResults.shift() ?? { data: [], error: null }),
+    order: () => query,
+    limit: () => nextResult(),
+    then: (onFulfilled, onRejected) =>
+      nextResult().then(onFulfilled, onRejected),
   };
   return query;
 });
@@ -95,6 +101,11 @@ jest.mock("@clerk/expo", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }),
 }));
 
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
+
 jest.mock("expo-router", () => {
   const React = jest.requireActual("react");
   return {
@@ -107,11 +118,24 @@ jest.mock("expo-router", () => {
 
 jest.mock("../components/PropertyCard", () => {
   const React = jest.requireActual("react");
-  const { Text } = jest.requireActual("react-native");
+  const { Text, View } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: ({ property }: { property: Property }) =>
-      React.createElement(Text, null, property.title),
+    default: ({
+      property,
+      showCompare = true,
+    }: {
+      property: Property;
+      showCompare?: boolean;
+    }) =>
+      React.createElement(
+        View,
+        null,
+        React.createElement(Text, null, property.title),
+        showCompare
+          ? React.createElement(Text, { testID: "compare-toggle" }, "Compare")
+          : null,
+      ),
   };
 });
 
@@ -170,54 +194,46 @@ afterEach(() => {
 });
 
 describe("HomeScreen", () => {
-  it("fetches and renders featured and recommended properties", async () => {
-    enqueueResult({ data: [makeProperty({ is_featured: true })], error: null });
-    enqueueResult({ data: [makeProperty({ title: "Recommended PG" })], error: null });
+  it("fetches recent listings without comparison controls", async () => {
+    enqueueResult({ data: [makeProperty({ city: "Delhi" })], error: null });
 
     const screen = await renderScreen(<HomeScreen />);
 
     expect(await screen.findByText("Cedar House")).toBeTruthy();
-    expect((await screen.findAllByText("Recommended PG")).length).toBeGreaterThan(0);
-    expect(mockQueries[0].eq).toContainEqual(["is_featured", true]);
-    expect(mockQueries[1].eq).toContainEqual(["is_featured", false]);
+    expect(screen.queryByTestId("compare-toggle")).toBeNull();
+    expect(screen.queryByText("Compare")).toBeNull();
+    expect(mockQueries).toHaveLength(1);
   });
 
   it("shows an empty state when the home query returns no properties", async () => {
     enqueueResult({ data: [], error: null });
-    enqueueResult({ data: [], error: null });
 
     const screen = await renderScreen(<HomeScreen />);
 
-    expect(await screen.findByText("No PGs found yet")).toBeTruthy();
+    expect(await screen.findByText("No listings yet")).toBeTruthy();
   });
 
-  it("applies the food and budget presets without retaining stale filters", async () => {
-    useFilterStore.getState().setType("shared_room");
-    enqueueResult({ data: [], error: null });
+  it("keeps the home focused on listing discovery and support", async () => {
     enqueueResult({ data: [], error: null });
     const screen = await renderScreen(<HomeScreen />);
-    await screen.findByText("No PGs found yet");
-    await completeEvent(fireEvent.press(screen.getByLabelText("Meals included in rent")));
-    expect(useFilterStore.getState().foodIncluded).toBe(true);
-    expect(useFilterStore.getState().type).toBeNull();
-    await completeEvent(fireEvent.press(screen.getByLabelText("Up to ₹10,000")));
-    expect(useFilterStore.getState().maxPrice).toBe(10000);
-    expect(useFilterStore.getState().foodIncluded).toBeNull();
+    expect(await screen.findByText("Need a hand?")).toBeTruthy();
+    expect(screen.getByText("Contact housing support")).toBeTruthy();
+    expect(screen.queryByText(/Compare/i)).toBeNull();
   });
 
   it("surfaces home fetch failures and allows retry", async () => {
-    enqueueResult(Promise.reject(new Error("Network unavailable")));
+    enqueueResult({ data: null, error: { message: "Network unavailable" } });
     enqueueResult({ data: [], error: null });
 
     const screen = await renderScreen(<HomeScreen />);
 
     expect(
-      await screen.findByText("Unable to load properties. Please try again.")
+      await screen.findByText("Couldn’t load current listings")
     ).toBeTruthy();
     await completeEvent(fireEvent.press(screen.getByText("Try again")));
 
     await waitFor(() => {
-      expect(mockFrom).toHaveBeenCalledTimes(4);
+      expect(mockFrom).toHaveBeenCalledTimes(2);
     });
   });
 });

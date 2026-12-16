@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { Alert } from "react-native";
 import Profile from "../src/app/(root)/(tabs)/profile";
 
 const mockUser = {
@@ -25,10 +26,19 @@ jest.mock("expo-router", () => {
   };
 });
 
+jest.mock("react-native-safe-area-context", () => ({
+  ...jest.requireActual("react-native-safe-area-context"),
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
+
 beforeEach(() => {
   mockUser.setProfileImage.mockClear().mockResolvedValue(undefined);
   mockSignOut.mockClear().mockResolvedValue(undefined);
   mockReplace.mockClear();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 it("renders the signed-in user's profile details", async () => {
@@ -39,9 +49,13 @@ it("renders the signed-in user's profile details", async () => {
 });
 
 it("signs out through Clerk", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   const screen = await render(<Profile />);
 
-  fireEvent.press(screen.getByText("Sign Out"));
+  fireEvent.press(screen.getByText("Sign out"));
+  const confirm = alert.mock.calls[0][2]?.[1].onPress;
+  expect(confirm).toBeDefined();
+  confirm?.();
 
   await waitFor(() => {
     expect(mockSignOut).toHaveBeenCalledTimes(1);

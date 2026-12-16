@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import {
   View,
   Text,
@@ -58,11 +59,11 @@ const SORT_OPTIONS: { label: string; value: PropertySort }[] = [
 
 const chip = (active: boolean) =>
   `min-h-12 flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${
-    active ? "bg-[#E7F0EA] border-[#536B5F]" : "bg-[#FFFDF8] border-[#89978F]"
+    active ? "bg-mint border-secondary" : "bg-surface border-border"
   }`;
 
 const chipText = (active: boolean) =>
-  `text-sm font-semibold ${active ? "text-[#173D32]" : "text-[#34463D]"}`;
+  `text-sm font-semibold ${active ? "text-primary" : "text-body"}`;
 
 export default function FilterModal({
   visible,
@@ -248,15 +249,15 @@ export default function FilterModal({
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
-      <View className="flex-1 bg-[#FBF9F4]">
+      <View className="flex-1 bg-canvas">
         {/* Header */}
-        <View className="flex-row items-center justify-between px-5 pt-6 pb-4 bg-[#FFFDF8] border-b border-[#89978F]">
+        <View className="flex-row items-center justify-between px-5 pt-6 pb-4 bg-surface border-b border-border">
           <TouchableOpacity onPress={handleClose} className="min-h-12 min-w-12 items-center justify-center">
-            <Ionicons name="close" size={22} color="#374151" />
+            <Ionicons name="close" size={22} color={THEME.heading} />
           </TouchableOpacity>
-          <Text className="text-lg font-bold text-[#162D26]">Filters</Text>
+          <Text className="text-lg font-bold text-heading">Filters</Text>
           <TouchableOpacity onPress={handleReset} className="min-h-12 min-w-12 items-center justify-center">
-            <Text className="text-[#173d32] font-semibold text-sm">Reset</Text>
+            <Text className="text-primary font-semibold text-sm">Reset</Text>
           </TouchableOpacity>
         </View>
 
@@ -266,7 +267,7 @@ export default function FilterModal({
           showsVerticalScrollIndicator={false}
         >
           {/* Room Type */}
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             Room Type
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -279,7 +280,7 @@ export default function FilterModal({
                 className={chip(currentFacetDraft.type === item.value)}
                 style={shadow}
               >
-                {currentFacetDraft.type === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
+                {currentFacetDraft.type === item.value && <Ionicons name="checkmark" size={16} color={THEME.primary} />}
                 <Text className={chipText(currentFacetDraft.type === item.value)}>
                   {item.label}
                 </Text>
@@ -288,7 +289,7 @@ export default function FilterModal({
           </View>
 
           {/* Bedrooms */}
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             Bedrooms at the property
           </Text>
           <View className="flex-row gap-2 mb-6">
@@ -300,14 +301,14 @@ export default function FilterModal({
                 onPress={() => updateFacetDraft({ bedrooms: item.value })}
                 className={`flex-1 items-center py-3 rounded-2xl border ${
                   currentFacetDraft.bedrooms === item.value
-                    ? "bg-[#E7F0EA] border-[#536B5F]"
-                    : "bg-[#FFFDF8] border-[#89978F]"
+                    ? "bg-mint border-secondary"
+                    : "bg-surface border-border"
                 }`}
                 style={shadow}
               >
                 <Text
                   className={`text-sm font-bold ${
-                    currentFacetDraft.bedrooms === item.value ? "text-[#173D32]" : "text-[#34463D]"
+                    currentFacetDraft.bedrooms === item.value ? "text-primary" : "text-body"
                   }`}
                 >
                   {item.label}
@@ -316,7 +317,7 @@ export default function FilterModal({
             ))}
           </View>
 
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             Food arrangement
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -329,7 +330,7 @@ export default function FilterModal({
                 className={chip(currentFacetDraft.foodIncluded === item.value)}
                 style={shadow}
               >
-                {currentFacetDraft.foodIncluded === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
+                {currentFacetDraft.foodIncluded === item.value && <Ionicons name="checkmark" size={16} color={THEME.primary} />}
                 <Text className={chipText(currentFacetDraft.foodIncluded === item.value)}>
                   {item.label}
                 </Text>
@@ -337,7 +338,7 @@ export default function FilterModal({
             ))}
           </View>
 
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             PG preference
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -350,18 +351,18 @@ export default function FilterModal({
                 className={chip(currentFacetDraft.genderPreference === item.value)}
                 style={shadow}
               >
-                {currentFacetDraft.genderPreference === item.value && <Ionicons name="checkmark" size={16} color="#173D32" />}
+                {currentFacetDraft.genderPreference === item.value && <Ionicons name="checkmark" size={16} color={THEME.primary} />}
                 <Text className={chipText(currentFacetDraft.genderPreference === item.value)}>
                   {item.label}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-          <Text className="mb-6 -mt-4 text-sm leading-5 text-[#46564D]">
+          <Text className="mb-6 -mt-4 text-sm leading-5 text-secondary">
             Gender and amenity details are owner-reported, not independently verified. Women-only and men-only filters include only listings that explicitly state that preference.
           </Text>
 
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             Owner-reported amenities
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-2">
@@ -377,17 +378,17 @@ export default function FilterModal({
                 className={chip(item.active)}
                 style={shadow}
               >
-                {item.active && <Ionicons name="checkmark" size={16} color="#173D32" />}
+                {item.active && <Ionicons name="checkmark" size={16} color={THEME.primary} />}
                 <Text className={chipText(item.active)}>{item.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <Text className="mb-6 text-sm leading-5 text-[#46564D]">
+          <Text className="mb-6 text-sm leading-5 text-secondary">
             Older free-text amenity details are matched cautiously.
           </Text>
 
           {/* Monthly Rent */}
-          <Text className="text-base font-bold text-[#162D26] mb-3">
+          <Text className="text-base font-bold text-heading mb-3">
             Monthly Rent (₹)
           </Text>
           <View className="flex-row gap-3 mb-3">
@@ -406,18 +407,18 @@ export default function FilterModal({
               },
             ].map(({ label, value, onChange, placeholder }) => (
               <View key={label} className="flex-1">
-                <Text className="text-xs text-[#46564D] mb-1.5 font-medium">
+                <Text className="text-xs text-secondary mb-1.5 font-medium">
                   {label}
                 </Text>
                 <View
-                  className="flex-row items-center bg-[#FFFDF8] rounded-2xl px-3 border border-[#89978F]"
+                  className="flex-row items-center bg-surface rounded-2xl px-3 border border-border"
                   style={shadow}
                 >
-                  <Text className="text-gray-400 text-sm mr-1">₹</Text>
+                  <Text className="text-secondary text-sm mr-1">₹</Text>
                   <TextInput
-                    className="flex-1 py-3 text-[#162D26]"
+                    className="flex-1 py-3 text-heading"
                     placeholder={placeholder}
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={THEME.secondary}
                     keyboardType="numeric"
                     value={value}
                     onChangeText={onChange}
@@ -427,7 +428,7 @@ export default function FilterModal({
             ))}
           </View>
           {priceError && (
-            <Text accessibilityRole="alert" className="mb-3 text-sm text-red-600">
+            <Text accessibilityRole="alert" className="mb-3 text-sm text-danger">
               {priceError}
             </Text>
           )}
@@ -448,13 +449,13 @@ export default function FilterModal({
                   }}
                   className={`px-3 py-1.5 rounded-full border ${
                     active
-                      ? "bg-[#f4efe0] border-[#d7bc85]"
-                      : "bg-white border-gray-200"
+                      ? "bg-mint border-accent"
+                      : "bg-surface border-border"
                   }`}
                 >
                   <Text
                     className={`text-xs font-medium ${
-                      active ? "text-[#173d32]" : "text-gray-500"
+                      active ? "text-primary" : "text-secondary"
                     }`}
                   >
                     {p.label}
@@ -464,7 +465,7 @@ export default function FilterModal({
             })}
           </View>
 
-          <Text className="mt-6 text-base font-bold text-gray-800 mb-3">
+          <Text className="mt-6 text-base font-bold text-heading mb-3">
             Sort results
           </Text>
           <View className="flex-row flex-wrap gap-2">
@@ -485,19 +486,19 @@ export default function FilterModal({
         </ScrollView>
 
         {/* Apply Button */}
-        <View className="px-5 pb-8 pt-4 bg-[#FFFDF8] border-t border-[#89978F]">
+        <View className="px-5 pb-8 pt-4 bg-surface border-t border-border">
           <TouchableOpacity
             onPress={handleApply}
-            className="bg-[#173d32] rounded-2xl py-4 items-center"
+            className="bg-primary rounded-2xl py-4 items-center"
             style={{
-              shadowColor: "#173d32",
+              shadowColor: THEME.primary,
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,
               shadowRadius: 8,
               elevation: 4,
             }}
           >
-            <Text className="text-white font-bold text-base">
+            <Text className="text-surface font-bold text-base">
               Apply Filters{activeCount > 0 ? ` (${activeCount})` : ""}
             </Text>
           </TouchableOpacity>

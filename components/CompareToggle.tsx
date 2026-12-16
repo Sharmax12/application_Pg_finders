@@ -15,9 +15,9 @@ export default function CompareToggle({ property }: { property: Property }) {
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={() => toggle(property)}
-      className={`min-h-11 items-center justify-center rounded-lg px-2 py-2 ${selected ? "bg-[#173d32]" : "bg-[#f4efe0]"} ${disabled ? "opacity-40" : ""}`}
+      className={`min-h-12 items-center justify-center rounded-lg px-2 py-2 ${selected ? "bg-primary" : "bg-canvas"} ${disabled ? "opacity-40" : ""}`}
     >
-      <Text className={`text-xs font-semibold ${selected ? "text-white" : "text-[#173d32]"}`}>
+      <Text className={`text-xs font-semibold ${selected ? "text-surface" : "text-primary"}`}>
         {selected ? "Added ✓" : "Compare +"}
       </Text>
     </TouchableOpacity>

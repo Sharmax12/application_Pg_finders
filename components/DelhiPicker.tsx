@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -34,7 +35,7 @@ export default function DelhiPicker({
       <View className="flex-row flex-wrap items-center justify-between">
         <Text
           accessibilityRole="header"
-          className="text-xl font-bold text-[#162D26]"
+          className="text-xl font-bold text-heading"
         >
           {byCampus ? "Campuses" : "Explore Delhi by area"}
         </Text>
@@ -43,7 +44,7 @@ export default function DelhiPicker({
           accessibilityRole="button"
           onPress={() => toggle(!byCampus)}
         >
-          <Text className="font-semibold text-[#173D32] underline">
+          <Text className="font-semibold text-primary underline">
             {byCampus ? "Browse areas" : "Browse campuses"}
           </Text>
         </TouchableOpacity>
@@ -51,7 +52,7 @@ export default function DelhiPicker({
 
       {byCampus ? (
         <>
-          <Text className="mb-3 text-sm leading-5 text-[#46564D]">
+          <Text className="mb-3 text-sm leading-5 text-secondary">
             Pick a campus to search nearby areas. Check the actual route before
             you visit.
           </Text>
@@ -66,15 +67,15 @@ export default function DelhiPicker({
                 accessibilityRole="button"
                 accessibilityLabel={`Search ${campus.name}${areas.length ? ` in ${areas.join(", ")}` : ""}. ${campus.count} live listings`}
                 onPress={() => onChoose(campus.name)}
-                className="min-h-20 w-[48%] justify-center rounded-xl border border-[#89978F] bg-[#FFFDF8] px-3 py-2"
+                className="min-h-20 w-[48%] justify-center rounded-xl border border-border bg-surface px-3 py-2"
               >
-                <Text className="font-semibold text-[#173D32]" numberOfLines={1}>
+                <Text className="font-semibold text-primary" numberOfLines={1}>
                   {campus.name}
                 </Text>
-                <Text className="mt-1 text-xs text-[#46564D]" numberOfLines={2}>
+                <Text className="mt-1 text-xs text-secondary" numberOfLines={2}>
                   {areas.length ? `Search ${areas.join(", ")}` : "Search this campus"}
                 </Text>
-                <Text className="mt-1 text-xs font-semibold text-[#173D32]">
+                <Text className="mt-1 text-xs font-semibold text-primary">
                   {inventory === null
                     ? loading
                       ? "Loading live count…"
@@ -89,7 +90,7 @@ export default function DelhiPicker({
           </View>
           {error && (
             <View className="mt-2 flex-row items-center justify-between">
-              <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-[#46564D]">
+              <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-secondary">
                 Counts unavailable. Campus search is still available.
               </Text>
               <TouchableOpacity
@@ -97,7 +98,7 @@ export default function DelhiPicker({
                 onPress={retry}
                 className="min-h-12 justify-center px-2"
               >
-                <Text className="font-semibold text-[#173D32] underline">Retry</Text>
+                <Text className="font-semibold text-primary underline">Retry</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -108,7 +109,7 @@ export default function DelhiPicker({
               onPress={() => setShowAllCampuses(!showAllCampuses)}
               className="min-h-12 justify-center self-start px-2"
             >
-              <Text className="font-semibold text-[#173D32] underline">
+              <Text className="font-semibold text-primary underline">
                 {showAllCampuses
                   ? "Show fewer campuses"
                   : `See all ${campuses.length} campuses`}
@@ -118,7 +119,7 @@ export default function DelhiPicker({
         </>
       ) : (
         <>
-          <Text className="mb-2 text-sm leading-5 text-[#46564D]">
+          <Text className="mb-2 text-sm leading-5 text-secondary">
             Choose an area to check current listings. Availability can change.
           </Text>
           <View className="flex-row flex-wrap gap-2">
@@ -130,15 +131,15 @@ export default function DelhiPicker({
                 accessibilityState={{ selected: zone === i }}
                 className={
                   zone === i
-                    ? "min-h-12 justify-center rounded-full bg-[#173D32] px-4"
-                    : "min-h-12 justify-center rounded-full border border-[#89978F] bg-[#FFFDF8] px-4"
+                    ? "min-h-12 justify-center rounded-full bg-primary px-4"
+                    : "min-h-12 justify-center rounded-full border border-border bg-surface px-4"
                 }
               >
                 <Text
                   className={
                     zone === i
-                      ? "font-bold text-white"
-                      : "font-semibold text-[#173D32]"
+                      ? "font-bold text-surface"
+                      : "font-semibold text-primary"
                   }
                 >
                   {region}
@@ -153,17 +154,17 @@ export default function DelhiPicker({
                 accessibilityRole="button"
                 accessibilityLabel={`Find PGs in ${area}`}
                 onPress={() => onChoose(area)}
-                className="min-h-14 flex-row items-center justify-between border-b border-[#D7D7CB] py-2"
+                className="min-h-14 flex-row items-center justify-between border-b border-border py-2"
               >
                 <View>
-                  <Text className="text-base font-semibold text-[#173D32]">
+                  <Text className="text-base font-semibold text-primary">
                     {area}
                   </Text>
-                  <Text className="mt-1 text-xs text-[#46564D]">
+                  <Text className="mt-1 text-xs text-secondary">
                   Search this area
                   </Text>
                 </View>
-                <Ionicons name="search-outline" color="#173D32" size={19} />
+                <Ionicons name="search-outline" color={THEME.primary} size={19} />
               </TouchableOpacity>
             ))}
           </View>

@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../lib/theme";
 import Constants from "expo-constants";
 import AccountDeletion from "../../../components/AccountDeletion";
 import {clearQuotes} from "../../../store/localQuotes";
@@ -69,9 +70,9 @@ export default function SettingsScreen() {
 
   if (!isLoaded) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-[#FBF9F4]">
-        <ActivityIndicator size="large" color="#173d32" accessibilityLabel="Loading your account" />
-        <Text className="mt-3 text-sm text-[#53645A]">Loading your account…</Text>
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
+        <ActivityIndicator size="large" color={THEME.primary} accessibilityLabel="Loading your account" />
+        <Text className="mt-3 text-sm text-secondary">Loading your account…</Text>
       </SafeAreaView>
     );
   }
@@ -81,7 +82,7 @@ export default function SettingsScreen() {
   const email = user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? "No email address";
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+    <SafeAreaView className="flex-1 bg-canvas">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36 }}
@@ -91,27 +92,27 @@ export default function SettingsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
             onPress={() => router.back()}
-            className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-[#FFFDF8]"
+            className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-surface"
           >
-            <Ionicons name="arrow-back" size={21} color="#173D32" />
+            <Ionicons name="arrow-back" size={21} color={THEME.primary} />
           </TouchableOpacity>
           <View className="flex-1">
-            <Text accessibilityRole="header" className="text-2xl font-bold text-[#162D26]">Settings</Text>
-            <Text className="mt-1 text-sm text-[#65716A]">Manage your account and app information.</Text>
+            <Text accessibilityRole="header" className="text-2xl font-bold text-heading">Settings</Text>
+            <Text className="mt-1 text-sm text-secondary">Manage your account and app information.</Text>
           </View>
         </View>
 
-        <View className="mb-7 flex-row items-center rounded-2xl border border-[#E2DBCD] bg-[#FFFDF8] p-4">
+        <View className="mb-7 flex-row items-center rounded-2xl border border-border bg-surface p-4">
           {user?.imageUrl ? (
             <Image source={{ uri: user.imageUrl }} className="h-14 w-14 rounded-full" />
           ) : (
-            <View className="h-14 w-14 items-center justify-center rounded-full bg-[#f4efe0]">
-              <Ionicons name="person-outline" size={24} color="#173d32" />
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-canvas">
+              <Ionicons name="person-outline" size={24} color={THEME.primary} />
             </View>
           )}
           <View className="ml-3 min-w-0 flex-1">
-            <Text className="text-base font-bold text-[#162D26]">{fullName}</Text>
-            <Text numberOfLines={2} className="mt-1 text-sm text-[#65716A]">{email}</Text>
+            <Text className="text-base font-bold text-heading">{fullName}</Text>
+            <Text numberOfLines={2} className="mt-1 text-sm text-secondary">{email}</Text>
           </View>
         </View>
 
@@ -160,20 +161,20 @@ export default function SettingsScreen() {
           onPress={confirmSignOut}
           disabled={signingOut}
           accessibilityState={{ disabled: signingOut, busy: signingOut }}
-          className="mt-2 flex-row items-center justify-center rounded-xl border border-[#D9B6B1] bg-[#FFFDF8] py-4"
+          className="mt-2 flex-row items-center justify-center rounded-xl border border-danger-border bg-surface py-4"
         >
           {signingOut ? (
-            <ActivityIndicator size="small" color="#A62828" />
+            <ActivityIndicator size="small" color={THEME.danger} />
           ) : (
-            <Ionicons name="log-out-outline" size={19} color="#A62828" />
+            <Ionicons name="log-out-outline" size={19} color={THEME.danger} />
           )}
-          <Text className="ml-2 text-base font-semibold text-[#A62828]">
+          <Text className="ml-2 text-base font-semibold text-danger">
             {signingOut ? "Signing out…" : "Sign out"}
           </Text>
         </TouchableOpacity>
 
         {user&&<AccountDeletion key={user.id}/>}
-        <Text className="mt-6 text-center text-xs text-[#65716A]">Habirove · Version {Constants.expoConfig?.version}</Text>
+        <Text className="mt-6 text-center text-xs text-secondary">Habirove · Version {Constants.expoConfig?.version}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -182,8 +183,8 @@ export default function SettingsScreen() {
 function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="mb-6">
-      <Text accessibilityRole="header" className="mb-3 text-base font-semibold text-[#162D26]">{title}</Text>
-      <View className="overflow-hidden rounded-2xl border border-[#E2DBCD] bg-[#FFFDF8] px-4">
+      <Text accessibilityRole="header" className="mb-3 text-base font-semibold text-heading">{title}</Text>
+      <View className="overflow-hidden rounded-2xl border border-border bg-surface px-4">
         {Children.toArray(children).map((child, index, items) =>
           isValidElement(child) ? cloneElement(child as ReactElement<{ last?: boolean }>, { last: index === items.length - 1 }) : child
         )}
@@ -211,16 +212,16 @@ function SettingsRow({
       onPress={onPress}
       accessibilityLabel={title}
       accessibilityHint={description}
-      className={`min-h-[56px] flex-row items-center py-4 ${last ? "" : "border-b border-[#E2DBCD]"}`}
+      className={`min-h-[56px] flex-row items-center py-4 ${last ? "" : "border-b border-border"}`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-[#F5F0E6]">
-        <Ionicons name={icon} size={20} color="#173D32" />
+      <View className="h-10 w-10 items-center justify-center rounded-lg bg-canvas">
+        <Ionicons name={icon} size={20} color={THEME.primary} />
       </View>
       <View className="ml-3 flex-1">
-        <Text className="text-base font-semibold text-[#162D26]">{title}</Text>
-        <Text className="mt-1 text-sm leading-5 text-[#53645A]">{description}</Text>
+        <Text className="text-base font-semibold text-heading">{title}</Text>
+        <Text className="mt-1 text-sm leading-5 text-secondary">{description}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={17} color="#65716A" />
+      <Ionicons name="chevron-forward" size={17} color={THEME.secondary} />
     </TouchableOpacity>
   );
 }

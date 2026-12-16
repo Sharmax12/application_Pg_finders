@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../lib/theme";
 import { useAuth } from "@clerk/expo";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
@@ -49,16 +50,16 @@ export default function OwnerReviewScreen() {
     } catch {setMessage("Review failed. Refresh the queue and check your administrator access.");}
     finally {lock.current=false;setBusy(null);}
   };
-  return <SafeAreaView className="flex-1 bg-gray-50">
+  return <SafeAreaView className="flex-1 bg-canvas">
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,paddingBottom:40}}>
-      <TouchableOpacity accessibilityRole="button" onPress={()=>router.replace("/(root)/owner")} className="self-start py-3"><Text className="font-semibold text-[#173d32]">Back to owner portal</Text></TouchableOpacity>
-      <Text className="text-2xl font-bold text-[#173d32]">Owner moderation</Text>
-      <Text className="mb-4 mt-2 text-gray-600">Check the rent, deposit, electricity split and meal days. If anything is unclear, tell the owner which field to correct. Approval does not publish a room or confirm ownership.</Text>
-      {!ready || loading ? <ActivityIndicator color="#173d32"/> : !isAdmin || !userId ? <Text>Administrator access required.</Text> : <>
-        <TouchableOpacity accessibilityRole="button" className="mb-3 self-start rounded-xl bg-[#f4efe0] p-3" onPress={()=>setReload(n=>n+1)}><Text className="font-semibold text-[#173d32]">Refresh queue</Text></TouchableOpacity>
-        {!!message && <Text accessibilityLiveRegion="polite" className="mb-4 text-gray-700">{message}</Text>}
-        {rows.length===0 && !message && <Text className="text-gray-600">No pending submissions.</Text>}
-        {rows.map(row=><View key={row.id} className="mb-4 gap-2 rounded-2xl border border-gray-200 bg-white p-4">
+      <TouchableOpacity accessibilityRole="button" onPress={()=>router.replace("/(root)/owner")} className="self-start py-3"><Text className="font-semibold text-primary">Back to owner portal</Text></TouchableOpacity>
+      <Text className="text-2xl font-bold text-primary">Owner moderation</Text>
+      <Text className="mb-4 mt-2 text-body">Check the rent, deposit, electricity split and meal days. If anything is unclear, tell the owner which field to correct. Approval does not publish a room or confirm ownership.</Text>
+      {!ready || loading ? <ActivityIndicator color={THEME.primary}/> : !isAdmin || !userId ? <Text>Administrator access required.</Text> : <>
+        <TouchableOpacity accessibilityRole="button" className="mb-3 self-start rounded-xl bg-canvas p-3" onPress={()=>setReload(n=>n+1)}><Text className="font-semibold text-primary">Refresh queue</Text></TouchableOpacity>
+        {!!message && <Text accessibilityLiveRegion="polite" className="mb-4 text-body">{message}</Text>}
+        {rows.length===0 && !message && <Text className="text-body">No pending submissions.</Text>}
+        {rows.map(row=><View key={row.id} className="mb-4 gap-2 rounded-2xl border border-border bg-surface p-4">
           <Text className="text-lg font-bold">{row.title}</Text>
           <Text>{row.address}, {row.city}</Text>
           <Text>Rent: ₹{row.monthly_rent} · Deposit: {row.security_deposit===null?"Not specified":"₹"+row.security_deposit}</Text>
@@ -67,12 +68,12 @@ export default function OwnerReviewScreen() {
           <Text>Owner-reported: AC included {row.ac_included===null?"not stated":row.ac_included?"yes":"no"} · Near metro {row.near_metro===null?"not stated":row.near_metro?"yes":"no"}</Text>
           <Text>Amenities: {row.amenities||"Not specified"}</Text>
           <Text>{row.description||"No description provided"}</Text>
-          <Text className="text-xs text-gray-500">Submission: {row.id}</Text>
-          <TextInput accessibilityLabel={`Review note for ${row.title}`} placeholder="Review note (required for changes)" value={notes[row.id]??""} onChangeText={value=>setNotes(current=>({...current,[row.id]:value}))} maxLength={1000} multiline className="rounded-xl border border-gray-300 p-3" />
-          <TouchableOpacity accessibilityRole="button" disabled={busy!==null} onPress={()=>void decide(row.id,"approved")} className="rounded-xl bg-[#173d32] p-3"><Text className="text-center font-bold text-white">Approve for publication</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" disabled={busy!==null} onPress={()=>void decide(row.id,"changes_requested")} className="rounded-xl border border-gray-300 p-3"><Text className="text-center font-semibold">Request changes</Text></TouchableOpacity>
+          <Text className="text-xs text-secondary">Submission: {row.id}</Text>
+          <TextInput accessibilityLabel={`Review note for ${row.title}`} placeholder="Review note (required for changes)" value={notes[row.id]??""} onChangeText={value=>setNotes(current=>({...current,[row.id]:value}))} maxLength={1000} multiline className="rounded-xl border border-border p-3" />
+          <TouchableOpacity accessibilityRole="button" disabled={busy!==null} onPress={()=>void decide(row.id,"approved")} className="rounded-xl bg-primary p-3"><Text className="text-center font-bold text-surface">Approve for publication</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={busy!==null} onPress={()=>void decide(row.id,"changes_requested")} className="rounded-xl border border-border p-3"><Text className="text-center font-semibold">Request changes</Text></TouchableOpacity>
         </View>)}
-        {rows.length===100 && <Text className="text-gray-600">Showing the oldest 100 pending submissions. Review these and refresh.</Text>}
+        {rows.length===100 && <Text className="text-body">Showing the oldest 100 pending submissions. Review these and refresh.</Text>}
       </>}
     </ScrollView>
   </SafeAreaView>;

@@ -1,3 +1,5 @@
+const colors = require("./lib/theme.json");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: "class",
@@ -6,12 +8,32 @@ module.exports = {
     './components/**/*.{js,jsx,ts,tsx}',
   ],
   presets: [require('nativewind/preset')],
-    theme: {
+  theme: {
     extend: {
+      borderRadius: {
+        xl: "14px",
+        "2xl": "18px",
+        "3xl": "20px",
+      },
       colors: {
-        primary: "#173D32",
-        accent: "#80591E",
-        card: "#FFFDF8",
+        primary: colors.primary,
+        canvas: colors.canvas,
+        surface: colors.surface,
+        card: colors.surface,
+        heading: colors.heading,
+        body: colors.body,
+        secondary: colors.secondary,
+        mint: colors.mint,
+        accent: colors.accent,
+        border: colors.border,
+        "on-primary": colors.onPrimary,
+        "accent-wash": colors.accentWash,
+        danger: colors.danger,
+        "danger-surface": colors.dangerSurface,
+        "danger-border": colors.dangerBorder,
+      },
+      fontFamily: {
+        editorial: ["Georgia", "serif"],
       },
     },
   },

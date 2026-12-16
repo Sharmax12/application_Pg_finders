@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../lib/theme";
 import {
   readLocalProductData,
   toggleGuestSaved,
@@ -20,10 +21,12 @@ export default function PropertyCard({
   property,
   onUnsave,
   showSave = true,
+  showCompare = true,
 }: {
   property: Property;
   onUnsave?: () => void;
   showSave?: boolean;
+  showCompare?: boolean;
 }) {
   const router = useRouter();
   const { userId } = useAuth();
@@ -79,7 +82,7 @@ export default function PropertyCard({
   };
 
   return (
-    <View className="mb-4 overflow-hidden rounded-3xl border border-[#E2DBCD] bg-[#FFFDF8]">
+    <View className="mb-4 overflow-hidden rounded-3xl border border-border bg-surface">
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={`View ${property.title}`}
@@ -88,21 +91,31 @@ export default function PropertyCard({
       >
         <ListingSummary property={property} />
       </TouchableOpacity>
-      <View className="flex-row items-center gap-3 border-t border-[#E2DBCD] px-4 py-2">
-        <View className="flex-1"><CompareToggle property={property} /></View>
-        {showSave && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={saved ? "Remove saved property" : "Save property"}
-            accessibilityState={{ selected: saved, disabled: Boolean(userId && saveLoading) }}
-            onPress={handleToggleSave}
-            disabled={Boolean(userId && saveLoading)}
-            className="min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#E2DBCD]"
-          >
-            <Ionicons name={saved ? "heart" : "heart-outline"} size={22} color={saved ? "#B64040" : "#173D32"} />
-          </TouchableOpacity>
-        )}
-      </View>
+      {(showCompare || showSave) && (
+        <View
+          className={`flex-row items-center gap-3 border-t border-border px-4 py-2 ${
+            showCompare ? "" : "justify-end"
+          }`}
+        >
+          {showCompare && (
+            <View className="flex-1">
+              <CompareToggle property={property} />
+            </View>
+          )}
+          {showSave && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={saved ? "Remove saved property" : "Save property"}
+              accessibilityState={{ selected: saved, disabled: Boolean(userId && saveLoading) }}
+              onPress={handleToggleSave}
+              disabled={Boolean(userId && saveLoading)}
+              className="min-h-12 min-w-12 items-center justify-center rounded-xl border border-border"
+            >
+              <Ionicons name={saved ? "heart" : "heart-outline"} size={22} color={saved ? THEME.danger : THEME.primary} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </View>
   );
 }

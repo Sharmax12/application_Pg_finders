@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../../lib/theme";
 import {isDelhiCity} from "../../../../lib/delhi";
 import { useSuperbase } from "../../../../hooks/useSuperbase";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -27,8 +28,8 @@ const MIN_PRICE = 1;
 const MAX_PRICE = 999_999_999;
 
 const inputClass =
-  "bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-800";
-const labelClass = "text-sm font-semibold text-gray-700 mb-1.5";
+  "bg-surface border border-border rounded-2xl px-4 py-3 text-heading";
+const labelClass = "text-sm font-semibold text-body mb-1.5";
 const sectionClass = "mb-5";
 
 function isValidDateOnly(value: string): boolean {
@@ -49,16 +50,16 @@ function Counter({
   return (
     <View className="flex-1">
       <Text className={labelClass}>{label}</Text>
-      <View className="flex-row items-center bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <View className="flex-row items-center bg-surface border border-border rounded-2xl overflow-hidden">
         <TouchableOpacity
           onPress={() => onChange(Math.max(1, value - 1))}
           className="w-11 h-11 items-center justify-center"
           accessibilityRole="button"
           accessibilityLabel={`Decrease ${label.toLowerCase()}`}
         >
-          <Ionicons name="remove" size={18} color="#374151" />
+          <Ionicons name="remove" size={18} color={THEME.heading} />
         </TouchableOpacity>
-        <Text className="flex-1 text-center text-gray-800 font-bold text-base">
+        <Text className="flex-1 text-center text-heading font-bold text-base">
           {value}
         </Text>
         <TouchableOpacity
@@ -67,7 +68,7 @@ function Counter({
           accessibilityRole="button"
           accessibilityLabel={`Increase ${label.toLowerCase()}`}
         >
-          <Ionicons name="add" size={18} color="#374151" />
+          <Ionicons name="add" size={18} color={THEME.heading} />
         </TouchableOpacity>
       </View>
     </View>
@@ -92,23 +93,23 @@ function Toggle({
       accessibilityState={{ checked: value }}
       accessibilityLabel={label}
       className={`flex-row items-center justify-between p-4 rounded-2xl border ${
-        value ? "bg-[#E7EEE7] border-[#A6BAAD]" : "bg-white border-gray-200"
+        value ? "bg-mint border-border" : "bg-surface border-border"
       }`}
     >
       <View className="flex-1 mr-3">
-        <Text className={`font-semibold ${value ? "text-[#173D32]" : "text-gray-700"}`}>
+        <Text className={`font-semibold ${value ? "text-primary" : "text-body"}`}>
           {label}
         </Text>
         {description && (
-          <Text className="text-xs text-gray-400 mt-0.5">{description}</Text>
+          <Text className="text-xs text-secondary mt-0.5">{description}</Text>
         )}
       </View>
       <View
         className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
-          value ? "bg-[#173D32] border-[#173D32]" : "border-gray-300"
+          value ? "bg-primary border-primary" : "border-border"
         }`}
       >
-        {value && <Ionicons name="checkmark" size={14} color="white" />}
+        {value && <Ionicons name="checkmark" size={14} color={THEME.surface} />}
       </View>
     </TouchableOpacity>
   );
@@ -142,19 +143,19 @@ function ReportedSignal({
               onPress={() => onChange(option.value)}
               className={`min-h-12 flex-row items-center gap-1.5 rounded-full border px-4 ${
                 selected
-                  ? "border-[#536B5F] bg-[#E7F0EA]"
-                  : "border-[#89978F] bg-white"
+                  ? "border-secondary bg-mint"
+                  : "border-border bg-surface"
               }`}
             >
-              {selected && <Ionicons name="checkmark" size={16} color="#173D32" />}
-              <Text className={`font-semibold ${selected ? "text-[#173D32]" : "text-[#34463D]"}`}>
+              {selected && <Ionicons name="checkmark" size={16} color={THEME.primary} />}
+              <Text className={`font-semibold ${selected ? "text-primary" : "text-body"}`}>
                 {option.label}
               </Text>
             </TouchableOpacity>
           );
         })}
       </View>
-      <Text className="mt-1 text-xs text-[#46564D]">Owner-reported; not independently verified.</Text>
+      <Text className="mt-1 text-xs text-secondary">Owner-reported; not independently verified.</Text>
     </View>
   );
 }
@@ -475,39 +476,39 @@ export default function CreatePropertyScreen() {
 
   if (!isAdminLoaded) {
     return (
-      <SafeAreaView className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#173D32" />
+      <SafeAreaView className="flex-1 bg-surface items-center justify-center">
+        <ActivityIndicator size="large" color={THEME.primary} />
       </SafeAreaView>
     );
   }
 
   if (!isAdmin) {
     return (
-      <SafeAreaView className="flex-1 bg-white items-center justify-center px-6">
-        <Ionicons name="shield-checkmark-outline" size={42} color="#6B7280" />
-        <Text className="mt-4 text-lg font-bold text-gray-900">Administrator access required</Text>
-        <Text className="mt-2 text-center text-sm text-gray-500">
+      <SafeAreaView className="flex-1 bg-surface items-center justify-center px-6">
+        <Ionicons name="shield-checkmark-outline" size={42} color={THEME.secondary} />
+        <Text className="mt-4 text-lg font-bold text-heading">Administrator access required</Text>
+        <Text className="mt-2 text-center text-sm text-secondary">
           Listing creation is restricted to authorised Habirove administrators.
         </Text>
         <TouchableOpacity
           onPress={() => router.replace("/(root)/(tabs)")}
-          className="mt-6 rounded-xl bg-[#173D32] px-5 py-3"
+          className="mt-6 rounded-xl bg-primary px-5 py-3"
         >
-          <Text className="font-semibold text-white">Back to home</Text>
+          <Text className="font-semibold text-surface">Back to home</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-canvas">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         {/* Header */}
         <View className="flex-row items-center px-5 pt-4 pb-3">
-          <Text className="text-2xl font-bold text-gray-900 flex-1">
+          <Text className="text-2xl font-bold text-heading flex-1">
             Add PG Listing
           </Text>
         </View>
@@ -521,7 +522,7 @@ export default function CreatePropertyScreen() {
           <View className={sectionClass}>
             <Text className={labelClass}>
               Photos{" "}
-              <Text className="text-gray-400 font-normal">(up to 6)</Text>
+              <Text className="text-secondary font-normal">(up to 6)</Text>
             </Text>
 
             <View className="flex-row flex-wrap gap-3">
@@ -533,17 +534,17 @@ export default function CreatePropertyScreen() {
                     resizeMode="cover"
                   />
                   {index === 0 && (
-                    <View className="absolute top-1 left-1 bg-[#173D32] px-1.5 py-0.5 rounded-full">
-                      <Text className="text-white text-[9px] font-bold">
+                    <View className="absolute top-1 left-1 bg-primary px-1.5 py-0.5 rounded-full">
+                      <Text className="text-surface text-[9px] font-bold">
                         COVER
                       </Text>
                     </View>
                   )}
                   <TouchableOpacity
                     onPress={() => handleRemoveImage(index)}
-                    className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full items-center justify-center"
+                    className="absolute -top-2 -right-2 w-5 h-5 bg-danger rounded-full items-center justify-center"
                   >
-                    <Ionicons name="close" size={11} color="white" />
+                    <Ionicons name="close" size={11} color={THEME.surface} />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -552,18 +553,18 @@ export default function CreatePropertyScreen() {
                 <TouchableOpacity
                   onPress={handlePickImages}
                   disabled={uploadingImages}
-                  className="w-24 h-24 rounded-2xl bg-white border-2 border-dashed border-gray-300 items-center justify-center"
+                  className="w-24 h-24 rounded-2xl bg-surface border-2 border-dashed border-border items-center justify-center"
                 >
                   {uploadingImages ? (
-                    <ActivityIndicator size="small" color="#173D32" />
+                    <ActivityIndicator size="small" color={THEME.primary} />
                   ) : (
                     <>
                       <Ionicons
                         name="camera-outline"
                         size={22}
-                        color="#9CA3AF"
+                        color={THEME.secondary}
                       />
-                      <Text className="text-gray-400 text-xs mt-1">Add</Text>
+                      <Text className="text-secondary text-xs mt-1">Add</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -577,7 +578,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="e.g. Furnished PG near NSUT"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.title}
               onChangeText={(v) => updateForm({ title: v })}
             />
@@ -588,7 +589,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={`${inputClass} h-24`}
               placeholder="Describe the room, food, house rules, timings, and nearby landmarks..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.description}
               onChangeText={(v) => updateForm({ description: v })}
               multiline
@@ -602,12 +603,12 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="e.g. 15000 (monthly rent)"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.price}
               onChangeText={(v) => updateForm({ price: v })}
               keyboardType="numeric"
             />
-            <Text className="text-xs text-gray-400 mt-1.5 ml-1">
+            <Text className="text-xs text-secondary mt-1.5 ml-1">
               Valid range: ₹1 – ₹{MAX_PRICE.toLocaleString("en-IN")}
             </Text>
           </View>
@@ -617,7 +618,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="Blank if unknown, 0 if waived"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.securityDeposit}
               onChangeText={(v) => updateForm({ securityDeposit: v })}
               keyboardType="numeric"
@@ -634,13 +635,13 @@ export default function CreatePropertyScreen() {
                   onPress={() => updateForm({ type: t })}
                   className={`px-4 py-2 rounded-full border ${
                     form.type === t
-                      ? "bg-[#173D32] border-[#173D32]"
-                      : "bg-white border-gray-200"
+                      ? "bg-primary border-primary"
+                      : "bg-surface border-border"
                   }`}
                 >
                   <Text
                     className={`text-sm font-semibold capitalize ${
-                      form.type === t ? "text-white" : "text-gray-600"
+                      form.type === t ? "text-surface" : "text-body"
                     }`}
                   >
                     {t.replace(/_/g, " ")}
@@ -659,12 +660,12 @@ export default function CreatePropertyScreen() {
                   onPress={() => updateForm({ genderPreference: preference })}
                   className={`px-4 py-2 rounded-full border ${
                     form.genderPreference === preference
-                      ? "bg-[#173D32] border-[#173D32]"
-                      : "bg-white border-gray-200"
+                      ? "bg-primary border-primary"
+                      : "bg-surface border-border"
                   }`}
                 >
                   <Text className={`text-sm font-semibold capitalize ${
-                    form.genderPreference === preference ? "text-white" : "text-gray-600"
+                    form.genderPreference === preference ? "text-surface" : "text-body"
                   }`}>
                     {preference === "any" ? "Any" : preference === "male" ? "Men" : "Women"}
                   </Text>
@@ -697,7 +698,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.availableFrom}
               onChangeText={(v) => updateForm({ availableFrom: v })}
               autoCapitalize="none"
@@ -709,7 +710,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="Wi-Fi, laundry, AC, attached bathroom"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.amenities}
               onChangeText={(v) => updateForm({ amenities: v })}
               maxLength={1000}
@@ -735,7 +736,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="e.g. 1200"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.areaSqft}
               onChangeText={(v) => updateForm({ areaSqft: v })}
               keyboardType="numeric"
@@ -748,7 +749,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="Street address"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.address}
               onChangeText={(v) => updateForm({ address: v })}
             />
@@ -759,7 +760,7 @@ export default function CreatePropertyScreen() {
             <TextInput
               className={inputClass}
               placeholder="Delhi or New Delhi"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.secondary}
               value={form.city}
               onChangeText={(v) => updateForm({ city: v })}
             />
@@ -768,13 +769,13 @@ export default function CreatePropertyScreen() {
           <View className={sectionClass}>
             <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{checked:form.editorial}}
               className="min-h-12 justify-center" onPress={()=>updateForm({editorial:!form.editorial})}>
-              <Text className="text-base font-semibold text-[#173D32]">{form.editorial?"✓ ":"○ "}Habirove editorial listing</Text>
+              <Text className="text-base font-semibold text-primary">{form.editorial?"✓ ":"○ "}Habirove editorial listing</Text>
             </TouchableOpacity>
             {form.editorial?<Text>Only choose this for content produced by Habirove. Owner listings require a publisher code.</Text>:<>
             <Text className={labelClass}>Public publisher code</Text>
             <TextInput accessibilityLabel="Public publisher code" className={inputClass} value={form.publisherKey}
               onChangeText={publisherKey=>updateForm({publisherKey})} autoCapitalize="none" placeholder="Assigned UUID for owner listings"/>
-            <Text className="mt-2 text-sm text-[#46564D]">Reuse the same random code for the same owner. Never paste an account ID.</Text></>}
+            <Text className="mt-2 text-sm text-secondary">Reuse the same random code for the same owner. Never paste an account ID.</Text></>}
           </View>
           {/* Coordinates */}
           <View className={sectionClass}>
@@ -783,26 +784,26 @@ export default function CreatePropertyScreen() {
               <TouchableOpacity
                 onPress={handleDetectLocation}
                 disabled={detectingLocation}
-                className="flex-row items-center gap-1 bg-[#E7EEE7] px-3 py-1.5 rounded-full"
+                className="flex-row items-center gap-1 bg-mint px-3 py-1.5 rounded-full"
               >
                 {detectingLocation ? (
-                  <ActivityIndicator size="small" color="#173D32" />
+                  <ActivityIndicator size="small" color={THEME.primary} />
                 ) : (
-                  <Ionicons name="locate-outline" size={13} color="#173D32" />
+                  <Ionicons name="locate-outline" size={13} color={THEME.primary} />
                 )}
-                <Text className="text-[#173D32] text-xs font-semibold">
+                <Text className="text-primary text-xs font-semibold">
                   {detectingLocation ? "Detecting..." : "Use current location"}
                 </Text>
               </TouchableOpacity>
             </View>
 
-            <Text className="text-xs text-gray-400 mb-2">Use current location only when you are physically at the PG; otherwise enter the PG’s coordinates manually.</Text>
+            <Text className="text-xs text-secondary mb-2">Use current location only when you are physically at the PG; otherwise enter the PG’s coordinates manually.</Text>
             <View className="flex-row gap-3">
               <View className="flex-1">
                 <TextInput
                   className={inputClass}
                   placeholder="Latitude"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={THEME.secondary}
                   value={form.latitude}
                   onChangeText={(v) => updateForm({ latitude: v })}
                   keyboardType="numeric"
@@ -812,7 +813,7 @@ export default function CreatePropertyScreen() {
                 <TextInput
                   className={inputClass}
                   placeholder="Longitude"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={THEME.secondary}
                   value={form.longitude}
                   onChangeText={(v) => updateForm({ longitude: v })}
                   keyboardType="numeric"
@@ -835,9 +836,9 @@ export default function CreatePropertyScreen() {
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={submitting || uploadingImages}
-            className="bg-[#173D32] rounded-2xl py-4 items-center"
+            className="bg-primary rounded-2xl py-4 items-center"
             style={{
-              shadowColor: "#173D32",
+              shadowColor: THEME.primary,
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.3,
               shadowRadius: 8,
@@ -846,9 +847,9 @@ export default function CreatePropertyScreen() {
             }}
           >
             {submitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={THEME.surface} />
             ) : (
-              <Text className="text-white font-bold text-base">
+              <Text className="text-surface font-bold text-base">
                 Publish PG Listing
               </Text>
             )}

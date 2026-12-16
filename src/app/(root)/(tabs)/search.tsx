@@ -1,3 +1,4 @@
+import { COLORS as THEME } from "../../../../lib/theme";
 import {hidden,useHidden} from "../../../../store/hiddenListings";
 import { campuses, termsFor } from "../../../../lib/delhi";
 import {
@@ -186,21 +187,21 @@ export default function SearchScreen() {
       accessibilityRole="button"
       accessibilityLabel={`Remove ${label} filter`}
       onPress={onRemove}
-      className="min-h-12 flex-row items-center gap-2 rounded-full border border-[#CECBBE] bg-[#F5F0E6] px-3"
+      className="min-h-12 flex-row items-center gap-2 rounded-full border border-border bg-canvas px-3"
     >
-      <Text className="text-sm font-semibold text-[#173d32]">{label}</Text>
-      <Ionicons name="close" size={16} color="#173d32" />
+      <Text className="text-sm font-semibold text-primary">{label}</Text>
+      <Ionicons name="close" size={16} color={THEME.primary} />
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FBF9F4]">
+    <SafeAreaView className="flex-1 bg-canvas">
       <View className="px-5 pt-4 pb-3">
-        <Text className="mb-3 text-2xl font-bold text-[#162D26]">Search Delhi</Text>
+        <Text className="mb-3 text-2xl font-bold text-heading">Search Delhi</Text>
 
         <View className="flex-row items-center gap-3">
           <View
-            className="flex-1 flex-row items-center gap-3 rounded-2xl bg-[#FFFDF8] px-4"
+            className="flex-1 flex-row items-center gap-3 rounded-2xl bg-surface px-4"
             style={{
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 1 },
@@ -209,11 +210,11 @@ export default function SearchScreen() {
               elevation: 2,
             }}
           >
-            <Ionicons name="search-outline" size={18} color="#65716A" />
+            <Ionicons name="search-outline" size={18} color={THEME.secondary} />
             <TextInput
-              className="flex-1 py-3 text-[#162D26]"
+              className="flex-1 py-3 text-heading"
               placeholder="Search by college, area or PG name"
-              placeholderTextColor="#53645A"
+              placeholderTextColor={THEME.secondary}
               value={search}
               maxLength={80}
               onChangeText={setSearch}
@@ -229,7 +230,7 @@ export default function SearchScreen() {
                 className="h-12 w-12 items-center justify-center"
                 onPress={() => setSearch("")}
               >
-                <Ionicons name="close-circle" size={18} color="#65716A" />
+                <Ionicons name="close-circle" size={18} color={THEME.secondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -238,7 +239,7 @@ export default function SearchScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open filters"
             onPress={() => setShowFilters(true)}
-            className="h-12 w-12 items-center justify-center rounded-2xl bg-[#173d32]"
+            className="h-12 w-12 items-center justify-center rounded-2xl bg-primary"
             style={{
               shadowColor: "#000",
               shadowOffset: { width: 0, height: 1 },
@@ -250,11 +251,11 @@ export default function SearchScreen() {
             <Ionicons
               name="options-outline"
               size={20}
-              color="#FFFFFF"
+              color={THEME.surface}
             />
             {activeFilterCount > 0 && (
-              <View className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full border border-[#173D32] bg-[#E7F0EA]">
-                <Text className="text-[10px] font-bold text-[#173D32]">
+              <View className="absolute -right-1 -top-1 h-5 w-5 items-center justify-center rounded-full border border-primary bg-mint">
+                <Text className="text-[10px] font-bold text-primary">
                   {activeFilterCount}
                 </Text>
               </View>
@@ -294,7 +295,7 @@ export default function SearchScreen() {
               onPress={resetFacets}
               className="min-h-12 justify-center px-2"
             >
-              <Text className="text-xs font-semibold text-[#65716A]">Clear filters</Text>
+              <Text className="text-xs font-semibold text-secondary">Clear filters</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -319,24 +320,24 @@ export default function SearchScreen() {
                 {recentSearches.length > 0 && (
                   <View className="mb-5">
                     <View className="mb-2 flex-row items-center justify-between">
-                      <Text className="text-base font-bold text-[#162D26]">Recent searches</Text>
+                      <Text className="text-base font-bold text-heading">Recent searches</Text>
                       <TouchableOpacity
                         accessibilityRole="button"
                         onPress={() => void deleteAllRecentSearches()}
                         className="min-h-12 justify-center px-2"
                       >
-                        <Text className="font-semibold text-[#173D32] underline">Clear all</Text>
+                        <Text className="font-semibold text-primary underline">Clear all</Text>
                       </TouchableOpacity>
                     </View>
                     {recentSearches.map((item) => (
-                      <View key={item} className="min-h-12 flex-row items-center border-b border-[#CECBBE]">
+                      <View key={item} className="min-h-12 flex-row items-center border-b border-border">
                         <TouchableOpacity
                           accessibilityRole="button"
                           accessibilityLabel={`Search again for ${item}`}
                           onPress={() => void chooseCampusOrArea(item)}
                           className="min-h-12 flex-1 justify-center"
                         >
-                          <Text className="text-sm font-medium text-[#173D32]">{item}</Text>
+                          <Text className="text-sm font-medium text-primary">{item}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           accessibilityRole="button"
@@ -344,7 +345,7 @@ export default function SearchScreen() {
                           onPress={() => void deleteRecentSearch(item)}
                           className="min-h-12 min-w-12 items-center justify-center"
                         >
-                          <Ionicons name="close" size={18} color="#34463D" />
+                          <Ionicons name="close" size={18} color={THEME.body} />
                         </TouchableOpacity>
                       </View>
                     ))}
@@ -353,11 +354,11 @@ export default function SearchScreen() {
               </>
             )}
             {termsFor(search).length > 1 && (
-              <Text className="mb-2 text-sm leading-5 text-[#46564D]">
+              <Text className="mb-2 text-sm leading-5 text-secondary">
                 Searching listings mentioning {termsFor(search).join(", ")}. Confirm the route before visiting.
               </Text>
             )}
-            <Text accessibilityLiveRegion="polite" className="text-sm text-[#34463D]">
+            <Text accessibilityLiveRegion="polite" className="text-sm text-body">
               {loading
                 ? "Searching listings…"
                 : error && results.length === 0
@@ -367,13 +368,13 @@ export default function SearchScreen() {
                     : `Showing ${visible.length} PG${visible.length === 1 ? "" : "s"}`}
             </Text>
             {genderPreference && (
-              <Text accessibilityLiveRegion="polite" className="mt-1 text-sm leading-5 text-[#46564D]">
+              <Text accessibilityLiveRegion="polite" className="mt-1 text-sm leading-5 text-secondary">
                 Owner-reported gender preference. {genderUnspecifiedCount === null
                   ? "Listings without a stated restriction could not be counted."
                   : `${genderUnspecifiedCount} listings do not state a ${genderPreference === "female" ? "women-only" : "men-only"} preference.`}
               </Text>
             )}
-            <Text className="mt-1 text-xs text-[#46564D]">
+            <Text className="mt-1 text-xs text-secondary">
               Listing and amenity details are owner-reported and may change.
             </Text>
           </View>
@@ -383,19 +384,19 @@ export default function SearchScreen() {
             <View accessibilityLiveRegion="polite" className="items-center py-8">
               {error ? (
                 <>
-                  <Ionicons name="cloud-offline-outline" size={44} color="#65716A" />
-                  <Text className="mt-4 text-center text-red-600">{error}</Text>
+                  <Ionicons name="cloud-offline-outline" size={44} color={THEME.secondary} />
+                  <Text className="mt-4 text-center text-danger">{error}</Text>
                   <TouchableOpacity
                     onPress={retry}
-                    accessibilityRole="button" className="mt-3 min-h-12 justify-center rounded-xl bg-[#173d32] px-4 py-2"
+                    accessibilityRole="button" className="mt-3 min-h-12 justify-center rounded-xl bg-primary px-4 py-2"
                   >
-                    <Text className="font-semibold text-white">Try again</Text>
+                    <Text className="font-semibold text-surface">Try again</Text>
                   </TouchableOpacity>
                 </>
               ) : (
                 <>
-                  <Ionicons name="search-outline" size={48} color="#536B5F" />
-                  <Text className="mt-4 text-center text-base font-semibold text-[#162D26]">
+                  <Ionicons name="search-outline" size={48} color={THEME.secondary} />
+                  <Text className="mt-4 text-center text-base font-semibold text-heading">
                     {results.length > 0
                       ? "These rooms are hidden"
                       : targetCampus
@@ -404,7 +405,7 @@ export default function SearchScreen() {
                           ? "No live PG listings to show right now"
                           : "No listings match this search"}
                   </Text>
-                  <Text className="mt-1 text-center text-sm leading-5 text-[#46564D]">
+                  <Text className="mt-1 text-center text-sm leading-5 text-secondary">
                     {results.length > 0
                       ? "Open Profile to restore listings or publishers hidden on this device."
                       : targetCampus
@@ -417,9 +418,9 @@ export default function SearchScreen() {
                     <TouchableOpacity
                       accessibilityRole="button"
                       onPress={() => void chooseCampusOrArea(liveAlternative.name)}
-                      className="mt-2 min-h-12 justify-center rounded-xl border border-[#536B5F] bg-[#E7F0EA] px-4"
+                      className="mt-2 min-h-12 justify-center rounded-xl border border-secondary bg-mint px-4"
                     >
-                      <Text className="font-semibold text-[#173D32]">
+                      <Text className="font-semibold text-primary">
                         Explore {liveAlternative.name} · {liveAlternative.count} live PG{liveAlternative.count === 1 ? "" : "s"}
                       </Text>
                     </TouchableOpacity>
@@ -430,7 +431,7 @@ export default function SearchScreen() {
                       onPress={() => useFilterStore.getState().resetFilters()}
                       className="mt-2 min-h-12 justify-center px-4"
                     >
-                      <Text className="font-semibold text-[#173D32] underline">Clear search and filters</Text>
+                      <Text className="font-semibold text-primary underline">Clear search and filters</Text>
                     </TouchableOpacity>
                   )}
                 </>
@@ -438,9 +439,9 @@ export default function SearchScreen() {
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => void openEmailHousingTeam({ search, minPrice, maxPrice })}
-                className="mt-2 min-h-12 justify-center rounded-xl bg-[#173D32] px-4"
+                className="mt-2 min-h-12 justify-center rounded-xl bg-primary px-4"
               >
-                <Text className="font-semibold text-white">Email the housing team</Text>
+                <Text className="font-semibold text-surface">Email the housing team</Text>
               </TouchableOpacity>
               {canContactHousingOnWhatsApp && (
                 <TouchableOpacity
@@ -448,7 +449,7 @@ export default function SearchScreen() {
                   onPress={() => void openWhatsAppHousing({ search, minPrice, maxPrice })}
                   className="mt-1 min-h-12 justify-center px-4"
                 >
-                  <Text className="font-semibold text-[#173D32] underline">Message on WhatsApp</Text>
+                  <Text className="font-semibold text-primary underline">Message on WhatsApp</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
@@ -456,21 +457,21 @@ export default function SearchScreen() {
                 onPress={() => void openEnquiry("housing")}
                 className="mt-1 min-h-12 justify-center px-4"
               >
-                <Text className="font-semibold text-[#173D32] underline">Open the housing enquiry form</Text>
+                <Text className="font-semibold text-primary underline">Open the housing enquiry form</Text>
               </TouchableOpacity>
             </View>
           ) : (
-            <ActivityIndicator size="large" color="#173d32" className="py-20" />
+            <ActivityIndicator size="large" color={THEME.primary} className="py-20" />
           )
         }
         ListFooterComponent={
           loadingMore ? (
-            <ActivityIndicator size="small" color="#173d32" className="py-5" />
+            <ActivityIndicator size="small" color={THEME.primary} className="py-5" />
           ) : error && results.length > 0 ? (
             <View className="items-center py-5">
-              <Text className="text-sm text-red-600">{error}</Text>
+              <Text className="text-sm text-danger">{error}</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => void loadMore()} className="mt-2 min-h-12 justify-center px-3">
-                <Text className="font-semibold text-[#173d32]">Retry more rooms</Text>
+                <Text className="font-semibold text-primary">Retry more rooms</Text>
               </TouchableOpacity>
             </View>
           ) : undefined
