@@ -91,7 +91,8 @@ jest.mock("../lib/superbase", () => ({
 }));
 
 jest.mock("@clerk/expo", () => ({
-  useUser: () => ({ user: { firstName: "Ada" } }),
+  useUser: () => ({ user: { firstName: "Ada" }, isLoaded: true }),
+  useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }),
 }));
 
 jest.mock("expo-router", () => {
