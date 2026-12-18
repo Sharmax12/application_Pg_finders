@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Habirove",
-    "slug": "pgfinders",
+    "slug": "habirove",
     "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/habirove-icon.png",
@@ -112,9 +112,9 @@
         }
       },
       "eas": {
-        "projectId": "8fad185a-53e0-4aec-a677-0f826767595e"
+        "projectId": "9349c458-e2ed-47bd-997d-bb51ac48838d"
       }
     },
-    "owner": "aniruddhsharma43"
+    "owner": "aniruddhsharma43s-team"
   }
 }
