@@ -41,6 +41,12 @@ export interface MealSubscription {
   price_per_meal_snapshot: number;
   meals_per_cycle_snapshot: number;
   billing_cycle_snapshot: MealBillingCycle;
+  meal_period_snapshot: MealPeriod;
+  dietary_type_snapshot: DietaryType;
+  included_items_snapshot: string[];
+  portion_description_snapshot: string;
+  delivery_window_snapshot: string;
+  pause_cutoff_hours_snapshot: number;
   start_date: string;
   delivery_address: string;
   status: MealSubscriptionStatus;
