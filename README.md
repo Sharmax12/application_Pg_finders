@@ -20,6 +20,9 @@ Habirove aims to make accommodation discovery more structured, transparent, and 
 
 ### Planned Features
 
+- 🍽️ **MealPass** — Browse local meal plans publicly; sign in to request a subscription and manage private meal requests and pause history.
+
+
 - 🏠 **Discover PGs** — Browse available accommodation listings.
 - 💰 **Transparent Pricing** — Compare rent, deposits, and additional charges.
 - 🔎 **Smart Search & Filters** — Search by location, budget, room type, and preferences.
@@ -30,6 +33,16 @@ Habirove aims to make accommodation discovery more structured, transparent, and 
 - 🛡️ **Trust & Transparency** — Progressively introduce listing checks and reporting mechanisms.
 
 These are product goals, not a claim that all features are currently implemented.
+
+---
+
+## 🍽️ MealPass
+
+MealPass is part of the Habirove application, not a separate app. Guests can browse active meal offerings, compare provider-reported per-meal prices and declared meal terms, and start a subscription request. Clerk sign-in is required to submit a request and view private subscription records.
+
+The current pilot migration is `supabase/migrations/20261225000000_mealpass.sql`. Review and apply it to the same Supabase project as the app before deploying the matching build. No real providers or production meal prices are seeded. Development-only preview plans are visibly labelled and cannot create requests or payments.
+
+See [MealPass pilot setup](./docs/mealpass-pilot-setup.md) for provider onboarding, SQL setup, the pilot workflow and current limitations. Provider acceptance/activation and pause acknowledgement are manual pilot operations in this release; payment is arranged directly with the provider.
 
 ---
 
