@@ -74,8 +74,8 @@ export default function HeroSection({
           Find your place. Live better.
         </Text>
         <Text className={`mt-3 ${TYPE.body} text-on-primary`}>
-          Search by college or locality, then check each listing before you
-          visit.
+          Explore accommodation and everyday services for student life in a new
+          city.
         </Text>
 
         <View
