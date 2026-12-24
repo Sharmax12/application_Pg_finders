@@ -5,13 +5,45 @@ import { isRoomId } from "./housingLinks";
 const key = "habirove.pendingRoomSave";
 let memory: string | null = null;
 
+type SearchParam = string | string[] | undefined;
+
+function hasFlag(value: SearchParam) {
+  return value === "1" || (Array.isArray(value) && value.includes("1"));
+}
+
+function firstValue(value: SearchParam) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function isMealPlanId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
 export function afterAuthPath(
   id: unknown,
-  returnSaved?: string | string[],
-): "/" | `/(root)/(tabs)/saved` | `/property/${string}?resumeSave=1` {
-  if (returnSaved === "1" || (Array.isArray(returnSaved) && returnSaved.includes("1"))) {
+  returnSaved?: SearchParam,
+  returnMeals?: SearchParam,
+  mealPlan?: SearchParam,
+):
+  | "/"
+  | `/(root)/(tabs)/saved`
+  | `/(root)/(tabs)/meals`
+  | `/(root)/(tabs)/meals?plan=${string}&subscribe=1`
+  | `/property/${string}?resumeSave=1` {
+  if (hasFlag(returnSaved)) {
     return "/(root)/(tabs)/saved";
   }
+
+  if (hasFlag(returnMeals)) {
+    const planId = firstValue(mealPlan);
+    return isMealPlanId(planId)
+      ? `/(root)/(tabs)/meals?plan=${planId}&subscribe=1`
+      : "/(root)/(tabs)/meals";
+  }
+
   return isRoomId(id) ? `/property/${id}?resumeSave=1` : "/";
 }
 
