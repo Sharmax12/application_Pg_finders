@@ -30,7 +30,7 @@ export default function EverydayServicesSection({
             Meals from local kitchens
           </Text>
           <Text className="mt-1 text-sm leading-5 text-secondary">
-            Compare tiffin plans, price per meal and pause terms before you subscribe.
+            See local meal plans, price per meal and pause terms before you subscribe.
           </Text>
           <Text className="mt-2 text-sm font-semibold text-primary">
             Explore meal plans
