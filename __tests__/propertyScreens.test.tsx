@@ -213,11 +213,13 @@ describe("HomeScreen", () => {
     expect(await screen.findByText("No listings yet")).toBeTruthy();
   });
 
-  it("keeps the home focused on listing discovery and support", async () => {
+  it("keeps the home focused on housing, everyday services and support", async () => {
     enqueueResult({ data: [], error: null });
     const screen = await renderScreen(<HomeScreen />);
     expect(await screen.findByText("Need a hand?")).toBeTruthy();
     expect(screen.getByText("Contact housing support")).toBeTruthy();
+    expect(screen.getByText("Everyday services")).toBeTruthy();
+    expect(screen.getByText("Meals from local kitchens")).toBeTruthy();
     expect(screen.queryByText(/Compare/i)).toBeNull();
   });
 
