@@ -307,7 +307,7 @@ function OfferingCard({
           {offering.is_demo
             ? "Sample plan for product review. No order will be placed."
             : signedIn
-              ? "Send a request. Payment is arranged with the provider after confirmation."
+              ? "Request this plan. Payment is arranged directly with the provider after confirmation."
               : "Browse freely. Sign in only when you want to request this plan."}
         </Text>
       </View>
@@ -605,7 +605,7 @@ export default function MealDiscoveryScreen() {
       setDeliveryAddress("");
       setInstructions("");
       setNotice(
-        "Your request has been sent. The provider must confirm availability and payment terms before you pay.",
+        "Your request is recorded in Habirove. It is not a confirmed subscription; the team must coordinate provider availability and payment terms before you pay.",
       );
       setRefreshKey((value) => value + 1);
     } catch (error) {
@@ -845,7 +845,7 @@ export default function MealDiscoveryScreen() {
                 ) : null}
 
                 <PrimaryButton
-                  label={selectedOffering.is_demo ? "Preview request" : "Send subscription request"}
+                  label={selectedOffering.is_demo ? "Preview request" : "Record subscription request"}
                   onPress={() => void submitSubscription()}
                   busy={submitting}
                   disabled={!isLoaded}
