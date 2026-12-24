@@ -71,11 +71,11 @@ export default function HeroSection({
           maxFontSizeMultiplier={MAX_FONT_SCALE.display}
           style={{ fontFamily: DISPLAY_FONT }}
         >
-          Browse Delhi PG listings.
+          Find your place. Live better.
         </Text>
         <Text className={`mt-3 ${TYPE.body} text-on-primary`}>
-          Search by college or locality, then check each listing before you
-          visit.
+          Explore accommodation and everyday services for student life in a new
+          city.
         </Text>
 
         <View
@@ -92,7 +92,7 @@ export default function HeroSection({
             onChangeText={setSearchText}
             onFocus={() => setSearchFocused(true)}
             onSubmitEditing={submit}
-            placeholder="College, area or PG name"
+            placeholder="Search college, area or PG name"
             placeholderTextColor={THEME.secondary}
             returnKeyType="search"
             value={searchText}

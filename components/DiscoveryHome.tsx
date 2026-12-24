@@ -10,6 +10,7 @@ import { HelpCard, LegalLinks } from "./discovery/HelpSection";
 import HeroSection from "./discovery/HeroSection";
 import LaunchScreen from "./discovery/LaunchScreen";
 import ListingsSection from "./discovery/ListingsSection";
+import EverydayServicesSection from "./discovery/EverydayServicesSection";
 import { COLUMN, LAYOUT, SPACE } from "./discovery/tokens";
 import { useWelcomeListings } from "./discovery/useWelcomeListings";
 
@@ -50,6 +51,10 @@ export default function DiscoveryHome({ embedded = false }: Props) {
   const openAccount = useCallback(() => {
     router.push(isSignedIn ? "/(root)/(tabs)/profile" : "/sign-in");
   }, [isSignedIn, router]);
+
+  const openMeals = useCallback(() => {
+    router.push("/(root)/(tabs)/meals");
+  }, [router]);
 
   const openSaved = useCallback(() => {
     router.push("/(root)/(tabs)/saved");
@@ -97,6 +102,7 @@ export default function DiscoveryHome({ embedded = false }: Props) {
               onRetry={retry}
               onBrowse={browse}
             />
+            <EverydayServicesSection onMeals={openMeals} />
             <HelpCard />
             <LegalLinks />
           </View>
@@ -106,6 +112,7 @@ export default function DiscoveryHome({ embedded = false }: Props) {
         <GuestNavigation
           bottomInset={insets.bottom}
           onSearch={() => browse("")}
+          onMeals={openMeals}
           onSaved={openSaved}
           onSignIn={openAccount}
         />

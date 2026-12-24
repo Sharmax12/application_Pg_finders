@@ -46,6 +46,15 @@ function AndroidTabs() {
         tabBarIcon:({color})=><Ionicons name="add-circle" color={color} size={24} />
       }}/>
       <Tabs.Screen
+        name="meals"
+        options={{
+          title: "Meals",
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="restaurant" color={color} size={24} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="saved"
         options={{
           title: "Saved",
@@ -86,6 +95,10 @@ function IosTabBar() {
           <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add" />
         </NativeTabs.Trigger>
       )}
+      <NativeTabs.Trigger name="meals">
+        <NativeTabs.Trigger.Label>Meals</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="saved">
         <NativeTabs.Trigger.Label>Saved</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="heart.fill" md="favorite" />
