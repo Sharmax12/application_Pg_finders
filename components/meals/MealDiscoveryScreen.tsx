@@ -29,7 +29,7 @@ import type {
 const OFFERING_COLUMNS =
   "id,provider_name,title,description,service_area,service_areas,meal_period,dietary_type,price_per_meal,meals_per_cycle,billing_cycle,included_items,portion_description,delivery_window,pause_cutoff_hours,image_url,created_at";
 const SUBSCRIPTION_COLUMNS =
-  "id,offering_id,offering_title_snapshot,provider_name_snapshot,service_area_snapshot,price_per_meal_snapshot,meals_per_cycle_snapshot,billing_cycle_snapshot,start_date,delivery_address,status,created_at";
+  "id,offering_id,offering_title_snapshot,provider_name_snapshot,service_area_snapshot,price_per_meal_snapshot,meals_per_cycle_snapshot,billing_cycle_snapshot,meal_period_snapshot,dietary_type_snapshot,included_items_snapshot,portion_description_snapshot,delivery_window_snapshot,pause_cutoff_hours_snapshot,start_date,delivery_address,status,created_at";
 const EVENT_COLUMNS =
   "id,subscription_id,event_type,service_date,details,status,created_at";
 
@@ -368,6 +368,32 @@ function SubscriptionCard({
         </Text>
         <Text className="font-semibold text-heading">
           {formatRupees(Number(subscription.price_per_meal_snapshot))} / meal
+        </Text>
+      </View>
+      <View className="mt-3 rounded-xl bg-canvas p-3">
+        <Text className="text-xs font-semibold text-heading">
+          Saved plan terms
+        </Text>
+        <Text className="mt-1 text-xs leading-5 text-secondary">
+          {periodLabel(subscription.meal_period_snapshot)} · {subscription.dietary_type_snapshot.replace("_", " ")}
+        </Text>
+        {subscription.included_items_snapshot.length > 0 ? (
+          <Text className="mt-1 text-xs leading-5 text-secondary">
+            Includes: {subscription.included_items_snapshot.join(" · ")}
+          </Text>
+        ) : null}
+        {subscription.portion_description_snapshot ? (
+          <Text className="mt-1 text-xs leading-5 text-secondary">
+            Serving: {subscription.portion_description_snapshot}
+          </Text>
+        ) : null}
+        {subscription.delivery_window_snapshot ? (
+          <Text className="mt-1 text-xs leading-5 text-secondary">
+            Delivery: {subscription.delivery_window_snapshot}
+          </Text>
+        ) : null}
+        <Text className="mt-1 text-xs leading-5 text-secondary">
+          Pause notice: {subscription.pause_cutoff_hours_snapshot} hours
         </Text>
       </View>
       <Text className="mt-2 text-xs text-secondary">
