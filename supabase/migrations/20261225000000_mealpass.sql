@@ -230,7 +230,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if p_event_type not in ('pause_requested', 'resume_requested', 'delivery_issue') then
+  if p_event_type is null or p_event_type not in ('pause_requested', 'resume_requested', 'delivery_issue') then
     raise exception 'Unsupported meal subscription action'
       using errcode = '22023';
   end if;
