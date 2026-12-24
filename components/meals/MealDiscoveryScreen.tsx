@@ -103,10 +103,13 @@ function tomorrowLocal() {
 
 function isValidDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00`);
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day);
   return (
     !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
+    parsed.getFullYear() === year &&
+    parsed.getMonth() === month - 1 &&
+    parsed.getDate() === day
   );
 }
 
@@ -289,7 +292,7 @@ function OfferingCard({
         <View className="flex-row items-center gap-1">
           <Ionicons name="calendar-outline" size={14} color={THEME.secondary} />
           <Text className="text-xs text-secondary">
-            Pause before cutoff · {offering.pause_cutoff_hours}h
+            {offering.pause_cutoff_hours}h pause notice
           </Text>
         </View>
       </View>
@@ -323,11 +326,12 @@ function SubscriptionCard({
   onPause: (subscription: MealSubscription) => void;
   busy: boolean;
 }) {
-  const pendingPause = events.find(
+  const nextServiceDate = tomorrowLocal();
+  const nextPause = events.find(
     (event) =>
       event.subscription_id === subscription.id &&
       event.event_type === "pause_requested" &&
-      event.status === "pending",
+      event.service_date === nextServiceDate,
   );
 
   return (
@@ -370,19 +374,22 @@ function SubscriptionCard({
           payment terms before the subscription begins.
         </Text>
       ) : null}
-      {pendingPause ? (
+      {nextPause ? (
         <View className="mt-3 rounded-xl bg-accent-wash p-3">
           <Text className="text-sm font-semibold text-accent">
-            Pause request sent for {pendingPause.service_date}
+            Pause request for {nextPause.service_date}
           </Text>
           <Text className="mt-1 text-xs leading-4 text-secondary">
-            This is awaiting provider acknowledgement. The meal is not treated
-            as paused until it is confirmed.
+            {nextPause.status === "pending"
+              ? "Awaiting provider acknowledgement. The meal is not treated as paused until confirmed."
+              : nextPause.status === "acknowledged"
+                ? "The provider has acknowledged this request."
+                : "This request has been reviewed. Contact the provider if you need clarification."}
           </Text>
         </View>
       ) : null}
       {(subscription.status === "active" || subscription.status === "accepted") &&
-      !pendingPause ? (
+      !nextPause ? (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: busy }}
@@ -545,6 +552,11 @@ export default function MealDiscoveryScreen() {
     (offering: MealOffering) => {
       setFormError(null);
       setNotice(null);
+      if (offering.is_demo) {
+        setStartDate(todayLocal());
+        setSelectedOfferingId(offering.id);
+        return;
+      }
       if (!isSignedIn) {
         router.push({
           pathname: "/sign-in",
