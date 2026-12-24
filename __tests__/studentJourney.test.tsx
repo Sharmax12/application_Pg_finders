@@ -195,3 +195,28 @@ test("dinner interest keeps the public room reference and does not create a plan
   expect(mockBrowser).toHaveBeenCalledWith("https://www.habirove.com/enquire/?kind=tiffin&listing=room-7", expect.anything());
   expect(screen.getByText(/Check which nights/)).toBeTruthy();
 });
+
+
+test("a guest can open meal discovery from the Habirove umbrella home", async () => {
+  const screen = await render(<WelcomeScreen />);
+  await fireEvent.press(
+    screen.getByLabelText("Explore meal plans from local kitchens"),
+  );
+  expect(mockPush).toHaveBeenCalledWith("/(root)/(tabs)/meals");
+});
+
+test("a meal subscription intent returns to the selected plan after sign-in", () => {
+  const planId = "123e4567-e89b-42d3-a456-426614174000";
+  expect(afterAuthPath(undefined, undefined, "1", planId)).toBe(
+    `/(root)/(tabs)/meals?plan=${planId}&subscribe=1`,
+  );
+  expect(afterAuthPath(undefined, undefined, ["1"], [planId])).toBe(
+    `/(root)/(tabs)/meals?plan=${planId}&subscribe=1`,
+  );
+  expect(afterAuthPath(undefined, "1", "1", planId)).toBe(
+    "/(root)/(tabs)/saved",
+  );
+  expect(afterAuthPath(undefined, undefined, "1", "not-a-uuid")).toBe(
+    "/(root)/(tabs)/meals",
+  );
+});
