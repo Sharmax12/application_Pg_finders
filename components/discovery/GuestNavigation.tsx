@@ -6,6 +6,7 @@ import { SPACE } from "./tokens";
 type Props = {
   bottomInset: number;
   onSearch: () => void;
+  onMeals: () => void;
   onSaved: () => void;
   onSignIn: () => void;
 };
@@ -13,6 +14,7 @@ type Props = {
 export default function GuestNavigation({
   bottomInset,
   onSearch,
+  onMeals,
   onSaved,
   onSignIn,
 }: Props) {
@@ -23,6 +25,12 @@ export default function GuestNavigation({
       icon: "search-outline",
       selected: false,
       onPress: onSearch,
+    },
+    {
+      label: "Meals",
+      icon: "restaurant-outline",
+      selected: false,
+      onPress: onMeals,
     },
     {
       label: "Saved",
