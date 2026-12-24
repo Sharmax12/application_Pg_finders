@@ -73,6 +73,15 @@ create table if not exists public.meal_subscription_requests (
   price_per_meal_snapshot numeric(8,2) not null check (price_per_meal_snapshot > 0),
   meals_per_cycle_snapshot integer not null check (meals_per_cycle_snapshot between 1 and 120),
   billing_cycle_snapshot text not null check (billing_cycle_snapshot in ('weekly', 'monthly')),
+  meal_period_snapshot text not null
+    check (meal_period_snapshot in ('lunch', 'dinner', 'both')),
+  dietary_type_snapshot text not null
+    check (dietary_type_snapshot in ('veg', 'non_veg', 'mixed', 'vegan')),
+  included_items_snapshot text[] not null default '{}',
+  portion_description_snapshot text not null default '',
+  delivery_window_snapshot text not null default '',
+  pause_cutoff_hours_snapshot smallint not null default 12
+    check (pause_cutoff_hours_snapshot between 0 and 72),
   start_date date not null,
   delivery_address text not null check (char_length(btrim(delivery_address)) between 8 and 300),
   instructions text check (instructions is null or char_length(instructions) <= 500),
@@ -174,7 +183,9 @@ begin
 
   select
     id, provider_name, title, service_area,
-    price_per_meal, meals_per_cycle, billing_cycle
+    price_per_meal, meals_per_cycle, billing_cycle,
+    meal_period, dietary_type, included_items, portion_description,
+    delivery_window, pause_cutoff_hours
   into offering
   from public.meal_offerings
   where id = p_offering_id
@@ -189,13 +200,18 @@ begin
     user_clerk_id, offering_id, offering_title_snapshot,
     provider_name_snapshot, service_area_snapshot,
     price_per_meal_snapshot, meals_per_cycle_snapshot,
-    billing_cycle_snapshot, start_date, delivery_address,
-    instructions, status
+    billing_cycle_snapshot, meal_period_snapshot, dietary_type_snapshot,
+    included_items_snapshot, portion_description_snapshot,
+    delivery_window_snapshot, pause_cutoff_hours_snapshot,
+    start_date, delivery_address, instructions, status
   ) values (
     actor, offering.id, offering.title,
     offering.provider_name, offering.service_area,
     offering.price_per_meal, offering.meals_per_cycle,
-    offering.billing_cycle, p_start_date, pg_catalog.btrim(p_delivery_address),
+    offering.billing_cycle, offering.meal_period, offering.dietary_type,
+    offering.included_items, offering.portion_description,
+    offering.delivery_window, offering.pause_cutoff_hours,
+    p_start_date, pg_catalog.btrim(p_delivery_address),
     nullif(pg_catalog.btrim(coalesce(p_instructions, '')), ''), 'requested'
   )
   returning id into request_id;
