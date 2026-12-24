@@ -1,5 +1,6 @@
 import { useAuth } from "@clerk/expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Image } from "expo-image";
 import {
   useFocusEffect,
   useLocalSearchParams,
@@ -218,6 +219,22 @@ function OfferingCard({
 
   return (
     <View className="mb-4 overflow-hidden rounded-2xl border border-border bg-surface">
+      {offering.image_url ? (
+        <Image
+          source={{ uri: offering.image_url }}
+          contentFit="cover"
+          transition={150}
+          accessibilityLabel={`Provider photo for ${offering.title}`}
+          style={{ width: "100%", height: 156 }}
+        />
+      ) : (
+        <View className="mx-4 mt-4 h-28 items-center justify-center rounded-xl bg-mint">
+          <Ionicons name="restaurant-outline" size={30} color={THEME.primary} />
+          <Text className="mt-2 text-xs text-secondary">
+            Provider meal photo not supplied
+          </Text>
+        </View>
+      )}
       <View className="flex-row items-start justify-between gap-3 p-4">
         <View className="flex-1">
           <View className="mb-2 flex-row flex-wrap items-center gap-2">
