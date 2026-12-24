@@ -5,7 +5,7 @@ import {
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -466,7 +466,9 @@ export default function MealDiscoveryScreen() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [period, setPeriod] = useState<"all" | "lunch" | "dinner">("all");
   const [areaQuery, setAreaQuery] = useState("Dwarka");
-  const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(null);
+  const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(() =>
+    routeSubscribe === "1" && routePlan ? routePlan : null,
+  );
   const [startDate, setStartDate] = useState(todayLocal());
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -475,17 +477,14 @@ export default function MealDiscoveryScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (routePlan && routeSubscribe === "1") {
-      setSelectedOfferingId(routePlan);
-    }
-  }, [routePlan, routeSubscribe]);
-
   useFocusEffect(
     useCallback(() => {
       let current = true;
 
       const load = async () => {
+        // refreshKey is an intentional nonce: incrementing it refetches the
+        // current customer's subscriptions after a successful mutation.
+        void refreshKey;
         setLoading(true);
         setLoadError(null);
 
