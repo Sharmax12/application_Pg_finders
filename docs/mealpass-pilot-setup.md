@@ -82,7 +82,7 @@ Never activate the placeholder values above. Use a real UUID returned by the ins
 2. Guest chooses Subscribe. Clerk sign-in or sign-up is opened with the selected offer ID preserved.
 3. After authentication, the app returns to the selected plan and asks for a start date and delivery address.
 4. Supabase creates a private request with a snapshot of the offer's price and terms.
-5. The provider is contacted and confirms availability and payment terms outside the app during the controlled pilot.
+5. The request is visible to the Habirove pilot operator in the private Supabase project. The operator coordinates with the provider manually; the app does not send an automated provider notification in this release.
 6. Payment is made directly to the provider. Habirove does not collect or hold meal-subscription funds.
 7. Once the provider has accepted/activated the request through an authorised operational process, the customer can submit a pause request for the next service day.
 8. A pause remains pending until the provider acknowledges it. The UI does not tell the customer that an unacknowledged request has taken effect.
@@ -91,7 +91,7 @@ Never activate the placeholder values above. Use a real UUID returned by the ins
 
 - Preview offers exist only in development builds when the live offer table is empty. They are visibly labelled PREVIEW ONLY and cannot create orders or payments.
 - No production meal plans are seeded by this migration.
-- Provider acceptance, activation and pause acknowledgement are manual pilot operations; there is no provider dashboard in this release.
+- Provider acceptance, activation and pause acknowledgement are manual pilot operations through the restricted Supabase admin workflow; there is no provider dashboard or automated provider notification in this release.
 - There is no integrated payment, stored-value wallet, GPS tracking or automatic delivery confirmation.
 - The app displays a provider's declared menu, portions and delivery window; it does not independently certify food quantity, quality, hygiene or delivery.
 - The migration must be reviewed and applied to the intended Supabase project before shipping the matching app build.
@@ -109,3 +109,24 @@ Never activate the placeholder values above. Use a real UUID returned by the ins
 8. Submit a pause request and confirm it appears as pending.
 9. Confirm duplicate pause requests for the same subscription/date are rejected by the database.
 10. Confirm a signed-out user cannot call either authenticated RPC successfully.
+
+For the controlled pilot, an authorised operator can activate a request after provider confirmation:
+
+```sql
+update public.meal_subscription_requests
+set status = 'active', updated_at = now()
+where id = 'REPLACE-WITH-REQUEST-UUID'
+  and status = 'requested';
+```
+
+A pause can be acknowledged only after the provider agrees:
+
+```sql
+update public.meal_subscription_events
+set status = 'acknowledged'
+where id = 'REPLACE-WITH-EVENT-UUID'
+  and event_type = 'pause_requested'
+  and status = 'pending';
+```
+
+Use the Supabase SQL Editor under a trusted administrator account. Never expose service-role credentials in the app or to providers.
