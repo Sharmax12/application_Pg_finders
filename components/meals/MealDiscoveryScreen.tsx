@@ -977,7 +977,7 @@ export default function MealDiscoveryScreen() {
                   No meal plans in this area yet
                 </Text>
                 <Text className="mt-2 max-w-sm text-center text-sm leading-5 text-secondary">
-                  We're onboarding neighbourhood kitchens around Dwarka. Live
+                  We&apos;re onboarding neighbourhood kitchens around Dwarka. Live
                   plans will appear here after their service details are added.
                 </Text>
                 <Text className="mt-3 text-center text-xs leading-4 text-secondary">
